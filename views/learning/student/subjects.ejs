@@ -1,0 +1,122 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <span class="hero-eyebrow">STUDENT PORTAL</span>
+            <h1 class="hero-title">Learning Dashboard</h1>
+            <p class="hero-desc">Select a subject to continue your learning journey.</p>
+        </section>
+
+        <% if (subjects.length === 0) { %>
+            <div class="empty-state">
+                <h3>No Subjects Available</h3>
+                <p>There are no learning materials available for your class yet.</p>
+            </div>
+        <% } else { %>
+            <div class="learning-grid">
+                <% subjects.forEach(subject => { 
+                    const stats = subjectStats[subject.id];
+                %>
+                    <div class="subject-progress-card">
+                        <div class="subject-header">
+                            <div style="display: flex; align-items: center; gap: 14px;">
+                                <div class="subject-icon">📚</div>
+                                <h2 class="subject-name"><%= subject.subject_name %></h2>
+                            </div>
+                            <span class="progress-pct"><%= stats.progressPct %>%</span>
+                        </div>
+                        
+                        <div class="progress-bar-container">
+                            <div class="progress-bar" style="width: <%= stats.progressPct %>%;"></div>
+                        </div>
+
+                        <div class="subject-stats">
+                            <div class="stat">
+                                <span class="stat-val text-success"><%= stats.completed %>/<%= stats.total %></span>
+                                <span class="stat-lbl">✓ Completed</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-val text-warning"><%= stats.pendingQuiz %></span>
+                                <span class="stat-lbl">🎯 Quizzes</span>
+                            </div>
+                            <div class="stat">
+                                <span class="stat-val text-muted"><%= stats.locked %></span>
+                                <span class="stat-lbl">🔒 Locked</span>
+                            </div>
+                        </div>
+
+                        <div class="subject-actions">
+                            <% if (stats.nextChapterId) { %>
+                                <a href="/student/learning/chapter/<%= stats.nextChapterId %>" class="btn-continue">Continue Learning &rarr;</a>
+                            <% } else if (stats.completed === stats.total && stats.total > 0) { %>
+                                <a href="/student/learning/subject/<%= subject.id %>" class="btn-completed">Review Course</a>
+                            <% } else { %>
+                                <a href="/student/learning/subject/<%= subject.id %>" class="btn-start">Start Learning &rarr;</a>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<style>
+.page-header { margin-bottom: 32px; }
+.page-header h1 { font-size: 2rem; margin-bottom: 8px; font-family: 'DM Serif Display', serif; }
+.page-subtitle { font-size: 1.1rem; color: var(--slate-400); max-width: 600px; }
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.learning-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.subject-progress-card { background: linear-gradient(165deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 28px; box-shadow: 0 10px 30px rgba(0,0,0,0.25), inset 0 1px 1px rgba(255,255,255,0.05); display: flex; flex-direction: column; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); box-sizing: border-box; }
+.subject-progress-card:hover { transform: translateY(-4px); border-color: rgba(52, 211, 153, 0.4); box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px rgba(16, 185, 129, 0.15); }
+
+.subject-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 16px; }
+.subject-icon { font-size: 1.6rem; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.02)); width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 14px; border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 2px 10px rgba(255,255,255,0.05); text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+.subject-name { margin: 0; font-size: 1.4rem; color: #fff; }
+.progress-pct { font-size: 1.2rem; font-weight: 700; color: var(--emerald-400); text-shadow: 0 2px 10px rgba(52, 211, 153, 0.2); }
+
+.progress-bar-container { height: 8px; background: rgba(0,0,0,0.5); border-radius: 4px; overflow: hidden; margin-bottom: 24px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.8); }
+.progress-bar { height: 100%; background: linear-gradient(90deg, #10b981, #06b6d4); border-radius: 4px; transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 0 12px rgba(16, 185, 129, 0.4); }
+
+.subject-stats { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 24px; background: rgba(255,255,255,0.02); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.03); }
+.stat { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.stat-val { font-size: 1.1rem; font-weight: 700; }
+.stat-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; color: var(--slate-400); text-align: center; display: flex; align-items: center; gap: 4px; }
+.text-success { color: var(--emerald-400); }
+.text-warning { color: var(--amber-400); }
+.text-muted { color: var(--slate-400); }
+
+.subject-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+.btn-continue, .btn-start, .btn-completed { display: block; text-align: center; padding: 12px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.2s ease; }
+.btn-continue { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); border: 1px solid rgba(16, 185, 129, 0.4); }
+.btn-continue:hover { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); transform: translateY(-1px); }
+.btn-start { background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(59, 130, 246, 0.05)); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.3); }
+.btn-start:hover { background: linear-gradient(135deg, rgba(6, 182, 212, 0.25), rgba(59, 130, 246, 0.1)); border-color: rgba(6, 182, 212, 0.5); color: #67e8f9; box-shadow: 0 4px 15px rgba(6, 182, 212, 0.2); transform: translateY(-1px); }
+.btn-completed { background: rgba(255,255,255,0.03); color: var(--slate-300); border: 1px solid rgba(255,255,255,0.1); box-shadow: inset 0 2px 10px rgba(255,255,255,0.02); }
+.btn-completed:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.2); color: #fff; transform: translateY(-1px); }
+
+@media (max-width: 768px) {
+    .learning-grid { grid-template-columns: 1fr; gap: 16px; }
+    .subject-stats { flex-wrap: wrap; gap: 8px; }
+    .stat { flex: 1 1 30%; }
+    .subject-name { font-size: 1.25rem; }
+    .subject-progress-card { padding: 20px; }
+}
+</style>
+
+<%- include('../../partials/footer') %>

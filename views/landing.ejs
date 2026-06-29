@@ -1,0 +1,600 @@
+<% 
+const assetsObj = typeof assets !== 'undefined' ? assets : {}; 
+let socialImage = '/uploads/public/landing-page/screenshot-hero.png';
+if (assetsObj.og_image) {
+    socialImage = assetsObj.og_image;
+} else if (assetsObj.hero_preview && (!assetsObj.hero_preview_mime_type || !assetsObj.hero_preview_mime_type.startsWith('video/'))) {
+    socialImage = assetsObj.hero_preview;
+}
+%>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LK8D9C9DVT"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-LK8D9C9DVT');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title : 'AcademyOS by LetsMakeIt - Online Examination & Assessment Software' %></title>
+    <meta name="description" content="AcademyOS by LetsMakeIt is a comprehensive online examination, assessment, and report card software for schools. Manage class tests, question banks, and student performance analytics.">
+    
+    <!-- Canonical URL -->
+    <link rel="canonical" href="<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %>/">
+
+    <!-- Open Graph Tags -->
+    <meta property="og:title" content="AcademyOS by LetsMakeIt - Online Examination & Assessment Software">
+    <meta property="og:description" content="AcademyOS by LetsMakeIt is a comprehensive online examination, assessment, and report card software for schools. Manage class tests, question banks, and student performance analytics.">
+    <meta property="og:url" content="<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %>/">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %><%= socialImage %>">
+
+    <!-- Twitter Card Tags -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="AcademyOS by LetsMakeIt - Online Examination & Assessment Software">
+    <meta name="twitter:description" content="AcademyOS by LetsMakeIt is a comprehensive online examination, assessment, and report card software for schools. Manage class tests, question banks, and student performance analytics.">
+    <meta name="twitter:image" content="<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %><%= socialImage %>">
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "name": "LetsMakeIt",
+          "url": "<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %>",
+          "logo": "<%= typeof baseUrl !== 'undefined' ? baseUrl : '' %><%= assetsObj.favicon || '/images/favicon.png' %>"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "AcademyOS",
+          "applicationCategory": "EducationalApplication",
+          "operatingSystem": "Web browser",
+          "publisher": {
+            "@type": "Organization",
+            "name": "LetsMakeIt"
+          }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "Can I conduct online exams?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, AcademyOS provides a robust online examination system with timers, auto-submit, and secure tab-switching warnings." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can teachers create tests?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Absolutely. Teachers can seamlessly create online tests and class tests, assigning them to their specific classes and subjects." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can students view reports?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, students have their own portal where they can take exams and view their performance reports and subject-wise analytics." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I manage multiple classes?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, you can easily set up multiple classes, sections, and subjects, and assign students and teachers accordingly." }
+            },
+            {
+              "@type": "Question",
+              "name": "Can I use academy branding?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Yes, premium plans allow you to customize the portal with your academy's own logo and branding elements." }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I generate student report cards?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes, AcademyOS automates report card generation by consolidating scores from both online examinations and offline class tests." }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it support custom assessment types like UTs or Pre-Boards?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes, you can create and manage custom assessment categories (e.g., Unit Tests, Half-Yearly, Annual Exams) tailored to your curriculum." }
+            }
+          ]
+        }
+      ]
+    }
+    </script>
+
+    <link rel="icon" href="<%= assetsObj.favicon || '/images/favicon.png' %>">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/landing.css">
+</head>
+<body>
+    <!-- Premium Gradient Orbs Background -->
+    <div class="bg-orbs-container">
+        <div class="bg-orb orb-1"></div>
+        <div class="bg-orb orb-2"></div>
+        <div class="bg-orb orb-3"></div>
+    </div>
+
+    <!-- Navbar -->
+    <%- include('partials/landing-nav', { assetsObj }) %>
+
+    <!-- SECTION 1 — HERO -->
+    <section class="hero-section">
+      <div class="hero container">
+        <div class="hero-content">
+            <div class="hero-glass-card">
+                <h1>Online Examination, Assessment & Report Card Software</h1>
+                <p>AcademyOS by LetsMakeIt helps schools and institutes manage Online Exams, Class Tests, Student Results, Performance Analytics and Automated Report Cards from a single platform.</p>
+                <div class="hero-buttons">
+                    <a href="#" class="btn btn-primary" onclick="openDemoModal(event)">Request Demo</a>
+                    <a href="#pricing" class="btn btn-outline">View Pricing</a>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <div class="screenshot-browser hero-mockup">
+                <div class="browser-header">
+                    <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                </div>
+                <div class="browser-body">
+                    <% if (assetsObj.hero_preview_mime_type && assetsObj.hero_preview_mime_type.startsWith('video/')) { %>
+                        <video src="<%= assetsObj.hero_preview %>" poster="/uploads/public/landing-page/screenshot-hero.png" autoplay muted loop playsinline preload="metadata" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';"></video>
+                        <img src="/uploads/public/landing-page/screenshot-hero.png" alt="AcademyOS Platform Dashboard Preview" fetchpriority="high" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: none; background: #0a1628;">
+                    <% } else { %>
+                        <img src="<%= assetsObj.hero_preview || '/uploads/public/landing-page/screenshot-hero.png' %>" alt="AcademyOS Platform Dashboard Preview" fetchpriority="high" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    <% } %>
+                </div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 1.5 — PREMIUM PROMO -->
+    <section class="promo-section" style="padding: 64px 0 16px 0;">
+        <div class="container">
+            <div class="promo-glass-card" style="background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.08); border-top: 2px solid var(--emerald-500, #10b981); border-radius: 24px; padding: 48px 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; text-align: center;">
+                <span style="background: rgba(16, 185, 129, 0.1); color: var(--emerald-400, #34d399); border: 1px solid rgba(16, 185, 129, 0.25); padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 24px; text-transform: uppercase; letter-spacing: 0.5px;">
+                    <span style="font-size: 1.1rem;">🎉</span> Complimentary 6-Month Access
+                </span>
+                <h2 style="font-size: clamp(1.8rem, 3.5vw, 2.4rem); font-family: 'DM Serif Display', serif; color: #fff; margin: 0 0 16px 0; line-height: 1.2;">Get Started with AcademyOS Risk-Free</h2>
+                <p style="color: var(--slate-300, #cbd5e1); font-size: 1.05rem; line-height: 1.6; margin: 0 0 32px 0; max-width: 700px;">Eligible schools and academies can receive up to 6 months of complimentary access to AcademyOS, including Online Examinations, Class Tests, Performance Analytics, Student Results and Report Card Management.</p>
+                <a href="#" class="btn btn-primary" onclick="openDemoModal(event)" style="padding: 16px 36px; font-size: 1.05rem; border-radius: 50px; box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);">Book a Demo</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2 — PLATFORM SCALE -->
+    <section class="stats-section">
+      <div class="container">
+          <h2 class="section-eyebrow eyebrow-only">PLATFORM SCALE</h2>
+          <div class="stats-grid">
+              <div class="stat-item"><h3>5000+</h3><p>Students Supported</p></div>
+              <div class="stat-item"><h3>500+</h3><p>Teachers Supported</p></div>
+              <div class="stat-item"><h3>99.9%</h3><p>Platform Availability</p></div>
+              <div class="stat-item"><h3>24x7</h3><p>Cloud Access</p></div>
+          </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 — TRUSTED SCHOOLS -->
+    <section class="partners-section">
+      <div class="container">
+          <span class="section-eyebrow">TRUSTED BY</span>
+          <h2 class="section-title title-no-subtitle">Growing Schools & Academies</h2>
+          <div class="marquee-container">
+              <div class="marquee-content">
+                  <%
+                      let schoolsToRender = [];
+                      if (typeof trustedSchools !== 'undefined' && trustedSchools.length > 0) {
+                          const schoolCount = trustedSchools.length;
+                          if (schoolCount > 0 && schoolCount < 5) {
+                              // To make the marquee look full, ensure we have at least ~10 items in the base block
+                              const requiredDuplicates = Math.ceil(10 / schoolCount);
+                              for (let i = 0; i < requiredDuplicates; i++) {
+                                  schoolsToRender.push(...trustedSchools);
+                              }
+                          } else {
+                              schoolsToRender = trustedSchools;
+                          }
+                      } else {
+                          // Fallback placeholders
+                          schoolsToRender = [
+                              { school_name: 'JK Academy' }, { school_name: 'ABC Public School' },
+                              { school_name: 'Global International' }, { school_name: 'Delhi Public School' },
+                              { school_name: 'Future Partner' }
+                          ];
+                      }
+                  %>
+                  <% for(let i = 0; i < 2; i++) { %> <!-- This outer loop is for the CSS animation -->
+                      <% schoolsToRender.forEach(school => { %>
+                          <div class="partner-card">
+                              <% if (school.school_logo) { %>
+                                  <img src="<%= school.school_logo %>" alt="<%= school.school_name %> Trusted School Logo" loading="lazy" style="width: 48px; height: 48px; object-fit: contain; border-radius: 8px;">
+                              <% } else { %>
+                                  <div class="partner-logo-placeholder"></div>
+                              <% } %>
+                              <h3><%= school.school_name %></h3>
+                          </div>
+                      <% }) %>
+                  <% } %>
+              </div>
+          </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3.5 — TESTIMONIALS -->
+    <%
+    let testimonialsList = [];
+    if (typeof trustedSchools !== 'undefined' && trustedSchools.length > 0) {
+        testimonialsList = trustedSchools.filter(school => school.testimonial && school.testimonial.trim() !== '');
+        testimonialsList.sort((a, b) => (b.is_featured === true ? 1 : 0) - (a.is_featured === true ? 1 : 0));
+    }
+    %>
+    <% if (testimonialsList.length > 0) { %>
+
+    <section id="testimonials" class="testimonials-section">
+        <div class="container relative">
+            <span class="section-eyebrow">TESTIMONIALS</span>
+            <h2 class="section-title">What Academy Leaders Say</h2>
+            <p class="section-subtitle">Hear from the people who are transforming their schools with AcademyOS.</p>
+
+            <div class="testimonial-carousel-wrapper">
+                <button class="carousel-nav prev-nav" aria-label="Previous"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+                <div class="testimonial-carousel">
+                    <div class="testimonial-track" id="testimonialTrack">
+                        <% testimonialsList.forEach(school => { %>
+                            <div class="testimonial-card">
+                                <% if (school.is_featured) { %>
+                                    <div class="testimonial-featured-badge">Featured</div>
+                                <% } %>
+                                <div class="testimonial-quote">"<%= school.testimonial %>"</div>
+                                <div class="testimonial-author-row">
+                                    <% if (school.principal_photo) { %>
+                                        <img src="<%= school.principal_photo %>" alt="<%= school.principal_name || 'Principal' %>" class="testimonial-avatar" loading="lazy">
+                                    <% } else { %>
+                                        <div class="testimonial-avatar-fallback">
+                                            <%= school.principal_name ? school.principal_name.charAt(0).toUpperCase() : school.school_name.charAt(0).toUpperCase() %>
+                                        </div>
+                                    <% } %>
+                                    <div class="testimonial-meta">
+                                        <h4 class="testimonial-name"><%= school.principal_name || 'School Principal' %></h4>
+                                        <% if (school.principal_designation) { %>
+                                            <p class="testimonial-designation"><%= school.principal_designation %></p>
+                                        <% } %>
+                                        <p class="testimonial-school">
+                                            <% if (school.school_logo) { %>
+                                                <img src="<%= school.school_logo %>" alt="<%= school.school_name %> Logo" class="testimonial-school-logo" loading="lazy">
+                                            <% } %>
+                                            <%= school.school_name %>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                </div>
+                <button class="carousel-nav next-nav" aria-label="Next"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+            </div>
+        </div>
+    </section>
+    <% } %>
+
+    <!-- SECTION 4 — SCREENSHOTS -->
+    <section class="screenshots-section">
+      <div class="container">
+        <span class="section-eyebrow">PREVIEW</span>
+        <h2 class="section-title">See AcademyOS In Action</h2>
+        <p class="section-subtitle">A sneak peek into the modern interface of AcademyOS.</p>
+        <div class="screenshots-grid">
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.dashboard || '/uploads/public/landing-page/screenshot-dashboard.png' %>" alt="AcademyOS Online Examination Dashboard Preview" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Dashboard</h3>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.question_bank || '/uploads/public/landing-page/screenshot-question-bank.png' %>" alt="AcademyOS Question Bank Management Feature" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Question Bank</h3>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.create_test || '/uploads/public/landing-page/screenshot-create-test.png' %>" alt="AcademyOS Create Test and Assessment Management Interface" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Create Test</h3>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.reports || '/uploads/public/landing-page/screenshot-reports.png' %>" alt="AcademyOS Student Performance Analytics and Reports" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Reports</h3>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.learning_module || '/uploads/public/landing-page/screenshot-learning-module.png' %>" alt="AcademyOS Learning Module Interface" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Learning Module</h3>
+                </div>
+            </div>
+            <div class="screenshot-card">
+                <div class="screenshot-browser">
+                    <div class="browser-header"><span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span></div>
+                    <div class="browser-body">
+                        <img src="<%= assetsObj.student_portal || '/uploads/public/landing-page/screenshot-student-portal.png' %>" alt="AcademyOS Student Result Management Portal Preview" loading="lazy" style="width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a1628;">
+                    </div>
+                </div>
+                <div class="screenshot-card-content">
+                    <h3>Student Portal</h3>
+                </div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 — FEATURES -->
+    <section id="features" class="features-section">
+      <div class="container">
+          <span class="section-eyebrow">FEATURES</span>
+          <h2 class="section-title">Built For Modern Academies</h2>
+          <p class="section-subtitle">Everything required to conduct, manage and analyze examinations efficiently.</p>
+          <div class="features-grid">
+              <div class="feature-card">
+                  <div class="feature-icon">📝</div>
+              <h3>Question Bank</h3>
+                  <p>Create and manage a vast repository of questions securely.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">💻</div>
+              <h3>Online Tests</h3>
+                  <p>Conduct timed, auto-graded online examinations efficiently.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">🏫</div>
+              <h3>Class Tests</h3>
+                  <p>Record and manage offline class test marks easily.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">📚</div>
+              <h3>Learning Module</h3>
+                  <p>Study materials, homework, assignments and progress tracking.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">👨‍👩‍👦</div>
+              <h3>Student & Parent Portal</h3>
+                  <p>Students and parents can securely log in and track academic performance, test results, homework progress and reports.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">👨‍🏫</div>
+              <h3>Teacher Management</h3>
+                  <p>Assign subjects and manage teacher access securely.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">📊</div>
+              <h3>Reports & Analytics</h3>
+                  <p>Generate instant performance reports and actionable insights.</p>
+              </div>
+              <div class="feature-card">
+                  <div class="feature-icon">🎨</div>
+              <h3>Academy Branding</h3>
+                  <p>Customize the portal with your academy's own logo.</p>
+              </div>
+          </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 — HOW IT WORKS -->
+    <section id="how-it-works" class="how-it-works-section">
+        <div class="container">
+            <span class="section-eyebrow">PROCESS</span>
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">Get your academy up and running in 5 simple steps.</p>
+            <div class="steps-container">
+            <div class="step-card"><div class="step-number">1</div><h3>Create Your Academy</h3></div>
+            <div class="step-card"><div class="step-number">2</div><h3>Add Teachers & Students</h3></div>
+            <div class="step-card"><div class="step-number">3</div><h3>Create Exams</h3></div>
+            <div class="step-card"><div class="step-number">4</div><h3>Conduct Tests</h3></div>
+            <div class="step-card"><div class="step-number">5</div><h3>View Reports</h3></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7 — PRICING PREVIEW -->
+    <section id="pricing" class="pricing-section">
+        <div class="container">
+            <span class="section-eyebrow">PLANS</span>
+            <h2 class="section-title">Simple Pricing</h2>
+            <p class="section-subtitle" style="margin-bottom: 8px;">Choose the perfect plan for your academy's needs.</p>
+            <p style="text-align: center; color: var(--text-muted); font-size: 0.95rem; margin-top: 0; margin-bottom: 64px;">All plans include core features. Only limits and support levels vary.</p>
+            <div class="pricing-grid">
+                <% 
+                // Fail-safe to ensure UI renders even if database is empty initially
+                const displayPlans = (typeof plans !== 'undefined' && plans && plans.length > 0) ? plans : [
+                    { name: 'Starter', yearly_price: 2999, student_limit: 300, teacher_limit: 20 },
+                    { name: 'Basic', yearly_price: 5999, student_limit: 1000, teacher_limit: 50 },
+                    { name: 'Standard', yearly_price: 9999, student_limit: 2500, teacher_limit: 100 },
+                    { name: 'Premium', yearly_price: 14999, student_limit: 5000, teacher_limit: 200 },
+                    { name: 'Professional', yearly_price: 24999, student_limit: 10000, teacher_limit: 500 },
+                    { name: 'Enterprise', yearly_price: 49999, student_limit: 'Unlimited', teacher_limit: 'Unlimited' }
+                ];
+                
+                displayPlans.forEach(plan => { 
+                    const planName = plan.name || '';
+                    const pNameLower = planName.toLowerCase();
+                    const isPopular = plan.is_featured === true;
+                    
+                    let priceDisplay = plan.yearly_price;
+                    let isContactSales = false;
+                    let numericPrice = plan.yearly_price;
+                    
+                    if (pNameLower.includes('enterprise')) {
+                        priceDisplay = 'Contact Sales';
+                        isContactSales = true;
+                        numericPrice = 0;
+                    } else if (priceDisplay !== undefined && priceDisplay !== null && !isNaN(Number(priceDisplay))) {
+                        priceDisplay = Number(priceDisplay).toLocaleString('en-IN');
+                    }
+                    
+                    let studentLimit = (plan.student_limit > 0) ? plan.student_limit : (pNameLower.includes('enterprise') ? 'Custom' : plan.student_limit || 'Unlimited');
+                    let teacherLimit = (plan.teacher_limit > 0) ? plan.teacher_limit : (pNameLower.includes('enterprise') ? 'Custom' : plan.teacher_limit || 'Unlimited');
+
+                    let monthlyPrice = 0;
+                    let perStudentPrice = 0;
+                    let hasCalculatedPrice = false;
+
+                    if (!isContactSales && numericPrice > 0 && plan.student_limit > 0 && !isNaN(plan.student_limit)) {
+                        monthlyPrice = Math.round(numericPrice / 12);
+                        perStudentPrice = Math.round(numericPrice / plan.student_limit);
+                        hasCalculatedPrice = true;
+                    }
+
+                    if (pNameLower.includes('enterprise')) {
+                        studentLimit = 'Custom';
+                        teacherLimit = 'Custom';
+                    }
+                %>
+                    <div class="pricing-card <%= isPopular ? 'popular' : '' %>">
+                        <% if (isPopular) { %><div class="popular-badge">Most Popular</div><% } %>
+                        <h3 style="text-align: center;"><%= plan.name %></h3>
+                        <div class="price" style="text-align: center;<%= isContactSales ? ' font-size: 1.6rem;' : '' %>"><%= isContactSales ? priceDisplay : '₹' + priceDisplay + '/year' %></div>
+                        <% if (hasCalculatedPrice) { %>
+                            <div class="price-breakdown">
+                                <p class="price-monthly">≈ ₹<%= monthlyPrice.toLocaleString('en-IN') %>/month</p>
+                                <% if (perStudentPrice > 0) { %><p class="price-per-student">Only ₹<%= perStudentPrice.toLocaleString('en-IN') %> per student/year</p><% } %>
+                            </div>
+                        <% } %>
+                        <div class="pricing-limits">
+                            <p><span>Students</span> <strong><%= studentLimit %></strong></p>
+                            <p><span>Teachers</span> <strong><%= teacherLimit %></strong></p>
+                        </div>
+                        
+                        <% if (pNameLower.includes('starter')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features">
+                                <li><span class="check">✓</span> Online & Class Tests</li>
+                                <li><span class="check">✓</span> Learning Module</li>
+                                <li><span class="check">✓</span> Student & Parent Portal</li>
+                                <li><span class="check">✓</span> Question Bank & Export</li>
+                                <li><span class="check">✓</span> Reports & Analytics</li>
+                                <li><span class="check">✓</span> Teacher Management</li>
+                            </ul>
+                        <% } else if (pNameLower.includes('basic')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features"><li><span class="check">✓</span> Higher limits only</li></ul>
+                        <% } else if (pNameLower.includes('standard')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features"><li><span class="check">✓</span> Higher limits only</li></ul>
+                        <% } else if (pNameLower.includes('premium')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features">
+                                <li><span class="check">✓</span> Academy Branding</li>
+                                <li><span class="check">✓</span> School Logo</li>
+                                <li><span class="check">✓</span> Dedicated Support</li>
+                            </ul>
+                        <% } else if (pNameLower.includes('professional')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features">
+                                <li><span class="check">✓</span> Priority Support</li>
+                                <li><span class="check">✓</span> Faster Issue Resolution</li>
+                                <li><span class="check">✓</span> Feature Request Review</li>
+                            </ul>
+                        <% } else if (pNameLower.includes('enterprise')) { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">All core features included</p>
+                            <ul class="pricing-features">
+                                <li><span class="check">✓</span> Custom Domain</li>
+                                <li><span class="check">✓</span> Custom Requirements</li>
+                                <li><span class="check">✓</span> Assisted Onboarding</li>
+                                <li><span class="check">✓</span> Dedicated Account Manager</li>
+                            </ul>
+                        <% } else { %>
+                            <p style="font-size: 0.9rem; margin-bottom: 8px; color: #fff; text-align: left; font-weight: 600;">Includes Core Features</p>
+                            <ul class="pricing-features"><li><span class="check">✓</span> Higher limits</li></ul>
+                        <% } %>
+                    </div>
+                <% }); %>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 8 — FAQ -->
+    <section id="faq" class="faq-section">
+      <div class="container">
+        <span class="section-eyebrow">SUPPORT</span>
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <p class="section-subtitle">Everything you need to know about AcademyOS.</p>
+        <div class="faq-container">
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can I conduct online exams? <span>+</span></h3>
+                <div class="faq-answer">Yes, AcademyOS provides a robust online examination system with timers, auto-submit, and secure tab-switching warnings.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can teachers create tests? <span>+</span></h3>
+                <div class="faq-answer">Absolutely. Teachers can seamlessly create online tests and class tests, assigning them to their specific classes and subjects.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can students view reports? <span>+</span></h3>
+                <div class="faq-answer">Yes, students have their own portal where they can take exams and view their performance reports and subject-wise analytics.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can I manage multiple classes? <span>+</span></h3>
+                <div class="faq-answer">Yes, you can easily set up multiple classes, sections, and subjects, and assign students and teachers accordingly.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can I use academy branding? <span>+</span></h3>
+                <div class="faq-answer">Yes, premium plans allow you to customize the portal with your academy's own logo and branding elements.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Can I generate student report cards? <span>+</span></h3>
+                <div class="faq-answer">Yes, AcademyOS automates report card generation by consolidating scores from both online examinations and offline class tests.</div>
+            </div>
+            <div class="faq-item" onclick="this.classList.toggle('active')">
+            <h3 class="faq-question">Does it support custom assessment types like UTs or Pre-Boards? <span>+</span></h3>
+                <div class="faq-answer">Yes, you can create and manage custom assessment categories (e.g., Unit Tests, Half-Yearly, Annual Exams) tailored to your curriculum.</div>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9 — FINAL CTA -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="section-title">Ready To Digitize Your Academy?</h2>
+            <p class="section-subtitle" style="margin-bottom: 0;">Book a free demo and see AcademyOS in action.</p>
+            <div class="cta-buttons">
+                <a href="#" class="btn btn-primary" onclick="openDemoModal(event)">Request Demo</a>
+                <a href="https://wa.me/919999999999?text=Hi%20AcademyOS,%20I%20would%20like%20to%20know%20more%20about%20your%20examination%20platform." target="_blank" class="btn btn-outline">Contact Us</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <%- include('partials/landing-footer') %>
+    <script src="/js/landing.js"></script>
+</body>
+</html>

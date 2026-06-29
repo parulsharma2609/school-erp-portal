@@ -1,0 +1,58 @@
+<div class="report-section">
+  <div class="section-title">Performance & Engagement Summary</div>
+  <div class="metric-grid">
+    <div class="metric-card highlight">
+      <div class="metric-value" style="color: #10b981;"><%= reportData.summaryStats.overallPerformance %>%</div>
+      <div class="metric-label">Overall Performance</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px; text-transform: none; font-weight: normal; letter-spacing: normal;">Overall Performance includes missed assessments as zero contribution.</div>
+    </div>
+    <% if (reportData.summaryStats.classRank) { %>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #8b5cf6;"><%= reportData.summaryStats.classRank.rank %> / <%= reportData.summaryStats.classRank.total %></div>
+      <div class="metric-label">Class Rank</div>
+    </div>
+    <% } %>
+    <div class="metric-card">
+      <% const overallGradeObj = helpers.getAcademicGrade(parseFloat(reportData.summaryStats.attemptedPerformance) || 0); %>
+      <div class="metric-value" style="color: <%= overallGradeObj.color %>;"><%= overallGradeObj.grade %></div>
+      <div class="metric-label">Academic Grade</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #3b82f6;"><%= reportData.summaryStats.attemptedPerformance %>%</div>
+      <div class="metric-label">Attempted Performance</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px; text-transform: none; font-weight: normal; letter-spacing: normal;">Reflects results from assessments actually completed.</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value"><%= reportData.summaryStats.completedCount %> / <%= reportData.summaryStats.totalPerformanceTests %></div>
+      <div class="metric-label">Assessments Attempted</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: <%= missedCount > 0 ? '#ef4444' : '#10b981' %>;"><%= missedCount %></div>
+      <div class="metric-label">Assessments Missed</div>
+    </div>
+    <div class="metric-card">
+      <% const prColor = participationRate >= 80 ? '#10b981' : (participationRate >= 50 ? '#f59e0b' : '#ef4444'); %>
+      <div class="metric-value" style="color: <%= prColor %>;"><%= participationRate %>%</div>
+      <div class="metric-label">Participation Rate</div>
+    </div>
+    <% if (reportData.studentAttendance) { %>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #34d399;"><%= reportData.studentAttendance.attendancePercentage %>%</div>
+      <div class="metric-label">Attendance Rate</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px; text-transform: none; font-weight: normal; letter-spacing: normal;"><%= reportData.studentAttendance.presentDays %> / <%= reportData.studentAttendance.workingDays %> working days</div>
+    </div>
+    <div class="metric-card">
+      <% 
+        let badgeColor = '#f43f5e'; // default critical
+        const badge = reportData.studentAttendance.attendanceStatus;
+        if (badge === 'Excellent') badgeColor = '#34d399';
+        else if (badge === 'Very Good') badgeColor = '#3b82f6';
+        else if (badge === 'Good') badgeColor = '#a78bfa';
+        else if (badge === 'Needs Attention') badgeColor = '#fbbf24';
+      %>
+      <div class="metric-value" style="color: <%= badgeColor %>;"><%= badge %></div>
+      <div class="metric-label">Attendance Status</div>
+    </div>
+    <% } %>
+  </div>
+</div>

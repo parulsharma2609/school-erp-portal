@@ -1,0 +1,70 @@
+<%- include('../partials/head', { title }) %>
+<main class="page">
+  <%- include('../partials/nav') %>
+  <%- include('../partials/flash', { success, error }) %>
+
+  <section class="hero">
+    <span class="eyebrow">Results</span>
+    <h1>Student Results</h1>
+    <p class="muted">Review submitted and expired attempts across all tests.</p>
+  </section>
+
+  <section class="card">
+    <h2>Filters</h2>
+    <form action="/admin/results" method="get" class="form-grid">
+      <div>
+        <label for="name">Student Name</label>
+        <input id="name" name="name" value="<%= filters.name || '' %>">
+      </div>
+      <div>
+        <label for="roll_number">Roll Number</label>
+        <input id="roll_number" name="roll_number" value="<%= filters.roll_number || '' %>">
+      </div>
+      <div>
+        <label for="class_id">Class</label>
+        <select id="class_id" name="class_id">
+          <option value="">All Classes</option>
+          <% classes.forEach(cls => { %>
+            <option value="<%= cls.id %>" <%= filters.class_id == cls.id ? 'selected' : '' %>><%= cls.class_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="actions">
+        <button type="submit">Filter</button>
+        <a href="/admin/results" class="btn secondary">Clear</a>
+      </div>
+    </form>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Student</th>
+            <th>Roll</th>
+            <th>Test</th>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Status</th>
+            <th>Warnings</th>
+            <th>Submitted at</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% results.forEach((result) => { %>
+            <tr>
+              <td><%= result.User ? result.User.name : 'Deleted user' %></td>
+              <td><%= result.User ? result.User.roll_number : '-' %></td>
+              <td><%= result.Test ? result.Test.title : '-' %></td>
+              <td><%= result.Test ? result.Test.subject : '-' %></td>
+              <td><%= result.score === null ? '-' : `${result.score}/${result.total_questions}` %></td>
+              <td><span class="pill"><%= result.status %></span></td>
+              <td><%= result.warnings %></td>
+              <td><%= result.end_time ? result.end_time.toLocaleString() : '-' %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

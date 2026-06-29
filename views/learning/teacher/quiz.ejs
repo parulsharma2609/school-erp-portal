@@ -1,0 +1,193 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <div class="page-header">
+            <a href="/learning/teacher/chapters/<%= chapter.id %>/materials" class="back-link">&larr; Back to Materials</a>
+            <h1>Manage Quiz: <%= chapter.title %></h1>
+            <p class="page-subtitle">Configure the final chapter assessment using the subject's question bank.</p>
+        </div>
+
+        <form action="/learning/teacher/chapters/<%= chapter.id %>/quiz" method="post" class="quiz-form">
+            <div class="config-grid">
+                <div class="premium-glass">
+                    <h3 style="margin-top: 0;">Quiz Settings</h3>
+                    
+                    <div class="form-group">
+                        <label for="passing_marks">Passing Marks (%)</label>
+                        <input type="number" id="passing_marks" name="passing_marks" value="<%= mapping ? mapping.passing_marks : 70 %>" min="1" max="100" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="duration">Duration (Minutes)</label>
+                        <input type="number" id="duration" name="duration" value="<%= mapping && mapping.Test ? mapping.Test.duration : 15 %>" min="1" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="max_attempts">Max Attempts (0 = Unlimited)</label>
+                        <input type="number" id="max_attempts" name="max_attempts" value="<%= mapping && mapping.Test ? mapping.Test.max_attempts : 0 %>" min="0" required>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                            <input type="checkbox" name="allow_retry" value="true" <%= !mapping || mapping.allow_retry ? 'checked' : '' %>>
+                            Allow Retry After Failure
+                        </label>
+                    </div>
+                </div>
+
+                <div class="premium-glass" style="grid-column: span 2;">
+                    <h3 style="margin-top: 0;">Select Questions</h3>
+                    <p class="text-muted" style="margin-bottom: 20px; font-size: 0.9rem;">Select questions from the question bank. Students must pass this quiz to complete the chapter.</p>
+                    
+                    <div class="filter-toolbar">
+                        <div class="search-wrapper">
+                            <svg class="search-icon" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" id="questionSearch" placeholder="Search questions..." class="filter-input search-input">
+                        </div>
+                        <select id="questionTypeFilter" class="filter-input type-select">
+                            <option value="all">All Types</option>
+                            <option value="mcq">Multiple Choice (MCQ)</option>
+                            <option value="true_false">True / False</option>
+                            <option value="fill_blank">Fill in the Blanks</option>
+                            <option value="numerical">Numerical</option>
+                            <option value="assertion_reason">Assertion & Reason</option>
+                            <option value="match_following">Match the Following</option>
+                            <option value="short_answer">Short Answer</option>
+                            <option value="long_answer">Long Answer</option>
+                        </select>
+                    </div>
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; margin-top: 8px;">
+                        <span style="font-size: 0.9rem; color: var(--slate-400);">Selected: <strong id="selectedCount" style="color: var(--emerald-400);"><%= selectedQids.length %></strong></span>
+                    </div>
+
+                    <div class="questions-list">
+                        <% if (questions.length === 0) { %>
+                            <p style="color: var(--danger);">No questions available in the Question Bank for this subject. Please add questions first.</p>
+                        <% } else { %>
+                            <% questions.forEach(q => { %>
+                                <label class="question-item <%= selectedQids.includes(q.id) ? 'selected' : '' %>" data-type="<%= q.question_type %>" data-text="<%= (q.question || '').toLowerCase().replace(/"/g, '&quot;') %>">
+                                    <input type="checkbox" name="question_ids[]" value="<%= q.id %>" class="q-checkbox" <%= selectedQids.includes(q.id) ? 'checked' : '' %>>
+                                    <div class="q-content">
+                                        <span class="q-type"><%= q.question_type.replace('_', ' ').toUpperCase() %></span>
+                                        <span class="q-text"><%= q.question %></span>
+                                    </div>
+                                </label>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                    <div id="emptySearchMessage" style="display: none; padding: 20px; text-align: center; color: var(--slate-400); background: rgba(0,0,0,0.2); border-radius: 8px; margin-top: 12px;">No questions match your search filters.</div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit">Save Chapter Quiz</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<style>
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+.page-header { margin-bottom: 32px; }
+.page-header h1 { font-size: 2rem; margin-bottom: 8px; font-family: 'DM Serif Display', serif; }
+.page-subtitle { font-size: 1.1rem; color: #94a3b8; max-width: 600px; }
+.back-link { display: inline-block; margin-bottom: 16px; color: #6ee7b7; text-decoration: none; font-weight: 600; }
+
+.config-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 32px; align-items: start; }
+.premium-glass { background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 12px; padding: 24px; }
+
+.form-group { margin-bottom: 20px; }
+.form-group label { display: block; margin-bottom: 8px; font-weight: 600; color: var(--slate-300); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.form-group input[type="number"] { width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: #fff; font-size: 1.05rem; }
+.form-group input:focus { border-color: var(--emerald-500); outline: none; }
+.checkbox-group input { width: 20px; height: 20px; accent-color: var(--emerald-500); cursor: pointer; }
+
+.filter-toolbar { display: flex; gap: 16px; margin-bottom: 24px; align-items: center; }
+.search-wrapper { position: relative; flex: 1; display: flex; align-items: center; }
+.search-icon { position: absolute; left: 16px; color: var(--slate-400); pointer-events: none; }
+.filter-input { height: 48px; padding: 12px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.25); color: #fff; font-size: 0.95rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s; box-sizing: border-box; }
+.filter-input:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+.search-input { width: 100%; padding-left: 44px; }
+.type-select { width: 220px; flex-shrink: 0; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 16px; padding-right: 40px; cursor: pointer; }
+select.filter-input option { background: #0f172a; color: #fff; padding: 12px; }
+
+.questions-list { display: flex; flex-direction: column; gap: 12px; max-height: 500px; overflow-y: auto; padding-right: 8px; }
+.questions-list::-webkit-scrollbar { width: 6px; }
+.questions-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.question-item { display: flex; gap: 16px; align-items: flex-start; padding: 16px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; cursor: pointer; transition: all 0.2s ease; }
+.question-item:hover { background: rgba(255,255,255,0.05); }
+.question-item.selected { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); }
+.question-item input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--emerald-500); cursor: pointer; flex-shrink: 0; }
+.q-content { display: flex; flex-direction: column; gap: 6px; }
+.q-type { font-size: 0.7rem; font-weight: 700; color: var(--emerald-400); letter-spacing: 1px; }
+.q-text { font-size: 0.95rem; color: #e2e8f0; line-height: 1.5; }
+
+.form-actions { display: flex; justify-content: flex-end; }
+.btn-submit { background: var(--emerald-500); color: #fff; border: none; padding: 16px 40px; border-radius: 8px; font-weight: 700; font-size: 1.1rem; cursor: pointer; transition: all 0.2s ease; }
+.btn-submit:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2); }
+
+@media (max-width: 768px) {
+    .config-grid { grid-template-columns: 1fr; }
+    .premium-glass[style*="grid-column"] { grid-column: auto !important; }
+    .filter-toolbar { flex-direction: column; gap: 12px; }
+    .search-wrapper, .type-select { width: 100%; }
+    .form-actions {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255,255,255,0.1);
+        z-index: 1000;
+        margin: 0;
+    }
+    .btn-submit { width: 100%; padding: 14px; font-size: 1rem; }
+    body { padding-bottom: 80px; }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('questionSearch');
+    const typeFilter = document.getElementById('questionTypeFilter');
+    const questions = document.querySelectorAll('.question-item');
+    const emptyMessage = document.getElementById('emptySearchMessage');
+    const checkboxes = document.querySelectorAll('.q-checkbox');
+    const selectedCountEl = document.getElementById('selectedCount');
+
+    function filterQuestions() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const selectedType = typeFilter.value;
+        let visibleCount = 0;
+        questions.forEach(q => {
+            const text = q.getAttribute('data-text');
+            const type = q.getAttribute('data-type');
+            const matchesSearch = text.includes(searchTerm);
+            const matchesType = selectedType === 'all' || type === selectedType;
+            if (matchesSearch && matchesType) { q.style.display = 'flex'; visibleCount++; }
+            else { q.style.display = 'none'; }
+        });
+        if (visibleCount === 0 && questions.length > 0) { emptyMessage.style.display = 'block'; }
+        else { emptyMessage.style.display = 'none'; }
+    }
+
+    function updateSelectedCount() { selectedCountEl.textContent = document.querySelectorAll('.q-checkbox:checked').length; }
+    if (searchInput) searchInput.addEventListener('input', filterQuestions);
+    if (typeFilter) typeFilter.addEventListener('change', filterQuestions);
+    checkboxes.forEach(cb => { cb.addEventListener('change', function() { this.parentElement.classList.toggle('selected', this.checked); updateSelectedCount(); }); });
+});
+</script>
+
+<%- include('../../partials/footer') %>

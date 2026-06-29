@@ -1,0 +1,51 @@
+<div class="report-section">
+  <div class="section-title">Class Overview</div>
+  <div class="metric-grid">
+    <div class="metric-card highlight">
+      <div class="metric-value" style="color: #10b981;"><%= reportData.summaryStats.overallPerformance %>%</div>
+      <div class="metric-label">Overall Class Performance</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px; text-transform: none; font-weight: normal; letter-spacing: normal;">Includes non-participants and missed assessments.</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #3b82f6;"><%= reportData.summaryStats.participantAverage %>%</div>
+      <div class="metric-label">Participant Average</div>
+      <div style="font-size: 0.7rem; color: #94a3b8; margin-top: 4px; text-transform: none; font-weight: normal; letter-spacing: normal;">Among students who attempted assessments.</div>
+    </div>
+    <div class="metric-card">
+      <% const classGradeObj = helpers.getPerformanceBand(parseFloat(reportData.summaryStats.overallPerformance) || 0); %>
+      <div class="metric-value" style="color: <%= classGradeObj.color %>;"><%= classGradeObj.grade %></div>
+      <div class="metric-label">Overall Class Grade</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #3b82f6;"><%= reportData.summaryStats.attempted %></div>
+      <div class="metric-label">Students Participated</div>
+    </div>
+    <div class="metric-card">
+      <% const prColor = reportData.summaryStats.participationRate >= 80 ? '#10b981' : (reportData.summaryStats.participationRate >= 50 ? '#f59e0b' : '#ef4444'); %>
+      <div class="metric-value" style="color: <%= prColor %>;"><%= reportData.summaryStats.participationRate %>%</div>
+      <div class="metric-label">Participation Rate</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #8b5cf6;"><%= reportData.summaryStats.totalStudents %></div>
+      <div class="metric-label">Total Students Enrolled</div>
+    </div>
+    <% if (reportData.classAttendance && reportData.classAttendance.hasData) { %>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #34d399;"><%= reportData.classAttendance.averageAttendance %>%</div>
+      <div class="metric-label">Avg Attendance</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #3b82f6;"><%= reportData.classAttendance.highestAttendance %>%</div>
+      <div class="metric-label">Highest Attendance</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: #fbbf24;"><%= reportData.classAttendance.lowestAttendance %>%</div>
+      <div class="metric-label">Lowest Attendance</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-value" style="color: <%= reportData.classAttendance.totalStudentsUnder75 > 0 ? '#f43f5e' : '#cbd5e1' %>;"><%= reportData.classAttendance.totalStudentsUnder75 %></div>
+      <div class="metric-label">Attendance &lt; 75%</div>
+    </div>
+    <% } %>
+  </div>
+</div>

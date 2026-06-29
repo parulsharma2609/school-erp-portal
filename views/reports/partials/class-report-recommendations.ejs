@@ -1,0 +1,36 @@
+<div class="report-section">
+  <div class="section-title">Key Recommendations</div>
+  <div class="recommendation-card" style="padding: 24px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 0.95rem; line-height: 1.6;">
+    <ol style="margin: 0; padding-left: 20px;">
+      <% if (reportData.summaryStats.totalAssessments === 0) { %>
+        <li style="margin-bottom: 0;">Recommendations will be generated once assessments are conducted and graded.</li>
+      <% } else { %>
+        <% const pRate = parseFloat(reportData.summaryStats.participationRate) || 0; %>
+        <% const oPerf = parseFloat(reportData.summaryStats.overallPerformance) || 0; %>
+        <% const recs = []; %>
+        
+        <% if (pRate < 75) { %>
+          <% recs.push(`Improve assessment participation (currently ${pRate.toFixed(1)}%).`); %>
+        <% } %>
+
+        <% if (reportData.summaryStats.weakestSubject && reportData.summaryStats.weakestSubject !== '-' && reportData.summaryStats.weakestSubject !== reportData.summaryStats.bestSubject) { %>
+          <% recs.push(`Prioritize additional support in ${reportData.summaryStats.weakestSubject}.`); %>
+        <% } %>
+
+        <% if (reportData.summaryStats.bestSubject && reportData.summaryStats.bestSubject !== '-') { %>
+          <% recs.push(`Replicate successful teaching approaches used in ${reportData.summaryStats.bestSubject}.`); %>
+        <% } %>
+        
+        <% if (recs.length < 3 && oPerf < 60) { %>
+          <% recs.push(`Conduct a comprehensive review of core concepts to improve the overall class average.`); %>
+        <% } else if (recs.length < 3 && pRate >= 75) { %>
+          <% recs.push(`Maintain the healthy assessment participation rate (currently ${pRate.toFixed(1)}%).`); %>
+        <% } %>
+
+        <% recs.slice(0, 3).forEach((rec, index) => { %>
+          <li style="<%= index < Math.min(recs.length, 3) - 1 ? 'margin-bottom: 12px;' : 'margin-bottom: 0;' %>"><%= rec %></li>
+        <% }) %>
+      <% } %>
+    </ol>
+  </div>
+</div>

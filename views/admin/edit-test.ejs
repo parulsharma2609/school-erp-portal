@@ -1,0 +1,1170 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Edit Test' }) %>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  /* Layout & Responsive Spacing */
+  .dashboard-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Premium Glassmorphism UI */
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    margin-bottom: 32px;
+  }
+
+  /* Forms */
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input, 
+  .form-group select, 
+  .form-group textarea {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .form-group input::placeholder, 
+  .form-group textarea::placeholder {
+    color: var(--slate-500);
+  }
+
+  .form-group input:focus, 
+  .form-group select:focus, 
+  .form-group textarea:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  
+  .form-group input:disabled, 
+  .form-group select:disabled, 
+  .form-group textarea:disabled {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--slate-400);
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .form-group select option {
+    background: #0f172a;
+    color: #fff;
+    padding: 10px;
+  }
+
+  /* Questions Layout */
+  .question-card {
+    padding: 24px;
+    margin-bottom: 24px;
+    border-left: 4px solid var(--emerald-500);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .question-card:hover {
+    border-color: var(--emerald-400);
+  }
+
+  .q-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .q-title {
+    margin: 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--emerald-400);
+  }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  /* Custom Multi-Select Dropdown */
+  .custom-multiselect { position: relative; width: 100%; }
+  .custom-multiselect-header { width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 50px; user-select: none; }
+  .custom-multiselect-header:focus, .custom-multiselect.open .custom-multiselect-header { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); background: rgba(255, 255, 255, 0.08); }
+  .custom-multiselect-header.disabled { background: rgba(255, 255, 255, 0.02); color: var(--slate-400); cursor: not-allowed; border-color: rgba(255, 255, 255, 0.05); }
+  .custom-multiselect-dropdown { position: absolute; top: 100%; left: 0; right: 0; margin-top: 8px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 250px; overflow-y: auto; z-index: 100; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s ease; padding: 8px 0; }
+  .custom-multiselect.open .custom-multiselect-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+  .custom-multiselect-dropdown::-webkit-scrollbar { width: 6px; }
+  .custom-multiselect-dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+  .multiselect-option { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.2s ease; margin: 0; }
+  .multiselect-option:hover { background: rgba(255, 255, 255, 0.05); }
+  .multiselect-option input { accent-color: var(--emerald-500); width: 16px; height: 16px; cursor: pointer; margin: 0; }
+  .multiselect-option-text { font-size: 0.95rem; color: var(--slate-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .multiselect-selected-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
+
+  /* Buttons */
+  .btn-remove {
+    background: rgba(244, 63, 94, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .btn-remove:hover {
+    background: rgba(244, 63, 94, 0.2);
+  }
+
+  .btn-outline-custom {
+    background: transparent;
+    color: #fff;
+    border: 1px dashed rgba(255, 255, 255, 0.3);
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 32px;
+    text-decoration: none;
+  }
+
+  .btn-outline-custom:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--emerald-400);
+    color: var(--emerald-300);
+  }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .btn-submit-custom:hover:not(:disabled) {
+    background: var(--emerald-400);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-submit-custom:disabled {
+    background: var(--slate-500);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    opacity: 0.8;
+  }
+
+  .action-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+    margin-bottom: 80px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  #draftBanner {
+    padding: 14px 16px !important;
+    border-radius: 12px !important;
+    margin-bottom: 20px !important;
+    gap: 14px !important;
+    background: rgba(59, 130, 246, 0.085) !important;
+    border-left-width: 3px !important;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.14);
+  }
+  #draftBanner h4 { font-size: 0.95rem !important; margin-bottom: 2px !important; }
+  #draftBanner p { font-size: 0.84rem !important; line-height: 1.45 !important; }
+  #draftBanner button { padding: 7px 12px !important; font-size: 0.8rem !important; border-radius: 7px !important; white-space: nowrap; }
+
+  @media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; gap: 16px; }
+    .options-grid { grid-template-columns: 1fr; }
+    .premium-glass { padding: 20px; }
+    .question-card { padding: 20px 16px; }
+  }
+  
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; }
+    .action-footer { margin-bottom: 60px; }
+    .btn-submit-custom { max-width: 100%; }
+    #draftBanner { flex-direction: column !important; align-items: stretch !important; padding: 12px !important; }
+    #draftBanner > div:first-child { margin-bottom: 0 !important; }
+    #draftBanner > div:last-child { display: flex !important; flex-direction: column !important; gap: 8px !important; margin-left: 0 !important; }
+    #draftBanner button { width: 100%; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title"><%= typeof isLocked !== 'undefined' && isLocked ? 'View Test Details' : 'Edit MCQ Test' %></h1>
+    <p class="hero-desc">Update the test details and questions. Start and end time define when students can access the test.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <form action="/admin/tests/<%= test.id %>" method="POST" id="editTestForm">
+      <input type="hidden" id="tz_offset" name="tz_offset" value="0">
+
+      <!-- Restore Banner -->
+      <div id="draftBanner" style="display: none; background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; align-items: center; justify-content: space-between;">
+        <div>
+          <h4 style="margin: 0 0 4px 0; color: #93c5fd; font-family: 'DM Sans', sans-serif;">Unsaved draft found</h4>
+          <p style="margin: 0; color: var(--slate-300); font-size: 0.9rem;">We found an unsaved draft from your last session. Would you like to restore it?</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <button type="button" onclick="discardDraft()" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Discard</button>
+          <button type="button" onclick="restoreDraft()" style="background: #3b82f6; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Restore Draft</button>
+        </div>
+      </div>
+
+      <!-- Read-Only Mode Alert -->
+      <% if (typeof isLocked !== 'undefined' && isLocked) { %>
+        <div class="premium-glass" style="border-left: 4px solid var(--danger); background: rgba(244, 63, 94, 0.05); margin-bottom: 32px; padding: 20px;">
+          <h3 style="margin: 0 0 8px 0; color: #fda4af; font-family: 'DM Sans', sans-serif; font-size: 1.1rem; display: flex; align-items: center; gap: 8px;">
+            <span>🔒</span> Read-Only Mode
+          </h3>
+          <p style="margin: 0; color: var(--slate-300); font-size: 0.95rem; line-height: 1.6;">
+            This online test has already been attempted by students and can no longer be edited. You can review the configuration and questions below.
+          </p>
+        </div>
+      <% } %>
+
+      <!-- Test Details Section -->
+      <div class="premium-glass">
+        <h2 class="form-section-title">Test Details</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="title">Test Title *</label>
+            <input type="text" id="title" name="title" value="<%= test.title %>" required placeholder="e.g. Mid-Term Physics Exam" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+          </div>
+          <div class="form-group">
+            <label for="assessment_type_id">Assessment Type *</label>
+            <select id="assessment_type_id" name="assessment_type_id" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+              <option value="">Select Assessment Type</option>
+              <% (assessmentTypes || []).forEach(type => { %>
+                <option value="<%= type.id %>" <%= test.assessment_type_id === type.id ? 'selected' : '' %>><%= type.name %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subject_id">Subject *</label>
+            <select id="subject_id" name="subject_id" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+              <option value="">Select Subject</option>
+              <% (subjects || []).forEach(sub => { %>
+                <option value="<%= sub.id %>" <%= sub.id === test.subject_id ? 'selected' : '' %>><%= sub.subject_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Assigned Classes *</label>
+            <div class="custom-multiselect" id="classMultiSelect">
+              <div class="custom-multiselect-header <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>" onclick="toggleClassDropdown(this)">
+                <span class="multiselect-selected-text">Select Classes</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+              <div class="custom-multiselect-dropdown">
+                <% (classes || []).forEach(cls => { %>
+                  <% const isChecked = (typeof selectedClassIds !== 'undefined' && selectedClassIds.includes(cls.id)); %>
+                  <label class="multiselect-option">
+                    <input type="checkbox" name="class_ids[]" value="<%= cls.id %>" <%= isChecked ? 'checked' : '' %> <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %> onchange="updateMultiselectHeader()">
+                    <span class="multiselect-option-text" title="<%= cls.class_name %>"><%= cls.class_name %></span>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+            <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem; text-transform: none; letter-spacing: normal;">Select one or more classes.</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="duration">Duration (Minutes) *</label>
+            <input type="number" id="duration" name="duration" required min="1" placeholder="e.g. 60" value="<%= test.duration %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+          </div>
+          <div class="form-group">
+            <label for="start_time">Start Time *</label>
+            <input type="datetime-local" id="start_time" name="start_time" data-utc="<%= testStartTimeLocal %>" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+          </div>
+        </div>
+        
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="form-group">
+            <label for="end_time">End Time *</label>
+            <input type="datetime-local" id="end_time" name="end_time" data-utc="<%= testEndTimeLocal %>" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Section -->
+      <h2 class="form-section-title" style="margin-top: 40px;">Questions Setup</h2>
+      
+      <div id="questionsContainer">
+        <% test.Questions.forEach((question, index) => { %>
+          <div class="premium-glass question-card">
+            <input type="hidden" name="questions[<%= index %>][id]" value="<%= question.id %>">
+            <div class="q-header">
+              <h3 class="q-title">Question <span class="q-num-label"><%= index + 1 %></span></h3>
+              <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                <button type="button" class="btn-remove" onclick="removeQuestion(this)">Remove</button>
+              <% } %>
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 15px;">
+              <label>Question Type *</label>
+              <select name="questions[<%= index %>][question_type]" class="question-type-select" onchange="toggleQuestionType(this)" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                <option value="mcq" <%= (!question.question_type || question.question_type === 'mcq') ? 'selected' : '' %>>Multiple Choice (MCQ)</option>
+                <option value="true_false" <%= question.question_type === 'true_false' ? 'selected' : '' %>>True / False</option>
+                <option value="fill_blank" <%= question.question_type === 'fill_blank' ? 'selected' : '' %>>Fill in the Blanks</option>
+                <option value="numerical" <%= question.question_type === 'numerical' ? 'selected' : '' %>>Numerical</option>
+                <option value="assertion_reason" <%= question.question_type === 'assertion_reason' ? 'selected' : '' %>>Assertion & Reason</option>
+                <option value="match_following" <%= question.question_type === 'match_following' ? 'selected' : '' %>>Match the Following</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Question Text *</label>
+              <textarea name="questions[<%= index %>][question]" rows="2" placeholder="Enter the question text here..." <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>><%= question.question %></textarea>
+              
+              <div class="image-upload-wrapper" style="margin-top: 10px; margin-bottom: 15px;">
+                <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                  <label class="file-upload-btn" style="display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--emerald-400); transition: all 0.2s;">
+                    <span><%= question.image_url ? '🔄 Change Question Image' : '🖼️ Add Question Image' %></span>
+                    <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                  </label>
+                <% } %>
+                <input type="hidden" name="questions[<%= index %>][image_url]" value="<%= question.image_url || '' %>">
+                
+                <% if (question.image_url) { %>
+                  <img src="<%= question.image_url %>" class="img-preview zoomable-img" onclick="openImagePreview(this.src)" style="max-height: 140px; max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;">
+                  <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                    <button type="button" class="remove-img-btn" onclick="removeImage(this)" style="display: inline-block; margin-top: 8px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;">🗑️ Remove Image</button>
+                  <% } %>
+                <% } %>
+              </div>
+            </div>
+            
+            <div class="assertion-reason-fields form-row" style="<%= question.question_type === 'assertion_reason' ? '' : 'display: none;' %> margin-bottom: 15px;">
+              <div class="form-group">
+                <label>Assertion (A) *</label>
+                <textarea name="questions[<%= index %>][assertion_text]" rows="2" placeholder="Enter assertion..." <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>><%= question.assertion_text || '' %></textarea>
+              </div>
+              <div class="form-group">
+                <label>Reason (R) *</label>
+                <textarea name="questions[<%= index %>][reason_text]" rows="2" placeholder="Enter reason..." <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>><%= question.reason_text || '' %></textarea>
+              </div>
+            </div>
+
+            <div class="match-following-fields form-row" style="<%= question.question_type === 'match_following' ? '' : 'display: none;' %> margin-bottom: 15px;">
+              <% 
+                let leftItems = ['', '', '', ''];
+                let rightItems = ['', '', '', ''];
+                let correctMap = {};
+                if (question.question_type === 'match_following') {
+                  try { leftItems = JSON.parse(question.match_left_json || '["","","",""]'); } catch(e){}
+                  try { rightItems = JSON.parse(question.match_right_json || '["","","",""]'); } catch(e){}
+                  try { correctMap = JSON.parse(question.correct_answer || '{}'); } catch(e){}
+                }
+              %>
+              <div class="form-group">
+                <label>Column A (Items) *</label>
+                <% [0,1,2,3].forEach(i => { %><input type="text" name="questions[<%= index %>][match_left][]" placeholder="<%= i+1 %>. Item" style="<%= i < 3 ? 'margin-bottom: 8px;' : '' %>" value="<%= leftItems[i] %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>><% }) %>
+              </div>
+              <div class="form-group">
+                <label>Column B (Matches) *</label>
+                <% [0,1,2,3].forEach(i => { %><input type="text" name="questions[<%= index %>][match_right][]" placeholder="<%= String.fromCharCode(65+i) %>. Match" style="<%= i < 3 ? 'margin-bottom: 8px;' : '' %>" value="<%= rightItems[i] %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>><% }) %>
+              </div>
+            </div>
+
+            <div class="mcq-options options-grid" style="<%= (question.question_type === 'true_false' || question.question_type === 'fill_blank' || question.question_type === 'numerical' || question.question_type === 'assertion_reason' || question.question_type === 'match_following') ? 'display: none;' : '' %>">
+              <div class="form-group">
+                <label>Option A *</label>
+                <input type="text" name="questions[<%= index %>][option_a]" placeholder="Option A text" value="<%= question.option_a %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                <div class="image-upload-wrapper" style="margin-top: 8px;">
+                  <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                    <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                      <span><%= question.option_a_image_url ? '🔄 Change Option Image' : '🖼️ Add Option Image' %></span>
+                      <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                    </label>
+                  <% } %>
+                  <input type="hidden" name="questions[<%= index %>][option_a_image_url]" value="<%= question.option_a_image_url || '' %>">
+                  <% if (question.option_a_image_url) { %>
+                    <img src="<%= question.option_a_image_url %>" class="img-preview zoomable-img" onclick="openImagePreview(this.src)" style="max-height: 100px; max-width: 100%; border-radius: 6px; margin-top: 8px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;">
+                    <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                      <button type="button" class="remove-img-btn" onclick="removeImage(this)" style="display: inline-block; margin-top: 6px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">🗑️ Remove</button>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Option B *</label>
+                <input type="text" name="questions[<%= index %>][option_b]" placeholder="Option B text" value="<%= question.option_b %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                <div class="image-upload-wrapper" style="margin-top: 8px;">
+                  <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                    <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                      <span><%= question.option_b_image_url ? '🔄 Change Option Image' : '🖼️ Add Option Image' %></span>
+                      <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                    </label>
+                  <% } %>
+                  <input type="hidden" name="questions[<%= index %>][option_b_image_url]" value="<%= question.option_b_image_url || '' %>">
+                  <% if (question.option_b_image_url) { %>
+                    <img src="<%= question.option_b_image_url %>" class="img-preview zoomable-img" onclick="openImagePreview(this.src)" style="max-height: 100px; max-width: 100%; border-radius: 6px; margin-top: 8px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;">
+                    <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                      <button type="button" class="remove-img-btn" onclick="removeImage(this)" style="display: inline-block; margin-top: 6px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">🗑️ Remove</button>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Option C *</label>
+                <input type="text" name="questions[<%= index %>][option_c]" placeholder="Option C text" value="<%= question.option_c %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                <div class="image-upload-wrapper" style="margin-top: 8px;">
+                  <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                    <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                      <span><%= question.option_c_image_url ? '🔄 Change Option Image' : '🖼️ Add Option Image' %></span>
+                      <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                    </label>
+                  <% } %>
+                  <input type="hidden" name="questions[<%= index %>][option_c_image_url]" value="<%= question.option_c_image_url || '' %>">
+                  <% if (question.option_c_image_url) { %>
+                    <img src="<%= question.option_c_image_url %>" class="img-preview zoomable-img" onclick="openImagePreview(this.src)" style="max-height: 100px; max-width: 100%; border-radius: 6px; margin-top: 8px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;">
+                    <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                      <button type="button" class="remove-img-btn" onclick="removeImage(this)" style="display: inline-block; margin-top: 6px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">🗑️ Remove</button>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Option D *</label>
+                <input type="text" name="questions[<%= index %>][option_d]" placeholder="Option D text" value="<%= question.option_d %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                <div class="image-upload-wrapper" style="margin-top: 8px;">
+                  <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                    <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                      <span><%= question.option_d_image_url ? '🔄 Change Option Image' : '🖼️ Add Option Image' %></span>
+                      <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                    </label>
+                  <% } %>
+                  <input type="hidden" name="questions[<%= index %>][option_d_image_url]" value="<%= question.option_d_image_url || '' %>">
+                  <% if (question.option_d_image_url) { %>
+                    <img src="<%= question.option_d_image_url %>" class="img-preview zoomable-img" onclick="openImagePreview(this.src)" style="max-height: 100px; max-width: 100%; border-radius: 6px; margin-top: 8px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;">
+                    <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+                      <button type="button" class="remove-img-btn" onclick="removeImage(this)" style="display: inline-block; margin-top: 6px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 2px 8px; border-radius: 4px; cursor: pointer; font-size: 0.7rem;">🗑️ Remove</button>
+                    <% } %>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row" style="margin-bottom: 0; <%= question.question_type === 'numerical' ? 'grid-template-columns: 1fr;' : '' %>">
+              <div class="form-group correct-answer-container" style="margin-bottom: 0;">
+                <label class="main-correct-answer-label" style="<%= question.question_type === 'numerical' ? 'display: none;' : '' %>">Correct Answer *</label>
+                <div class="correct-answer-wrapper">
+                  <% if (question.question_type === 'fill_blank') { %>
+                    <input type="text" name="questions[<%= index %>][correct_answer]" class="correct-answer-field" placeholder="e.g. New Delhi, Delhi" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;" value="<%= question.correct_answer %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                    <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem;">Separate multiple acceptable answers with commas</small>
+                  <% } else if (question.question_type === 'numerical') { %>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+                      <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Correct Answer *</label>
+                        <input type="number" step="any" name="questions[<%= index %>][correct_answer]" class="correct-answer-field" placeholder="Exact Answer (e.g. 9.8)" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;" value="<%= question.correct_answer %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                      </div>
+                      <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Tolerance</label>
+                        <input type="number" step="any" name="questions[<%= index %>][numerical_tolerance]" class="correct-answer-field" placeholder="Tolerance (e.g. 0.1)" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;" value="<%= question.numerical_tolerance || '' %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                        <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.75rem; line-height: 1.4;">Allows small variations.<br>Example: 9.8 &plusmn; 0.1 &rarr; accepted range: 9.7 to 9.9</small>
+                      </div>
+                      <div>
+                        <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Unit (Optional)</label>
+                        <input type="text" name="questions[<%= index %>][numerical_unit]" class="correct-answer-field" placeholder="e.g. m/s&sup2;" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;" value="<%= question.numerical_unit || '' %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                      </div>
+                    </div>
+                  <% } else if (question.question_type === 'assertion_reason') { %>
+                    <select name="questions[<%= index %>][correct_answer]" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                      <option value="">Select correct option</option>
+                      <option value="A" <%= question.correct_answer === 'A' ? 'selected' : '' %>>A. Both A and R are true and R is the correct explanation of A</option>
+                      <option value="B" <%= question.correct_answer === 'B' ? 'selected' : '' %>>B. Both A and R are true but R is not the correct explanation of A</option>
+                      <option value="C" <%= question.correct_answer === 'C' ? 'selected' : '' %>>C. A is true but R is false</option>
+                      <option value="D" <%= question.correct_answer === 'D' ? 'selected' : '' %>>D. A is false but R is true</option>
+                    </select>
+                  <% } else if (question.question_type === 'match_following') { %>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+                      <% [0,1,2,3].forEach(i => { %>
+                        <select name="questions[<%= index %>][correct_match][]" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                          <option value=""><%= i+1 %> -> ?</option>
+                          <% ['A','B','C','D'].forEach(opt => { %>
+                            <option value="<%= opt %>" <%= correctMap[i] === opt ? 'selected' : '' %>><%= i+1 %> -> <%= opt %></option>
+                          <% }) %>
+                        </select>
+                      <% }) %>
+                    </div>
+                  <% } else if (question.question_type === 'true_false') { %>
+                    <select name="questions[<%= index %>][correct_answer]" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                      <option value="">Select correct option</option>
+                      <option value="TRUE" <%= question.correct_answer === 'TRUE' ? 'selected' : '' %>>True</option>
+                      <option value="FALSE" <%= question.correct_answer === 'FALSE' ? 'selected' : '' %>>False</option>
+                    </select>
+                  <% } else { %>
+                    <select name="questions[<%= index %>][correct_answer]" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+                      <option value="">Select correct option</option>
+                      <option value="A" <%= question.correct_answer === 'A' ? 'selected' : '' %>>Option A</option>
+                      <option value="B" <%= question.correct_answer === 'B' ? 'selected' : '' %>>Option B</option>
+                      <option value="C" <%= question.correct_answer === 'C' ? 'selected' : '' %>>Option C</option>
+                      <option value="D" <%= question.correct_answer === 'D' ? 'selected' : '' %>>Option D</option>
+                    </select>
+                  <% } %>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom: 0;">
+                <label>Explanation (Optional)</label>
+                <input type="text" name="questions[<%= index %>][explanation]" placeholder="Explain the correct answer" value="<%= question.explanation || '' %>" <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (typeof isLocked === 'undefined' || !isLocked) { %>
+        <!-- Add Question Action -->
+        <button type="button" class="btn-outline-custom" onclick="addQuestion()">
+          <span>+</span> Add Another Question
+        </button>
+
+        <!-- Submit Action -->
+        <div class="action-footer">
+          <button type="submit" class="btn-submit-custom" id="submitBtn">
+            Save Changes
+          </button>
+        </div>
+      <% } else { %>
+        <div class="action-footer">
+          <a href="/admin/tests" class="btn-outline-custom" style="max-width: 320px; margin: 0 auto;">
+            &larr; Back to Tests
+          </a>
+        </div>
+      <% } %>
+    </form>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="imageLightbox" class="lightbox-overlay" onclick="closeImagePreview()" style="position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; cursor: zoom-out; opacity: 0; transition: opacity 0.2s;">
+    <span class="lightbox-close" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: #fff; cursor: pointer; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">&times;</span>
+    <img id="lightboxImg" src="" alt="Zoomed Image" style="max-width: 90%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); transform: scale(0.95); transition: transform 0.2s;">
+  </div>
+
+  <!-- Draft Indicator -->
+  <div id="draftIndicator" style="position: fixed; bottom: 24px; right: 24px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; color: #6ee7b7; display: none; align-items: center; gap: 8px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+    <span style="width: 8px; height: 8px; background: #34d399; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #34d399;"></span> Draft Saved
+  </div>
+</main>
+
+  <script>
+    // Multiselect Dropdown Logic
+    function toggleClassDropdown(headerEl) {
+      if (headerEl.classList.contains('disabled')) return;
+      const multiselect = headerEl.closest('.custom-multiselect');
+      multiselect.classList.toggle('open');
+      const icon = headerEl.querySelector('svg');
+      if (multiselect.classList.contains('open')) {
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function updateMultiselectHeader() {
+      const container = document.getElementById('classMultiSelect');
+      if (!container) return;
+      const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+      const headerText = container.querySelector('.multiselect-selected-text');
+      
+      if (checkboxes.length === 0) {
+        headerText.textContent = 'Select Classes';
+      } else if (checkboxes.length === 1) {
+        headerText.textContent = checkboxes[0].nextElementSibling.textContent;
+      } else if (checkboxes.length <= 3) {
+        const names = Array.from(checkboxes).map(cb => cb.nextElementSibling.textContent);
+        headerText.textContent = names.join(', ');
+      } else {
+        headerText.textContent = `${checkboxes.length} classes selected`;
+      }
+    }
+
+    document.addEventListener('click', function(event) {
+      const multiselect = document.getElementById('classMultiSelect');
+      if (multiselect && !multiselect.contains(event.target)) {
+        multiselect.classList.remove('open');
+        const icon = multiselect.querySelector('.custom-multiselect-header svg');
+        if(icon) icon.style.transform = 'rotate(0deg)';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateMultiselectHeader();
+    });
+
+    const IS_LOCKED_VIEW = <%= typeof isLocked !== 'undefined' && isLocked ? 'true' : 'false' %>;
+
+    (function() {
+      const tzOffsetInput = document.getElementById('tz_offset');
+      if (tzOffsetInput) {
+        tzOffsetInput.value = new Date().getTimezoneOffset();
+      }
+
+      function toLocalDatetimeString(isoString) {
+        if (!isoString) return '';
+        const d = new Date(isoString);
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+      const startEl = document.getElementById('start_time');
+      if (startEl && startEl.dataset.utc) startEl.value = toLocalDatetimeString(startEl.dataset.utc);
+      const endEl = document.getElementById('end_time');
+      if (endEl && endEl.dataset.utc) endEl.value = toLocalDatetimeString(endEl.dataset.utc);
+    })();
+
+    // Question Management Logic
+    function getQuestionHTML(index, qNum) {
+      return `
+        <div class="q-header">
+          <h3 class="q-title">Question <span class="q-num-label">${qNum}</span></h3>
+          <button type="button" class="btn-remove" onclick="removeQuestion(this)">Remove</button>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label>Question Type *</label>
+          <select name="questions[${index}][question_type]" class="question-type-select" onchange="toggleQuestionType(this)" required>
+            <option value="mcq">Multiple Choice (MCQ)</option>
+            <option value="true_false">True / False</option>
+            <option value="fill_blank">Fill in the Blanks</option>
+            <option value="numerical">Numerical</option>
+            <option value="assertion_reason">Assertion & Reason</option>
+            <option value="match_following">Match the Following</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Question Text *</label>
+          <textarea name="questions[${index}][question]" rows="2" placeholder="Enter the question text here..."></textarea>
+          <div class="image-upload-wrapper" style="margin-top: 10px; margin-bottom: 15px;">
+            <label class="file-upload-btn" style="display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--emerald-400); transition: all 0.2s;">
+              <span>🖼️ Add Question Image</span>
+              <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+            </label>
+            <input type="hidden" name="questions[${index}][image_url]" value="">
+          </div>
+        </div>
+        
+        <div class="assertion-reason-fields form-row" style="display: none; margin-bottom: 15px;">
+          <div class="form-group">
+            <label>Assertion (A) *</label>
+            <textarea name="questions[${index}][assertion_text]" rows="2" placeholder="Enter assertion..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Reason (R) *</label>
+            <textarea name="questions[${index}][reason_text]" rows="2" placeholder="Enter reason..."></textarea>
+          </div>
+        </div>
+
+        <div class="match-following-fields form-row" style="display: none; margin-bottom: 15px;">
+          <div class="form-group">
+            <label>Column A (Items) *</label>
+            <input type="text" name="questions[${index}][match_left][]" placeholder="1. First item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="2. Second item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="3. Third item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="4. Fourth item">
+          </div>
+          <div class="form-group">
+            <label>Column B (Matches) *</label>
+            <input type="text" name="questions[${index}][match_right][]" placeholder="A. First match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="B. Second match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="C. Third match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="D. Fourth match">
+          </div>
+        </div>
+
+        <div class="mcq-options options-grid">
+          <div class="form-group">
+            <label>Option A *</label>
+            <input type="text" name="questions[${index}][option_a]" placeholder="Option A text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_a_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option B *</label>
+            <input type="text" name="questions[${index}][option_b]" placeholder="Option B text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_b_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option C *</label>
+            <input type="text" name="questions[${index}][option_c]" placeholder="Option C text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_c_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option D *</label>
+            <input type="text" name="questions[${index}][option_d]" placeholder="Option D text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_d_image_url]" value="">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="form-group correct-answer-container" style="margin-bottom: 0;">
+            <label class="main-correct-answer-label">Correct Answer *</label>
+            <div class="correct-answer-wrapper">
+              <select name="questions[${index}][correct_answer]" class="correct-answer-field" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;">
+                <option value="">Select correct option</option>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Explanation (Optional)</label>
+            <input type="text" name="questions[${index}][explanation]" placeholder="Explain the correct answer">
+          </div>
+        </div>
+      `;
+    }
+
+    function addQuestion() {
+      const container = document.getElementById('questionsContainer');
+      const qDiv = document.createElement('div');
+      const index = Date.now(); // Unique index to prevent payload collisions on removal
+      const qNum = container.children.length + 1;
+
+      qDiv.className = 'premium-glass question-card';
+      qDiv.innerHTML = getQuestionHTML(index, qNum);
+      
+      container.appendChild(qDiv);
+      updateQuestionNumbers();
+      
+      // Scroll to the newly added question slightly offset for top navigation
+      window.scrollTo({
+        top: qDiv.getBoundingClientRect().top + window.scrollY - 100,
+        behavior: 'smooth'
+      });
+    }
+
+    function removeQuestion(btn) {
+      const container = document.getElementById('questionsContainer');
+      if (container.children.length <= 1) {
+        if (window.showAlertModal) window.showAlertModal({ title: 'Action Denied', message: 'A test must contain at least one question.', type: 'warning' });
+        else alert("A test must contain at least one question.");
+        return;
+      }
+      btn.closest('.question-card').remove();
+      updateQuestionNumbers();
+    }
+
+    function updateQuestionNumbers() {
+      const labels = document.querySelectorAll('.q-num-label');
+      labels.forEach((lbl, i) => {
+        lbl.textContent = i + 1;
+      });
+    }
+
+    async function uploadQuestionImage(event, inputElement) {
+      if (IS_LOCKED_VIEW) {
+        if (inputElement) inputElement.value = '';
+        return;
+      }
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const wrapper = inputElement.closest('.image-upload-wrapper');
+      const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+      const labelSpan = wrapper.querySelector('.file-upload-btn span');
+      if (!hiddenInput || !labelSpan) return;
+      
+      const originalText = labelSpan.textContent;
+      labelSpan.textContent = '⏳ Uploading...';
+      inputElement.disabled = true;
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const endpoint = window.location.pathname.startsWith('/teacher') 
+        ? '/teacher/upload-question-image' 
+        : '/admin/upload-question-image';
+
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: formData });
+        const data = await res.json();
+        
+        if (data.success) {
+          hiddenInput.value = data.url; 
+          
+          let previewImg = wrapper.querySelector('.img-preview');
+          let removeBtn = wrapper.querySelector('.remove-img-btn');
+
+          if (!previewImg) {
+            previewImg = document.createElement('img');
+            previewImg.className = 'img-preview zoomable-img';
+            const isOption = hiddenInput.name.includes('option');
+            const maxHeight = isOption ? '100px' : '140px';
+            
+            previewImg.style.cssText = `max-height: ${maxHeight}; max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;`;
+            previewImg.onclick = function() { openImagePreview(this.src); };
+            
+            removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-img-btn';
+            removeBtn.innerHTML = '🗑️ Remove' + (isOption ? '' : ' Image');
+            removeBtn.style.cssText = `display: inline-block; margin-top: 8px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;`;
+            
+            removeBtn.onclick = function() { removeImage(this); };
+
+            wrapper.appendChild(previewImg);
+            wrapper.appendChild(removeBtn);
+          }
+
+          previewImg.src = data.url;
+          labelSpan.textContent = hiddenInput.name.includes('option') ? '🔄 Change Option Image' : '🔄 Change Question Image';
+        } else {
+          if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: data.error || 'Upload failed', type: 'error' });
+          else alert(data.error || 'Upload failed');
+          labelSpan.textContent = originalText;
+        }
+      } catch (err) {
+        console.error('Upload Error:', err);
+        if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: 'Upload failed. Try again.', type: 'error' });
+        else alert('Upload failed. Try again.');
+        labelSpan.textContent = originalText;
+      } finally {
+        inputElement.disabled = false;
+        inputElement.value = ''; 
+      }
+    }
+
+    function removeImage(btn) {
+      if (IS_LOCKED_VIEW) return;
+      const wrapper = btn.closest('.image-upload-wrapper');
+      const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+      const previewImg = wrapper.querySelector('.img-preview');
+      const labelSpan = wrapper.querySelector('.file-upload-btn span');
+      if (!hiddenInput || !labelSpan) return;
+      
+      hiddenInput.value = '';
+      if (previewImg) previewImg.remove();
+      btn.remove();
+      labelSpan.textContent = hiddenInput.name.includes('option') ? '🖼️ Add Option Image' : '🖼️ Add Question Image';
+    }
+
+    function openImagePreview(src) {
+      const lb = document.getElementById('imageLightbox');
+      const img = document.getElementById('lightboxImg');
+      img.src = src;
+      lb.style.display = 'flex';
+      setTimeout(() => {
+        lb.style.opacity = '1';
+        img.style.transform = 'scale(1)';
+      }, 10);
+    }
+    
+    function closeImagePreview() {
+      const lb = document.getElementById('imageLightbox');
+      const img = document.getElementById('lightboxImg');
+      lb.style.opacity = '0';
+      img.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        lb.style.display = 'none';
+        img.src = '';
+      }, 200);
+    }
+
+    function toggleQuestionType(selectElement) {
+      const card = selectElement.closest('.question-card');
+      const mcqOptions = card.querySelector('.mcq-options');
+      const wrapper = card.querySelector('.correct-answer-wrapper');
+      const nameAttr = selectElement.name.replace('[question_type]', '[correct_answer]');
+      const formRow = card.querySelector('.correct-answer-container').closest('.form-row');
+      const mainLabel = card.querySelector('.main-correct-answer-label');
+      const arFields = card.querySelector('.assertion-reason-fields');
+      const mfFields = card.querySelector('.match-following-fields');
+      
+      if (selectElement.value === 'fill_blank') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <input type="text" name="${nameAttr}" class="correct-answer-field" placeholder="e.g. New Delhi, Delhi" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+          <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem;">Separate multiple acceptable answers with commas</small>
+        `;
+      } else if (selectElement.value === 'numerical') {
+        formRow.style.gridTemplateColumns = '1fr';
+        if(mainLabel) mainLabel.style.display = 'none';
+        if(arFields) arFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Correct Answer *</label>
+              <input type="number" step="any" name="${nameAttr}" class="correct-answer-field" placeholder="Exact Answer (e.g. 9.8)" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Tolerance</label>
+              <input type="number" step="any" name="${nameAttr.replace('[correct_answer]', '[numerical_tolerance]')}" class="correct-answer-field" placeholder="Tolerance (e.g. 0.1)" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+              <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.75rem; line-height: 1.4;">Allows small variations.<br>Example: 9.8 &plusmn; 0.1 &rarr; accepted range: 9.7 to 9.9</small>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Unit (Optional)</label>
+              <input type="text" name="${nameAttr.replace('[correct_answer]', '[numerical_unit]')}" class="correct-answer-field" placeholder="e.g. m/s&sup2;" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+            </div>
+          </div>
+        `;
+      } else if (selectElement.value === 'assertion_reason') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'grid';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+            <option value="A">A. Both A and R are true and R is the correct explanation of A</option>
+            <option value="B">B. Both A and R are true but R is not the correct explanation of A</option>
+            <option value="C">C. A is true but R is false</option>
+            <option value="D">D. A is false but R is true</option>
+          </select>
+        `;
+      } else if (selectElement.value === 'match_following') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'grid';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px;">
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">1 -> ?</option><option value="A">1 -> A</option><option value="B">1 -> B</option><option value="C">1 -> C</option><option value="D">1 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">2 -> ?</option><option value="A">2 -> A</option><option value="B">2 -> B</option><option value="C">2 -> C</option><option value="D">2 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">3 -> ?</option><option value="A">3 -> A</option><option value="B">3 -> B</option><option value="C">3 -> C</option><option value="D">3 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">4 -> ?</option><option value="A">4 -> A</option><option value="B">4 -> B</option><option value="C">4 -> C</option><option value="D">4 -> D</option></select>
+          </div>
+        `;
+      } else if (selectElement.value === 'true_false') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+            <option value="TRUE">True</option>
+            <option value="FALSE">False</option>
+          </select>
+        `;
+      } else {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        mcqOptions.style.display = 'grid';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        `;
+      }
+    }
+
+    function addQuestionWithIndex(index) {
+      const container = document.getElementById('questionsContainer');
+      const qDiv = document.createElement('div');
+      const qNum = container.children.length + 1;
+      qDiv.className = 'premium-glass question-card';
+      qDiv.innerHTML = `<input type="hidden" name="questions[${index}][id]" value=""><input type="hidden" name="questions[${index}][question_id]" value="">` + getQuestionHTML(index, qNum);
+      container.appendChild(qDiv);
+    }
+
+    const editTestForm = document.getElementById('editTestForm');
+    if (editTestForm) {
+      editTestForm.addEventListener('submit', function(e) {
+        editTestForm.setAttribute('data-submitting', 'true');
+        try { localStorage.removeItem('edit_test_draft_<%= test.id %>'); } catch(e) {}
+        const btn = document.getElementById('submitBtn');
+        if (btn) {
+          btn.disabled = true;
+          btn.innerHTML = 'Saving Changes...';
+        }
+      });
+    }
+  </script>
+  <%- include('../partials/draft-manager') %>
+  <script>
+    initDraftManager({
+      formId: 'editTestForm',
+      storageKey: 'edit_test_draft_<%= test.id %>',
+      type: 'online_test',
+      onRestoreComplete: () => {
+        setTimeout(() => {
+          if (typeof window.restoreQuestionBankUI === 'function') {
+            window.restoreQuestionBankUI();
+          }
+          if (typeof window.syncAddedQuestionIds === 'function') {
+            window.syncAddedQuestionIds();
+          }
+          if (typeof window.applyQuestionLocks === 'function') {
+            window.applyQuestionLocks();
+          }
+          setTimeout(() => {
+            if (typeof window.syncAddedQuestionIds === 'function') window.syncAddedQuestionIds();
+            if (typeof window.applyQuestionLocks === 'function') window.applyQuestionLocks();
+          }, 250);
+        }, 300);
+      }
+    });
+  </script>
+<%- include('../partials/footer') %>

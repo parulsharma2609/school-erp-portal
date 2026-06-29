@@ -1,0 +1,39 @@
+<div class="report-section">
+  <div class="section-title">Subject-wise Breakdown</div>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>Subject</th>
+        <th>Attempts</th>
+        <th>Average %</th>
+        <th>Best Score %</th>
+        <th>Worst Score %</th>
+        <th style="text-align: center;">Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% 
+        const sortedSubjects = Object.entries(reportData.summaryStats.subjectScores)
+          .map(([subjName, stats]) => ({ subjName, stats, avgPercentage: stats.possible > 0 ? ((stats.obtained / stats.possible) * 100) : 0 }))
+          .sort((a, b) => b.avgPercentage - a.avgPercentage);
+      %>
+      <% sortedSubjects.forEach(({subjName, stats, avgPercentage}) => { %>
+        <%
+           const gradeObj = helpers.getAcademicGrade(avgPercentage);
+           const sMin = subjStats[subjName] ? subjStats[subjName].min.toFixed(1) : '-';
+           const sMax = subjStats[subjName] ? subjStats[subjName].max.toFixed(1) : '-';
+        %>
+        <tr>
+          <td style="font-weight: 700;"><%= subjName %></td>
+          <td><%= stats.attempts %></td>
+          <td style="font-weight: 700;"><%= stats.attempts > 0 ? avgPercentage.toFixed(1) + '%' : '-' %></td>
+          <td><%= stats.attempts > 0 ? (sMax !== '-' ? sMax + '%' : '-') : '-' %></td>
+          <td><%= stats.attempts > 0 ? (sMin !== '-' ? sMin + '%' : '-') : '-' %></td>
+          <td style="text-align: center;">
+            <% if (stats.attempts > 0) { %><span class="grade-badge" style="background: <%= gradeObj.color %>;"><%= gradeObj.grade %></span><% } else { %><span style="color: #94a3b8; font-weight: 500;">-</span><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

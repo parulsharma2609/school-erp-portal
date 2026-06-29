@@ -1,0 +1,614 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Student Dashboard' }) %>
+
+<script>
+    (function() {
+        var link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+        }
+        link.type = 'image/x-icon';
+        link.href = '/images/favicon.png';
+    })();
+</script>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  /* Layout & Responsive Spacing */
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .section-heading {
+    font-size: 1.35rem;
+    margin: 0 0 20px;
+    color: #fff;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .preview-grid .test-card { padding: 18px; }
+  .preview-grid .test-card h2 { font-size: 1.05rem; margin-bottom: 8px; }
+  .preview-grid .test-meta { font-size: 0.8rem; margin-bottom: 12px; }
+  .preview-grid .btn { padding: 10px; font-size: 0.9rem; }
+  .preview-grid .test-meta span { padding: 2px 8px; font-size: 0.75rem; }
+  .preview-grid .subject-badge { font-size: 0.65rem; padding: 4px 10px; }
+
+  /* Premium Glassmorphism UI */
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .lb-summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; padding: 24px 32px; background: rgba(16, 185, 129, 0.03); border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+  .lb-summary-item { display: flex; align-items: center; gap: 12px; min-width: 0; word-wrap: break-word; overflow-wrap: break-word; }
+  .lb-summary-icon { display: flex; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, 0.04); font-size: 1.3rem; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.05); }
+  .lb-summary-text { display: flex; flex-direction: column; min-width: 0; }
+  .lb-summary-text span { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400); font-weight: 600; }
+  .lb-summary-text strong { font-size: 1.2rem; color: #fff; font-family: 'DM Sans', sans-serif; font-weight: 700; line-height: 1.2; white-space: normal !important; word-break: break-word !important; }
+
+  /* Test Card Polish */
+  .test-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.02);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 20px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    box-sizing: border-box;
+  }
+  .test-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  .test-card .test-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .test-card h2 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    color: #fff;
+    line-height: 1.4;
+  }
+  .test-card .test-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 0.85rem;
+    color: var(--slate-400);
+    margin-bottom: 16px;
+  }
+  .test-card .test-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+  .test-card .score-display {
+    margin-top: auto;
+    margin-bottom: 12px;
+    background: rgba(16, 185, 129, 0.08);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+  }
+  .test-card form {
+    margin-top: auto;
+    width: 100%;
+  }
+  .test-card form button, .test-card > a.btn {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    font-weight: 600;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+  .test-card .score-display + a.btn {
+    margin-top: 0;
+  }
+  .test-card .closing-date {
+    font-size: 0.82rem;
+    color: var(--amber-400);
+    margin-bottom: 20px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(245, 158, 11, 0.1);
+    padding: 6px 12px;
+    border-radius: 6px;
+    width: fit-content;
+  }
+
+  /* Brand Badges */
+  .subject-badge {
+    background: rgba(139, 92, 246, 0.15);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-badge {
+    padding: 5px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .status-badge.in-progress { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .status-badge.completed { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-badge.upcoming { background: rgba(245, 158, 11, 0.15); color: var(--amber-400); border: 1px solid rgba(245, 158, 11, 0.3); }
+  .status-badge.expired { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .view-all-link {
+    font-size: 0.85rem;
+    color: var(--emerald-400);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .view-all-link:hover { text-decoration: underline; }
+
+  /* Leaderboard Premium Polish */
+  .leaderboard-list { display: flex; flex-direction: column; }
+  .lb-row { display: flex; align-items: center; padding: 18px 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.04); transition: background 0.2s ease; }
+  .lb-row:hover { background: rgba(255, 255, 255, 0.03); }
+  .lb-row:last-child { border-bottom: none; }
+  
+  /* Rank Styling */
+  .lb-row.rank-1 { background: linear-gradient(90deg, rgba(251, 191, 36, 0.08), transparent); border-left: 3px solid var(--amber-400); }
+  .lb-row.rank-2 { background: linear-gradient(90deg, rgba(148, 163, 184, 0.08), transparent); border-left: 3px solid var(--slate-300); }
+  .lb-row.rank-3 { background: linear-gradient(90deg, rgba(180, 83, 9, 0.08), transparent); border-left: 3px solid #b45309; }
+  
+  .current-user-row { background: rgba(16, 185, 129, 0.05) !important; border-left: 3px solid var(--emerald-500) !important; box-shadow: inset 0 0 20px rgba(16, 185, 129, 0.03); }
+  .current-user-row:hover { background: rgba(16, 185, 129, 0.08) !important; }
+  
+  .lb-rank { width: 60px; font-size: 1.5rem; text-align: center; flex-shrink: 0; font-family: 'DM Serif Display', serif; }
+  .lb-info { flex: 1; padding-left: 16px; min-width: 0; }
+  .lb-name { font-weight: 700; color: #fff; font-size: 1.1rem; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .lb-meta { font-size: 0.85rem; color: var(--slate-400); }
+  .lb-attempts { width: 140px; text-align: center; font-size: 0.95rem; color: var(--slate-300); font-weight: 600; }
+  .lb-score { width: 110px; text-align: right; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 1.35rem; display: flex; align-items: center; justify-content: flex-end; }
+  .lb-divider { text-align: center; padding: 12px; color: var(--slate-400); font-weight: 700; letter-spacing: 2px; background: rgba(0, 0, 0, 0.2); font-size: 0.8rem; text-transform: uppercase; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .desktop-header { display: flex; padding: 14px 24px; color: var(--slate-400); font-size: 0.8rem; text-transform: uppercase; font-weight: 700; letter-spacing: 1px; background: rgba(255,255,255,0.02); border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .lb-select {
+    padding: 10px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.3s ease;
+  }
+  .lb-select:focus { border-color: var(--emerald-500); }
+  .lb-select option { background: #0f172a; color: #fff; }
+
+  .rank-highlight {
+    font-size: 1.6rem !important;
+    color: var(--emerald-400) !important;
+    text-shadow: 0 0 15px rgba(16,185,129,0.3);
+  }
+
+  /* Mobile & Tablet Responsiveness */
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; }
+    .preview-grid { grid-template-columns: 1fr; gap: 16px; }
+    .premium-glass, .test-card { padding: 20px 16px; border-radius: 20px; }
+    
+    /* Modern Stacked Cards for Stats */
+    .lb-summary-bar {
+      grid-template-columns: repeat(2, 1fr);
+      padding: 16px;
+      gap: 12px;
+      background: transparent;
+      border-bottom: none;
+    }
+    .lb-summary-item {
+      flex-direction: column;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 16px 10px;
+      gap: 8px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    .lb-summary-item::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05), rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+    }
+    
+    .lb-summary-item:first-child {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(6, 182, 212, 0.02));
+      border-color: rgba(16, 185, 129, 0.2);
+      grid-column: 1 / -1;
+      flex-direction: row;
+      text-align: left;
+      padding: 20px;
+    }
+    .lb-summary-item:first-child::before { background: var(--emerald-400); opacity: 0.5; }
+    
+    .lb-summary-item:nth-child(4) {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      text-align: left;
+      padding: 16px 20px;
+    }
+
+    .lb-summary-item:first-child .lb-summary-icon,
+    .lb-summary-item:nth-child(4) .lb-summary-icon {
+      margin: 0;
+      width: 48px; height: 48px; font-size: 1.5rem;
+    }
+    .lb-summary-item:first-child .lb-summary-text,
+    .lb-summary-item:nth-child(4) .lb-summary-text {
+      align-items: flex-start;
+    }
+    
+    .lb-summary-icon {
+      width: 42px; height: 42px; font-size: 1.3rem; margin: 0 auto;
+      border-radius: 12px; background: rgba(255,255,255,0.06);
+      box-shadow: inset 0 2px 10px rgba(255,255,255,0.05);
+    }
+    .lb-summary-text { align-items: center; width: 100%; }
+    .lb-summary-text span { font-size: 0.65rem; margin-bottom: 4px; }
+    .lb-summary-text strong { font-size: 1.3rem; }
+    .rank-highlight { font-size: 1.6rem !important; }
+
+    /* Leaderboard Rows Polish */
+    .desktop-header { display: none; }
+    .lb-row { padding: 14px 12px; gap: 10px; border-radius: 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.03); background: rgba(255,255,255,0.015); }
+    .lb-row:last-child { margin-bottom: 0; }
+    
+    .lb-rank {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: rgba(255,255,255,0.05);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem; padding: 0; flex-shrink: 0;
+    }
+    .lb-row.rank-1 { border-left: none; background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(255,255,255,0.02)); border: 1px solid rgba(251, 191, 36, 0.15); }
+    .lb-row.rank-1 .lb-rank { background: rgba(251, 191, 36, 0.2); color: var(--amber-400); }
+    
+    .lb-row.rank-2 { border-left: none; background: linear-gradient(135deg, rgba(148, 163, 184, 0.08), rgba(255,255,255,0.02)); border: 1px solid rgba(148, 163, 184, 0.15); }
+    .lb-row.rank-2 .lb-rank { background: rgba(148, 163, 184, 0.2); color: var(--slate-300); }
+    
+    .lb-row.rank-3 { border-left: none; background: linear-gradient(135deg, rgba(180, 83, 9, 0.08), rgba(255,255,255,0.02)); border: 1px solid rgba(180, 83, 9, 0.15); }
+    .lb-row.rank-3 .lb-rank { background: rgba(180, 83, 9, 0.2); color: #d97706; }
+
+    .current-user-row { border-left: none !important; border: 1px solid var(--emerald-500) !important; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(255,255,255,0.02)) !important; }
+    .current-user-row .lb-rank { background: var(--emerald-500); color: #000; box-shadow: 0 0 10px rgba(16,185,129,0.4); }
+
+    .lb-divider { margin: 12px 0 6px; border-radius: 10px; }
+    .lb-info { padding-left: 0; }
+    .lb-name { font-size: 0.95rem; }
+    .lb-score { font-size: 1.15rem; width: auto; font-weight: 800; }
+    .lb-attempts { display: none; }
+    .mobile-only-meta { display: block; font-size: 0.75rem; color: var(--slate-400); margin-top: 3px; font-weight: 500; }
+  }
+  @media (min-width: 641px) { .mobile-only-meta { display: none; } }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">STUDENT PORTAL</span>
+    <h1 class="hero-title">Welcome back, <%= currentUser && currentUser.name ? currentUser.name.trim().split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ') : 'Student' %></h1>
+    <p class="hero-desc">Start your assigned tests and track your progress.</p>
+  </section>
+
+  <!-- Class Leaderboard -->
+  <% if (typeof leaderboardData !== 'undefined') { %>
+  <div class="dashboard-container" style="margin-bottom: 56px;">
+    <div class="premium-glass" style="padding: 0; overflow: hidden; display: flex; flex-direction: column; border: 1px solid rgba(16, 185, 129, 0.15); box-shadow: 0 16px 40px rgba(0,0,0,0.3);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding: 24px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(0,0,0,0.2);">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 44px; height: 44px; background: rgba(16, 185, 129, 0.15); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">🏆</div>
+          <div>
+            <h2 style="margin: 0; font-family: 'DM Sans', sans-serif; font-size: 1.4rem; color: #fff; font-weight: 700;">Class Leaderboard</h2>
+            <p style="margin: 4px 0 0 0; font-size: 0.85rem; color: var(--slate-400);">Rankings are based on average percentage across completed tests.</p>
+          </div>
+        </div>
+        <select id="leaderboardSubjectFilter" class="lb-select" onchange="renderLeaderboard(this.value)">
+          <option value="All">All Subjects</option>
+          <% leaderboardSubjects.forEach(sub => { %>
+            <option value="<%= sub %>"><%= sub %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div id="leaderboardContainer">
+         <!-- Rendered by Javascript -->
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+  <!-- Upcoming / Available Tests Preview -->
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    <h2 class="section-heading">
+      <span>Upcoming Exams</span>
+      <a href="/student/tests" class="view-all-link">View All &rarr;</a>
+    </h2>
+    <div class="preview-grid">
+      <% if (typeof upcomingTests !== 'undefined' && upcomingTests.length > 0) { %>
+        <% upcomingTests.forEach((test) => { %>
+          <% const lifecycleStatus = test.lifecycleStatus || (test.dataValues && test.dataValues.lifecycleStatus) || 'upcoming'; %>
+          <article class="test-card">
+            <div class="test-header">
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <span class="subject-badge"><%= test.subject %></span>
+                <span class="subject-badge" style="background: rgba(16, 185, 129, 0.15); color: var(--emerald-400); border-color: rgba(16, 185, 129, 0.3);"><%= test.AssessmentType ? test.AssessmentType.name : 'Not Assigned' %></span>
+              </div>
+              <% if (lifecycleStatus === 'active') { %>
+                <span class="status-badge in-progress">Active</span>
+              <% } else { %>
+                <span class="status-badge upcoming">Upcoming</span>
+              <% } %>
+            </div>
+            <h2><%= test.title %></h2>
+            <div class="test-meta">
+              <span>⏱ <%= test.duration %> min</span>
+              <span>❓ <%= test.Questions ? test.Questions.length : 0 %> questions</span>
+            </div>
+            <div class="closing-date">
+              <% if (lifecycleStatus === 'active') { %>
+                <span>⏳</span> Closes: <%= typeof formatDateTime === 'function' ? formatDateTime(test.end_time) : new Date(test.end_time).toLocaleString() %>
+              <% } else { %>
+                <span>⏳</span> Starts: <%= typeof formatDateTime === 'function' ? formatDateTime(test.start_time) : new Date(test.start_time).toLocaleString() %>
+              <% } %>
+            </div>
+            <% if (lifecycleStatus === 'active') { %>
+              <form action="/student/start-test/<%= test.id %>" method="post">
+                <button type="submit" class="btn">▶ Start Test</button>
+              </form>
+            <% } else { %>
+              <button type="button" class="btn secondary" disabled style="width: 100%; opacity: 0.75;">Not Started Yet</button>
+            <% } %>
+          </article>
+        <% }) %>
+      <% } else { %>
+        <div class="premium-glass" style="grid-column: 1/-1; text-align: center; padding: 40px 20px;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px; opacity: 0.8;">🎉</div>
+          <p style="color: var(--slate-300); margin: 0;">You're all caught up! No pending tests.</p>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<script>
+const leaderboardDataRaw = <%- JSON.stringify(typeof leaderboardData !== 'undefined' ? leaderboardData : {}).replace(/</g, '\\u003c') %>;
+const currentUserIdLb = <%= currentUser ? currentUser.id : 0 %>;
+const globalStats = <%- JSON.stringify(typeof stats !== 'undefined' ? stats : {}).replace(/</g, '\\u003c') %>;
+
+function renderLeaderboard(subject) {
+  const container = document.getElementById('leaderboardContainer');
+  if (!container) return;
+  
+  const data = leaderboardDataRaw[subject] || [];
+  const currentUserData = data.find(s => s.id === currentUserIdLb);
+  
+  let myAttempts = 0;
+  let myAvg = "0.0";
+  
+  if (subject === 'All') {
+    myAttempts = globalStats.attempted || 0;
+    myAvg = globalStats.overallPerformance || '0.0';
+  } else if (globalStats.subjectStats && globalStats.subjectStats[subject]) {
+    const sStats = globalStats.subjectStats[subject];
+    myAttempts = sStats.attempts || 0;
+    myAvg = sStats.possible > 0 ? ((sStats.obtained / sStats.possible) * 100).toFixed(1) : '0.0';
+  }
+
+  const rankDisplay = currentUserData ? `#${currentUserData.rank}` : (globalStats.currentRank !== 'Not Ranked' && subject === 'All' ? globalStats.currentRank : 'Not Ranked');
+  const attemptsDisplay = currentUserData ? currentUserData.attempts : myAttempts;
+  const bestSubjDisplay = subject === 'All' ? (globalStats.bestSubject || '-') : subject;
+  
+  let totalTestsForPerf = attemptsDisplay;
+  if (subject === 'All' && globalStats.totalPerformanceTests) {
+    totalTestsForPerf = globalStats.totalPerformanceTests;
+  } else if (subject !== 'All' && globalStats.subjectStats && globalStats.subjectStats[subject] && globalStats.subjectStats[subject].totalTests) {
+    totalTestsForPerf = globalStats.subjectStats[subject].totalTests;
+  }
+
+  const hasPossibleMarks = (subject === 'All' && globalStats.totalPerformanceTests > 0) || (subject !== 'All' && globalStats.subjectStats && globalStats.subjectStats[subject] && globalStats.subjectStats[subject].possible > 0);
+  const avgDisplay = (myAttempts > 0 || hasPossibleMarks) ? `${myAvg}%` : '-';
+  const completedTestsDisplay = totalTestsForPerf > 0 ? `${attemptsDisplay} / ${totalTestsForPerf}` : attemptsDisplay;
+  const completedLabel = totalTestsForPerf > 0 ? 'Tests Completed' : 'Ranked Attempts';
+
+  const tooltipHtml = globalStats.overallPerformanceTooltip 
+    ? `<small style="color: var(--slate-400); font-size: 0.7rem; margin-top: 4px; display: block; line-height: 1.3; text-transform: none; font-weight: normal; letter-spacing: 0;">${globalStats.overallPerformanceTooltip}</small>` 
+    : '';
+
+  let html = `
+    <div class="lb-summary-bar">
+        <div class="lb-summary-item"><span class="lb-summary-icon">🏆</span> <div class="lb-summary-text"><span>Your Rank</span><strong class="rank-highlight">${rankDisplay}</strong></div></div>
+        <div class="lb-summary-item"><span class="lb-summary-icon">📊</span> <div class="lb-summary-text"><span>Overall Performance</span><strong>${avgDisplay}</strong>${tooltipHtml}</div></div>
+        <div class="lb-summary-item"><span class="lb-summary-icon">📝</span> <div class="lb-summary-text"><span>${completedLabel}</span><strong>${completedTestsDisplay}</strong></div></div>
+        <div class="lb-summary-item"><span class="lb-summary-icon">⭐</span> <div class="lb-summary-text"><span>Best Subject</span><strong>${bestSubjDisplay}</strong></div></div>
+    </div>
+  `;
+
+  if (data.length <= 1) {
+      if (data.length === 0) {
+        html += `<div style="padding: 60px 24px; text-align: center; color: var(--slate-400);">
+                  <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">📊</div>
+                  <h3 style="color: #fff; font-family: 'DM Sans', sans-serif; margin: 0 0 8px; font-size: 1.25rem;">Not enough ranked students yet.</h3>
+                  <p style="margin: 0; font-size: 0.95rem;">Students need at least 3 completed tests to be ranked on the leaderboard.</p>
+                </div>`;
+      } else {
+        html += `<div style="padding: 60px 24px; text-align: center; color: var(--slate-400);">
+                  <div style="font-size: 3.5rem; margin-bottom: 16px; opacity: 0.6;">🌟</div>
+                  <h3 style="color: #fff; font-family: 'DM Sans', sans-serif; margin: 0 0 8px; font-size: 1.25rem;">You are the pioneer!</h3>
+                  <p style="margin: 0; font-size: 0.95rem;">More students need to complete at least 3 tests to generate a competitive leaderboard.</p>
+                </div>`;
+      }
+      container.innerHTML = html;
+      return;
+  }
+
+  const top10 = data.slice(0, 10);
+  
+  let htmlStr = html + `
+    <div class="desktop-header">
+        <div style="width: 60px; text-align: center;">Rank</div>
+        <div style="flex: 1; padding-left: 12px;">Student Name</div>
+        <div class="lb-attempts-header" style="width: 140px; text-align: center;">Ranked Attempts</div>
+        <div style="width: 110px; text-align: right;">Average %</div>
+    </div>
+    <div class="leaderboard-list">
+  `;
+  
+  const createRow = (student) => {
+      const isCurrentUser = student.id === currentUserIdLb;
+      const rankHtml = student.rank === 1 ? '🥇' : student.rank === 2 ? '🥈' : student.rank === 3 ? '🥉' : `<span style="color: var(--slate-400); font-weight: 700; font-size: 1.1rem;">#${student.rank}</span>`;
+      
+      let rowClass = 'lb-row';
+      if (student.rank === 1) rowClass += ' rank-1';
+      else if (student.rank === 2) rowClass += ' rank-2';
+      else if (student.rank === 3) rowClass += ' rank-3';
+      if (isCurrentUser) rowClass += ' current-user-row';
+      
+      const avg = student.avg.toFixed(1);
+      const color = student.avg >= 75 ? 'var(--emerald-400)' : student.avg >= 50 ? 'var(--amber-400)' : '#f43f5e';
+      
+      // Trend Indicator logic
+      let trendHtml = '';
+      if (student.latestScore > student.avg + 1) trendHtml = ' <span style="color: var(--emerald-400); font-size: 0.9rem; font-weight: 800; margin-left: 8px;" title="Improving">↑</span>';
+      else if (student.latestScore < student.avg - 1) trendHtml = ' <span style="color: var(--danger); font-size: 0.9rem; font-weight: 800; margin-left: 8px;" title="Declining">↓</span>';
+
+      return `
+        <div class="${rowClass}">
+          <div class="lb-rank">${rankHtml}</div>
+          <div class="lb-info">
+            <div class="lb-name">${student.name} ${isCurrentUser ? '<span style="color: var(--emerald-400); font-weight: 700; font-size: 0.65rem; margin-left: 8px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid var(--emerald-500); padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.1);">YOU</span>' : ''}</div>
+            <div class="lb-meta mobile-only-meta">Attempts: ${student.attempts}</div>
+          </div>
+          <div class="lb-attempts">${student.attempts}</div>
+          <div class="lb-score">
+             <span style="color: ${color};">${avg}%</span>${trendHtml}
+          </div>
+        </div>
+      `;
+  };
+
+  top10.forEach(s => { htmlStr += createRow(s); });
+  
+  if (currentUserData && currentUserData.rank > 10) {
+      htmlStr += `<div class="lb-divider">Your Position</div>`;
+      htmlStr += createRow(currentUserData);
+  }
+  
+  htmlStr += `</div>`;
+  
+  container.innerHTML = htmlStr;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (document.getElementById('leaderboardContainer')) {
+      renderLeaderboard('All');
+  }
+});
+</script>
+<%- include('../partials/footer') %>

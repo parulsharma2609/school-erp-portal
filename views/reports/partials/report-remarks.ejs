@@ -1,0 +1,15 @@
+<div class="report-section">
+  <div class="section-title">Teacher Remarks</div>
+  <%
+    const attPct = parseFloat(reportData.summaryStats.attemptedPerformance) || 0;
+    const remark = helpers.generateTeacherRemarks(
+      attPct,
+      parseFloat(participationRate) || 0,
+      missedCount,
+      reportData.summaryStats.bestSubject,
+      reportData.summaryStats.weakestSubject,
+      attemptedSubjectsCount
+    );
+  %>
+  <div style="padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-style: italic; color: #334155; font-size: 1.05rem; line-height: 1.6;">"<%= remark %>"</div>
+</div>

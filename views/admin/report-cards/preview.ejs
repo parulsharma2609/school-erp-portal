@@ -1,0 +1,881 @@
+<%- include('../../partials/head', { title: typeof title !== 'undefined' ? title : 'Report Card Preview' }) %>
+
+<!-- TEMPLATE: ACADEMYOS PREMIUM -->
+<!-- Flagship modern report card template -->
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap');
+
+  :root {
+    --primary: #1E40AF; /* Stronger Deep Blue */
+    --secondary: #0F172A; /* Slate 900 */
+    --accent: #B45309; /* Premium Amber Accent (Used Sparingly) */
+    --light-bg: rgba(30, 64, 175, 0.04); /* Subtle primary tint */
+    --border-color: #1E40AF; /* Strong institutional borders */
+    --text-main: #111827; /* Darker formal text */
+  }
+
+  body {
+    background: #e2e8f0 !important;
+    color: var(--text-main) !important;
+    font-family: 'Merriweather', Georgia, 'Times New Roman', serif !important;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* A4 Portrait Constraints */
+  @page {
+    size: A4 portrait;
+    margin: 5mm;
+  }
+
+  /* A4 Portrait Constraints */
+  .a4-container {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 40px auto;
+    background: #fff;
+    padding: 8mm 12mm 8mm 12mm; /* Compact A4 marksheet spacing */
+    border: 1px solid #cbd5e1; /* Professional print-preview border, no SaaS shadow */
+    box-shadow: none;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Compact Institutional Header */
+  .school-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+  .header-logo {
+    flex-shrink: 0;
+    width: 86px;
+  }
+  .school-logo {
+    max-width: 86px;
+    max-height: 86px;
+    object-fit: contain;
+    display: block;
+  }
+  .header-center {
+    flex: 1;
+    text-align: center;
+    padding: 2px 6px 0 6px;
+  }
+  .header-right {
+    flex-shrink: 0;
+    min-width: 135px;
+    text-align: right;
+    padding-top: 2px;
+  }
+  .school-name {
+    font-family: 'Merriweather', serif;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--primary);
+    text-transform: uppercase;
+    margin: 0 0 4px 0;
+    letter-spacing: 1px;
+    line-height: 1.1;
+  }
+  .school-board {
+    font-size: 10px;
+    color: var(--text-main);
+    margin: 0 0 2px 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    line-height: 1.35;
+  }
+  .school-address {
+    font-size: 8.5px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.45;
+  }
+  .school-metadata {
+    font-size: 8.5px;
+    color: #334155;
+    margin: 0 0 2px 0;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+  .school-metadata-label {
+    font-weight: 700;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .report-card-footer {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    align-items: start;
+    margin: 4px 0 0 0;
+    padding: 5px 8px;
+    border-top: 1px solid rgba(30, 64, 175, 0.2);
+    border-bottom: 1px solid rgba(30, 64, 175, 0.2);
+    background: rgba(30, 64, 175, 0.02);
+    box-sizing: border-box;
+  }
+  .report-card-footer-item {
+    font-size: 9px;
+    margin: 0;
+    line-height: 1.45;
+    color: #334155;
+    word-break: break-word;
+  }
+  .report-card-footer-label {
+    font-weight: 700;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  
+  .premium-divider {
+    height: 3px;
+    background: var(--primary);
+    border-top: 1.5px solid #fff;
+    border-bottom: 1.5px solid var(--primary);
+    margin: 6px 0 8px 0;
+    box-sizing: content-box;
+  }
+
+  /* Report Card Title */
+  .report-title-section {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .report-title {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 3px;
+  }
+  .report-session {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 4px 0 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .stamp-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 10px 0;
+  }
+  .school-stamp {
+    max-width: 90px;
+    max-height: 90px;
+    object-fit: contain;
+  }
+  .signature-image {
+    max-width: 180px;
+    max-height: 70px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 6px auto;
+  }
+
+  /* Student Info Card */
+  .student-hero-section {
+    display: flex;
+    border: 1.5px solid var(--border-color);
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    background: #fff;
+    align-items: center;
+  }
+  .student-photo-placeholder {
+    width: 68px;
+    height: 84px;
+    border: 1.5px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 9px;
+    color: #64748b;
+    background: #f8fafc;
+    margin-right: 14px;
+    flex-shrink: 0;
+    padding: 10px;
+    box-sizing: border-box;
+    text-transform: uppercase;
+  }
+  .student-details-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .student-name-header {
+    margin-bottom: 5px;
+    border-bottom: 1.5px solid var(--border-color);
+    padding-bottom: 4px;
+  }
+  .student-name-header h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .detail-label {
+    font-weight: 700;
+    width: 105px;
+    color: var(--primary);
+  }
+  .detail-value {
+    font-weight: 400;
+    color: var(--text-main);
+    flex: 1;
+  }
+  .student-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 20px;
+    row-gap: 4px;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+  .detail-row {
+    display: flex;
+    border-bottom: 1px dotted #e2e8f0;
+    padding-bottom: 2px;
+  }
+
+  /* Academic Table */
+  .section-band {
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+    font-weight: 900;
+    padding: 5px;
+    letter-spacing: 2px;
+    font-size: 11px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .cbse-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+    font-size: 10px;
+    border: 1.5px solid var(--border-color);
+  }
+  .cbse-table th, .cbse-table td {
+    border: 1px solid var(--border-color);
+    padding: 4px 4px;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .cbse-table th {
+    background-color: var(--light-bg);
+    color: var(--primary);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-size: 9px;
+    letter-spacing: 0.5px;
+  }
+  .cbse-table tbody tr:nth-child(even) {
+     background-color: rgba(0,0,0,0.015);
+  }
+
+  .text-left { text-align: left !important; }
+  .highlight-col { background-color: var(--light-bg); font-weight: 900; }
+  .grade-col { color: var(--accent); font-weight: 900; font-size: 11px; }
+  .subject-col { font-weight: 900; color: var(--primary); text-transform: uppercase; font-size: 10px; }
+  .mini-table .grade-col { font-size: 11px; }
+
+  /* Summary Cards */
+  .score-panels {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 8px;
+    align-items: stretch;
+  }
+  .score-panel {
+    border: 1.5px solid var(--border-color);
+    text-align: center;
+    padding: 7px 8px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100%;
+    box-sizing: border-box;
+  }
+  .panel-title {
+    font-size: 8px;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--text-main);
+    margin-bottom: 4px;
+    letter-spacing: 0.5px;
+  }
+  .panel-value {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--primary);
+    margin: 0;
+  }
+
+  /* Bottom Sections Grid */
+  .bottom-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;    
+    gap: 15px;
+    margin-bottom: 8px;
+  }
+  .bottom-grid > div {
+    min-width: 0;
+  }
+  
+  .section-title {
+    font-size: 10px;
+    font-weight: 900;
+    color: var(--text-main);
+    text-transform: uppercase;
+    margin: 0 0 4px 0;
+    border-bottom: 1.5px solid var(--border-color);
+    padding-bottom: 3px;
+    letter-spacing: 0.5px;
+  }
+
+  .remarks-box {
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 13px;
+    font-style: italic;
+    color: #334155;
+    min-height: 58px;
+    background: var(--light-bg);
+    line-height: 1.6;
+  }
+
+  .mini-table {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5px;
+    border: 1.5px solid var(--border-color);
+    table-layout: fixed;
+  }
+  .mini-table th, .mini-table td {
+    border: 1px solid rgba(30, 64, 175, 0.4);
+    padding: 5px;
+    text-align: center;
+    vertical-align: middle;
+    height: 26px;
+    box-sizing: border-box;
+    line-height: 1.2;
+    white-space: nowrap;
+    empty-cells: show;
+  }
+
+.mini-table th { background: var(--light-bg); color: var(--primary); font-weight: 700; white-space: nowrap; font-size: 9.5px; }
+  .grading-scale-table th {
+    letter-spacing: 0.3px;
+  }
+
+  /* Signatures */
+  .marksheet-footer {
+    margin-top: auto;
+  }
+  .signatures {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px 4px 20px;
+  }
+  .sig-block {
+    text-align: center;
+    width: 180px;
+  }
+  .sig-line {
+    border-top: 1px solid #000;
+    margin-bottom: 10px;
+  }
+  .sig-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #000;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .report-card-wrapper {
+    display: block;
+    width: 100%;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  @media screen and (max-width: 840px) {
+    .a4-container {
+      zoom: 0.9;
+      margin: 20px auto !important;
+    }
+  }
+  @media screen and (max-width: 760px) {
+    .a4-container {
+      zoom: 0.8;
+      margin: 15px auto !important;
+    }
+  }
+  @media screen and (max-width: 680px) {
+    .a4-container {
+      zoom: 0.7;
+      margin: 10px auto !important;
+    }
+  }
+  @media screen and (max-width: 600px) {
+    .a4-container {
+      zoom: 0.6;
+      margin: 10px auto !important;
+    }
+  }
+  @media screen and (max-width: 520px) {
+    .a4-container {
+      zoom: 0.5;
+      margin: 10px auto !important;
+    }
+  }
+  @media screen and (max-width: 440px) {
+    .a4-container {
+      zoom: 0.42;
+      margin: 5px auto !important;
+    }
+  }
+  @media screen and (max-width: 360px) {
+    .a4-container {
+      zoom: 0.35;
+      margin: 5px auto !important;
+    }
+  }
+
+  @media print {
+    body { 
+      background: #fff !important; 
+      -webkit-print-color-adjust: exact; 
+      print-color-adjust: exact; 
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    .no-print { display: none !important; }
+    .report-card-wrapper {
+      transform: none !important;
+      width: 100% !important;
+      height: auto !important;
+      display: block !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      overflow: visible !important;
+    }
+    .a4-container { 
+      box-shadow: none !important; 
+      margin: 0 auto !important; 
+      width: 100% !important; 
+      max-width: 210mm !important;
+      min-height: calc(297mm - 10mm) !important; 
+      height: auto !important;
+      padding: 6mm 12mm 8mm 12mm !important; 
+      border: none !important;
+      box-sizing: border-box !important;
+      transform: none !important;
+      zoom: 1 !important;
+    }
+    .bottom-grid {
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+    }
+    .grading-scale-table {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .premium-divider { border-color: var(--primary) !important; background-color: var(--primary) !important; }
+    .section-band { background-color: var(--primary) !important; color: #fff !important; }
+    .highlight-col, .mini-table th, .cbse-table th { background-color: var(--light-bg) !important; }
+    .cbse-table { page-break-inside: auto; }
+    .cbse-table thead { display: table-header-group; }
+    .cbse-table tr { page-break-inside: avoid; page-break-after: auto; }
+    .bottom-grid, .marksheet-footer, .student-hero-section, .score-panels { page-break-inside: avoid; }
+  }
+
+  .page-break {
+    page-break-after: always;
+    break-after: page;
+  }
+</style>
+
+<main data-template="academyos-premium">
+  <div class="no-print" style="background: #0f172a; padding: 20px; font-family: 'Inter', sans-serif;">
+    <div style="max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+      <a href="/admin/report-cards/generate" style="color: #6ee7b7; text-decoration: none; font-family: 'DM Sans', sans-serif; font-weight: 600;">&larr; Back to Generator</a>
+      <button onclick="window.print()" style="background: #10b981; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: bold; font-family: 'DM Sans', sans-serif;">
+        🖨️ <%= studentReports.length > 1 ? `Print All Report Cards (${studentReports.length})` : 'Print Report Card' %>
+      </button>
+    </div>
+  </div>
+
+  <% studentReports.forEach((report, index) => { 
+      const { student, reportData, grandTotalObtained, grandTotalMax, overallPercentage, overallGrade } = report;
+      const profile = typeof tenantSettings !== 'undefined' && tenantSettings ? tenantSettings : {};
+      const schoolName = profile.school_name || profile.school_short_name || (typeof tenantName !== 'undefined' ? tenantName : 'AcademyOS');
+      const logoUrl = profile.report_card_logo_url || profile.logo_url || '';
+      const boardName = options.show_school_affiliation ? (profile.board_name || '') : '';
+      const schoolAddress = options.show_school_address ? (profile.school_address || '') : '';
+      const schoolCode = options.show_school_code ? profile.school_code : '';
+      const affiliationNo = options.show_school_affiliation_no ? profile.affiliation_no : '';
+      const udiseCode = profile.udise_code || '';
+      const footerPhone = options.show_school_phone ? (profile.school_office_phone || '') : '';
+      const footerWebsite = options.show_school_website ? (profile.school_website_url || '') : '';
+      const footerEmail = profile.contact_email || '';
+  %>
+  <div class="report-card-wrapper">
+    <div class="a4-container <%= index < studentReports.length - 1 ? 'page-break' : '' %>">
+    
+    <!-- 1. Compact Premium Institutional Header -->
+    <div class="school-header">
+      <div class="header-logo">
+        <% if (options.show_school_logo) { %>
+          <% if (logoUrl) { %>
+            <img src="<%= logoUrl %>" alt="School Logo" class="school-logo">
+          <% } else { %>
+            <div style="width: 75px; height: 75px; border: 1.5px solid var(--border-color);"></div>
+          <% } %>
+        <% } %>
+      </div>
+      <div class="header-center">
+        <h1 class="school-name"><%= schoolName %></h1>
+        <% if (boardName) { %><p class="school-board"><%= boardName %></p><% } %>
+        <% if (schoolAddress) { %><p class="school-address"><%= schoolAddress %></p><% } %>
+      </div>
+      <div class="header-right">
+        <% if (schoolCode) { %><p class="school-metadata"><span class="school-metadata-label">School Code:</span> <%= schoolCode %></p><% } %>
+        <% if (affiliationNo) { %><p class="school-metadata"><span class="school-metadata-label">Affiliation No.:</span> <%= affiliationNo %></p><% } %>
+        <% if (udiseCode) { %><p class="school-metadata"><span class="school-metadata-label">UDISE Code:</span> <%= udiseCode %></p><% } %>
+      </div>
+    </div>
+    <div class="premium-divider"></div>
+
+    <!-- 2. Report Card Title -->
+    <div class="report-title-section">
+      <h2 class="report-title"><%= term.term_name %> REPORT CARD</h2>
+      <p class="report-session">Academic Session <%= currentSession.session_name %></p>
+    </div>
+
+    <!-- 3. Student Profile Hero Section -->
+    <div class="student-hero-section">
+      <% if (options.show_student_photo) { %>
+      <div class="student-photo-placeholder" style="padding: 0; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        <% if (student.student_photo_url) { %>
+          <img src="<%= student.student_photo_url %>" style="width: 100%; height: 100%; object-fit: cover;">
+        <% } else { %>
+          <span style="font-size: 2rem; color: #cbd5e1;">👤</span>
+        <% } %>
+      </div>
+      <% } %>
+      <div class="student-details-wrapper">
+        <div class="student-name-header">
+          <h3>CLASS : <%= student.Class ? student.Class.class_name : '' %></h3>
+        </div>
+        <div class="student-details-grid">
+          <div class="detail-row">
+            <span class="detail-label">Student Name</span>
+            <span class="detail-value">: &nbsp;<%= student.name %></span>
+          </div>
+          <% if (options.show_admission_no) { %>
+          <div class="detail-row">
+            <span class="detail-label">Admission No.</span>
+            <span class="detail-value">: &nbsp;<%= student.admission_no || '' %></span>
+          </div>
+          <% } %>
+          <% if (options.show_apaar_id && student.apaar_id) { %>
+          <div class="detail-row">
+            <span class="detail-label">APAAR ID</span>
+            <span class="detail-value">: &nbsp;<%= student.apaar_id %></span>
+          </div>
+          <% } %>
+          <% if (options.show_roll_number) { %>
+          <div class="detail-row">
+            <span class="detail-label">Roll Number</span>
+            <span class="detail-value">: &nbsp;<%= student.roll_number || '' %></span>
+          </div>
+          <% } %>
+          <% if (options.show_dob) { %>
+          <div class="detail-row">
+            <span class="detail-label">Date of Birth</span>
+            <span class="detail-value">: &nbsp;<%= typeof formatDisplayDate === 'function' ? formatDisplayDate(student.dob) : (student.dob || '') %></span>
+          </div>
+          <% } %>
+          <% if (options.show_gender && student.gender) { %>
+          <div class="detail-row">
+            <span class="detail-label">Gender</span>
+            <span class="detail-value">: &nbsp;<%= student.gender %></span>
+          </div>
+          <% } %>
+          <% if (options.show_blood_group && student.blood_group) { %>
+          <div class="detail-row">
+            <span class="detail-label">Blood Group</span>
+            <span class="detail-value">: &nbsp;<%= student.blood_group %></span>
+          </div>
+          <% } %>
+          <% if (options.show_father_name) { %>
+          <div class="detail-row">
+            <span class="detail-label">Father's Name</span>
+            <span class="detail-value">: &nbsp;<%= student.father_name || '' %></span>
+          </div>
+          <% } %>
+          <% if (options.show_mother_name) { %>
+          <div class="detail-row">
+            <span class="detail-label">Mother's Name</span>
+            <span class="detail-value">: &nbsp;<%= student.mother_name || '' %></span>
+          </div>
+          <% } %>
+          <% if (options.show_guardian_phone && student.guardian_phone) { %>
+          <div class="detail-row">
+            <span class="detail-label">Guardian Phone</span>
+            <span class="detail-value">: &nbsp;<%= student.guardian_phone %></span>
+          </div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Academic Performance Table -->
+    <div class="section-band">Academic Performance</div>
+    <table class="cbse-table">
+      <thead>
+        <tr>
+          <th class="text-left" rowspan="2">Subject</th>
+          <% categories.forEach(cat => { %>
+            <th colspan="2"><%= cat.category_name %></th>
+          <% }) %>
+          <th colspan="2" class="highlight-col">Term Total</th>
+          <th rowspan="2">Grade</th>
+        </tr>
+        <tr>
+          <% categories.forEach(cat => { %>
+            <th>Max</th>
+            <th>Obt</th>
+          <% }) %>
+          <th class="highlight-col">Max</th>
+          <th class="highlight-col">Obt</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (reportData.length === 0) { %>
+          <tr><td colspan="<%= categories.length * 2 + 4 %>" style="padding: 20px;">No exam data found for this term.</td></tr>
+        <% } else { %>
+          <% reportData.forEach(row => { %>
+            <tr>
+              <td class="text-left subject-col"><%= row.subjectName %></td>
+              <% categories.forEach(cat => { 
+                const bd = row.breakdown[cat.id];
+              %>
+                <td><%= bd && bd.scaledMaximum > 0 ? bd.scaledMaximum : '-' %></td>
+                <td><%= bd && bd.scaledMaximum > 0 ? bd.scaledObtained : '-' %></td>
+              <% }) %>
+              <td class="highlight-col"><%= row.totalMax %></td>
+              <td class="highlight-col"><%= row.totalObtained %></td>
+              <td class="grade-col"><%= row.grade %></td>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
+
+    <!-- 5. Performance Dashboard Panels -->
+    <%
+      let panelCount = 0;
+      if (options.show_grand_total) panelCount++;
+      if (options.show_percentage) panelCount++;
+      if (options.show_overall_grade) panelCount++;
+      if (options.attendance_mode !== 'hide') panelCount++;
+    %>
+    <% if (panelCount > 0) { %>
+    <div class="score-panels" style="grid-template-columns: repeat(<%= panelCount %>, 1fr);">
+      <% if (options.show_grand_total) { %>
+      <div class="score-panel">
+        <div class="panel-title">Grand Total</div>
+        <div class="panel-value"><%= grandTotalObtained %> / <%= grandTotalMax %></div>
+      </div>
+      <% } %>
+      <% if (options.show_percentage) { %>
+      <div class="score-panel">
+        <div class="panel-title">Percentage</div>
+        <div class="panel-value"><%= overallPercentage %>%</div>
+      </div>
+      <% } %>
+      <% if (options.show_overall_grade) { %>
+      <div class="score-panel">
+        <div class="panel-title">Overall Grade</div>
+        <div class="panel-value"><%= overallGrade %></div>
+      </div>
+      <% } %>
+      <% if (options.attendance_mode !== 'hide') { %>
+      <div class="score-panel">
+        <div class="panel-title">Attendance</div>
+        <div class="panel-value">
+          <% if (options.attendance_mode === 'system' && typeof report.attendance !== 'undefined' && report.attendance) { %>
+            <%= report.attendance.presentDays %> / <%= report.attendance.workingDays %> (<%= report.attendance.attendancePercentage %>%)
+          <% } else { %>
+            &nbsp;
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+
+    <!-- Bottom Layout Grid -->
+    <% if (options.show_coscholastic || options.show_grade_scale) { %>
+    <div class="bottom-grid" style="grid-template-columns: <%= options.show_coscholastic && options.show_grade_scale ? '45fr 55fr' : '1fr' %>;">
+      
+      <% if (options.show_coscholastic) { %>
+      <!-- Left Column: Co-Scholastic Areas -->
+      <div>
+        <!-- 8. Co-Scholastic Areas -->
+        <div>
+          <h3 class="section-title">Co-Scholastic Areas</h3>
+          <table class="mini-table">
+            <thead>
+              <tr>
+                <th class="text-left">ACTIVITY</th>
+                <th style="width: 60px;">GRADE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="text-left" style="font-weight: 500;">Work Education</td><td>&nbsp;</td></tr>
+              <tr><td class="text-left" style="font-weight: 500;">Art Education</td><td>&nbsp;</td></tr>
+              <tr><td class="text-left" style="font-weight: 500;">Health & Physical Education</td><td>&nbsp;</td></tr>
+              <tr><td class="text-left" style="font-weight: 500;">Discipline</td><td>&nbsp;</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (options.show_grade_scale) { %>
+      <!-- Right Column: Grading Scale -->
+      <div>
+        <!-- 9. Grading Scale -->
+        <div>
+          <h3 class="section-title">Grading Scale</h3>
+          <table class="mini-table grading-scale-table">
+            <colgroup>
+              <col style="width: 30%;">
+              <col style="width: 20%;">
+              <col style="width: 30%;">
+              <col style="width: 20%;">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>MARKS RANGE</th><th>GRADE</th>
+                <th>MARKS RANGE</th><th>GRADE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>91 - 100</td><td class="grade-col">A1</td> <td>51 - 60</td><td class="grade-col">C1</td></tr>
+              <tr><td>81 - 90</td><td class="grade-col">A2</td>  <td>41 - 50</td><td class="grade-col">C2</td></tr>
+              <tr><td>71 - 80</td><td class="grade-col">B1</td>  <td>33 - 40</td><td class="grade-col">D</td></tr>
+              <tr><td>61 - 70</td><td class="grade-col">B2</td>  <td>Below 33</td><td class="grade-col">E</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+
+    <% if (options.show_teacher_evaluation) { %>
+    <!-- 7. Teacher Evaluation (Full Width) -->
+    <div style="margin-bottom: 8px; page-break-inside: avoid;">
+      <h3 class="section-title">Teacher Evaluation</h3>
+      <div class="remarks-box">
+      </div>
+    </div>
+    <% } %>
+
+    <% if (options.show_principal_remarks) { %>
+    <!-- Principal Remarks -->
+    <div style="margin-bottom: 8px; page-break-inside: avoid;">
+      <h3 class="section-title">Principal Remarks</h3>
+      <div class="remarks-box">
+      </div>
+    </div>
+    <% } %>
+
+    <% if (profile.school_stamp_url) { %>
+    <div class="stamp-row">
+      <img src="<%= profile.school_stamp_url %>" alt="School Stamp" class="school-stamp">
+    </div>
+    <% } %>
+
+    <% if (options.show_sig_teacher || options.show_sig_principal || options.show_sig_parent || footerPhone || footerWebsite || footerEmail) { %>
+    <div class="marksheet-footer">
+    <% if (options.show_sig_teacher || options.show_sig_principal || options.show_sig_parent) { %>
+    <!-- 10. Signature Area -->
+    <div class="signatures">
+      <% if (options.show_sig_teacher) { %>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-title">Class Teacher</div>
+      </div>
+      <% } %>
+      <% if (options.show_sig_principal) { %>
+      <div class="sig-block">
+        <% if (profile.principal_signature_url) { %>
+          <img src="<%= profile.principal_signature_url %>" alt="Principal Signature" class="signature-image">
+        <% } else { %>
+          <div class="sig-line"></div>
+        <% } %>
+        <div class="sig-title"><%= profile.principal_name ? profile.principal_name : 'PRINCIPAL' %></div>
+      </div>
+      <% } %>
+      <% if (options.show_sig_parent) { %>
+      <div class="sig-block">
+        <div class="sig-line"></div>
+        <div class="sig-title">Parent / Guardian</div>
+      </div>
+      <% } %>
+    </div>
+    <% } %>
+
+    <% if (footerPhone || footerWebsite || footerEmail) { %>
+    <div class="report-card-footer">
+      <div class="report-card-footer-item">
+        <% if (footerPhone) { %><span class="report-card-footer-label">Phone:</span> <%= footerPhone %><% } %>
+      </div>
+      <div class="report-card-footer-item" style="text-align: center;">
+        <% if (footerWebsite) { %><span class="report-card-footer-label">Website:</span> <%= footerWebsite %><% } %>
+      </div>
+      <div class="report-card-footer-item" style="text-align: right;">
+        <% if (footerEmail) { %><span class="report-card-footer-label">Email:</span> <%= footerEmail %><% } %>
+      </div>
+    </div>
+    <% } %>
+    </div>
+    <% } %>
+
+    </div> <!-- End a4-container -->
+  </div> <!-- End report-card-wrapper -->
+  <% }) %>
+
+</main>

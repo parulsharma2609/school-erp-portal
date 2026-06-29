@@ -1,0 +1,681 @@
+<div class="jk-nav-spacer"></div>
+<nav class="jk-portal-nav" id="jkPortalNavbar">
+  <% if (currentUser) { %>
+    <div class="jk-nav-overlay" id="jkNavOverlay"></div>
+  <% } %>
+
+  <div class="jk-nav-container" id="jkNavContainer">
+    <div class="jk-nav-mobile-header">
+      <a href="<%= typeof dashboardUrl !== 'undefined' && dashboardUrl ? dashboardUrl : '/' %>" class="jk-nav-brand">
+        <% if (currentUser && currentUser.role === 'super_admin') { %>
+          <img src="/images/logo.png" alt="AcademyOS Logo" class="jk-nav-logo" width="70" height="70">
+        <% } else if (locals.tenantSettings && locals.tenantSettings.logo_url) { %>
+          <img src="<%= locals.tenantSettings.logo_url %>" alt="School Logo" class="jk-nav-logo" width="70" height="70">
+        <% } else { %>
+          <img src="/images/logo.png" alt="AcademyOS Logo" class="jk-nav-logo" width="70" height="70">
+        <% } %>
+        <div class="jk-nav-brand-text">
+          <% const brandName = (currentUser && currentUser.role === 'super_admin') ? 'AcademyOS' : (locals.tenantName ? locals.tenantName : 'AcademyOS'); %>
+          <span class="jk-nav-title" title="<%= brandName %>">
+            <% if (brandName === 'AcademyOS') { %>
+              Academy<span style="color: var(--emerald-400);">OS</span>
+            <% } else { %>
+              <%= brandName %>
+            <% } %>
+          </span>
+          <span class="jk-nav-subtitle">PORTAL</span>
+        </div>
+      </a>
+      
+      <% if (currentUser) { %>
+        <button class="jk-mobile-menu-btn" id="jkMobileMenuBtn" aria-label="Toggle menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      <% } %>
+    </div>
+    
+    <% if (currentUser) { %>
+      <div class="jk-nav-menu" id="jkNavMenu">
+        <div class="jk-nav-links">
+          <% if (currentUser.role === 'super_admin') { %>
+            <a class="jk-nav-link <%= path === '/super-admin/dashboard' ? 'active' : '' %>" href="/super-admin/dashboard">Dashboard</a>
+            <a class="jk-nav-link <%= path === '/super-admin/tenants' ? 'active' : '' %>" href="/super-admin/tenants">Tenants</a>
+            <div class="jk-nav-dropdown">
+              <button class="jk-nav-link jk-dropdown-toggle <%= (path === '/super-admin/master-classes' || path === '/super-admin/master-streams' || path === '/super-admin/master-subjects' || path === '/super-admin/master-assessment-types') ? 'active' : '' %>">
+                Academy ▼
+              </button>
+              <div class="jk-dropdown-menu">
+                <a class="jk-nav-link <%= path === '/super-admin/master-classes' ? 'active' : '' %>" href="/super-admin/master-classes">Master Classes</a>
+                <a class="jk-nav-link <%= path === '/super-admin/master-streams' ? 'active' : '' %>" href="/super-admin/master-streams">Master Streams</a>
+                <a class="jk-nav-link <%= path === '/super-admin/master-subjects' ? 'active' : '' %>" href="/super-admin/master-subjects">Master Subjects</a>
+                <a class="jk-nav-link <%= path === '/super-admin/master-assessment-types' ? 'active' : '' %>" href="/super-admin/master-assessment-types">Master Assessment Types</a>
+              </div>
+            </div>
+            <div class="jk-nav-dropdown">
+              <button class="jk-nav-link jk-dropdown-toggle <%= (path === '/super-admin/leads' || path === '/super-admin/landing-page') ? 'active' : '' %>">
+                Platform ▼
+              </button>
+              <div class="jk-dropdown-menu">
+                <a class="jk-nav-link <%= path === '/super-admin/leads' ? 'active' : '' %>" href="/super-admin/leads">Leads</a>
+                <a class="jk-nav-link <%= path === '/super-admin/landing-page' ? 'active' : '' %>" href="/super-admin/landing-page">Landing Page Assets</a>
+              </div>
+            </div>
+          <% } else if (currentUser.role === 'admin') { %>
+            <a class="jk-nav-link <%= path === '/admin/dashboard' ? 'active' : '' %>" href="/admin/dashboard">Dashboard</a>
+            <a class="jk-nav-link <%= path === '/admin/students' ? 'active' : '' %>" href="/admin/students">Users</a>
+            <a class="jk-nav-link <%= path.startsWith('/admin/erp') ? 'active' : '' %>" href="/admin/erp">ERP</a>
+            <div class="jk-nav-dropdown">
+              <button class="jk-nav-link jk-dropdown-toggle <%= (path === '/admin/tests' || path === '/admin/class-tests') ? 'active' : '' %>">
+                Test Records ▼
+              </button>
+              <div class="jk-dropdown-menu">
+                <a class="jk-nav-link <%= path === '/admin/tests' ? 'active' : '' %>" href="/admin/tests">Online Test Records</a>
+                <a class="jk-nav-link <%= path === '/admin/class-tests' ? 'active' : '' %>" href="/admin/class-tests">Class Test Records</a>
+              </div>
+            </div>
+            <a class="jk-nav-link <%= path === '/admin/performance' ? 'active' : '' %>" href="/admin/performance">Performance</a>
+            <a class="jk-nav-link <%= path.startsWith('/admin/reports') ? 'active' : '' %>" href="/admin/reports">Reports</a>
+            <a class="jk-nav-link <%= path.startsWith('/learning/') ? 'active' : '' %>" href="/learning/teacher/subjects">Learning</a>
+            <a class="jk-nav-link <%= path === '/admin/settings' ? 'active' : '' %>" href="/admin/settings">Settings</a>
+          <% } else if (currentUser.role === 'teacher') { %>
+            <a class="jk-nav-link <%= path === '/teacher/dashboard' ? 'active' : '' %>" href="/teacher/dashboard">Dashboard</a>
+            <div class="jk-nav-dropdown">
+              <button class="jk-nav-link jk-dropdown-toggle <%= (path === '/teacher/tests' || path === '/teacher/class-tests') ? 'active' : '' %>">
+                Test Records ▼
+              </button>
+              <div class="jk-dropdown-menu">
+                <a class="jk-nav-link <%= path === '/teacher/tests' ? 'active' : '' %>" href="/teacher/tests">Online Test Records</a>
+                <a class="jk-nav-link <%= path === '/teacher/class-tests' ? 'active' : '' %>" href="/teacher/class-tests">Class Test Records</a>
+              </div>
+            </div>
+            <% if (locals.teacherErpModules && locals.teacherErpModules.length > 0) { %>
+              <a class="jk-nav-link <%= path.startsWith('/admin/erp') ? 'active' : '' %>" href="/admin/erp">ERP</a>
+            <% } %>
+            <a class="jk-nav-link <%= path === '/teacher/performance' ? 'active' : '' %>" href="/teacher/performance">Performance</a>
+            <a class="jk-nav-link <%= path.startsWith('/teacher/reports') ? 'active' : '' %>" href="/teacher/reports">Reports</a>
+            <a class="jk-nav-link <%= path.startsWith('/learning/') ? 'active' : '' %>" href="/learning/teacher/subjects">Learning</a>
+          <% } else { %>
+            <a class="jk-nav-link <%= path === '/student/dashboard' ? 'active' : '' %>" href="/student/dashboard">Dashboard</a>
+            <a class="jk-nav-link <%= path === '/student/tests' ? 'active' : '' %>" href="/student/tests">Exams</a>
+            <a class="jk-nav-link <%= path === '/student/performance' ? 'active' : '' %>" href="/student/performance">Performance</a>
+            <a class="jk-nav-link <%= path.startsWith('/student/learning') ? 'active' : '' %>" href="/student/learning">Learning</a>
+          <% } %>
+          <form action="/logout" method="post" class="jk-nav-logout-form">
+            <button class="jk-nav-link logout" type="submit">Logout</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</nav>
+
+<style>
+/* Isolated classes ensure no collision with old CSS scattered in other pages */
+.jk-nav-spacer {
+    display: block;
+    width: 100%;
+    height: 112px;
+    background: transparent;
+}
+
+.jk-portal-nav {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 9999 !important;
+    padding: 20px 24px !important;
+    transition: all 0.3s ease !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    box-sizing: border-box !important;
+}
+
+.jk-portal-nav.scrolled {
+    padding: 12px 24px !important;
+}
+
+.jk-nav-container {
+    position: relative;
+    z-index: 1000;
+    max-width: 1150px;
+    margin: 0 auto;
+    background: linear-gradient(135deg, rgba(10, 22, 40, 0.75), rgba(15, 32, 39, 0.85));
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid rgba(16, 185, 129, 0.2);
+    border-radius: 50px !important;
+    padding: 8px 12px 8px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    transition: all 0.3s ease;
+}
+
+.jk-nav-mobile-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.jk-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: #fff;
+    background: transparent !important;
+    box-shadow: none !important;
+    min-width: 0;
+    flex-shrink: 1;
+    max-width: 100%;
+}
+
+.jk-nav-logo {
+    width: clamp(52px, 6vw, 70px);
+    height: clamp(52px, 6vw, 70px);
+    flex-shrink: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)) contrast(1.05);
+    transform: translateZ(0);
+}
+
+.jk-nav-brand-text {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.jk-nav-title {
+    font-family: 'DM Sans', sans-serif;
+    font-size: clamp(1.2rem, 3vw, 1.4rem);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+    max-width: 300px;
+    flex-shrink: 1;
+}
+
+.jk-nav-subtitle {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--emerald-400, #34d399);
+    font-weight: 700;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    background: rgba(16, 185, 129, 0.15);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.jk-nav-menu {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.jk-nav-links {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.jk-nav-link {
+    padding: 0 16px;
+    height: 38px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--slate-200);
+    border-radius: 50px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.jk-nav-link:hover {
+    color: var(--emerald-300);
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.jk-nav-link.active {
+    color: var(--emerald-400);
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.2);
+}
+
+.jk-nav-logout-form {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+}
+
+.jk-nav-link.logout {
+    color: #fda4af;
+    background: rgba(244, 63, 94, 0.1);
+    border-color: rgba(244, 63, 94, 0.25);
+    margin-left: 8px;
+}
+
+.jk-nav-link.logout:hover {
+    background: rgba(244, 63, 94, 0.2);
+    color: #fecdd3;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15);
+}
+
+/* Dropdown Styles */
+.jk-nav-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.jk-dropdown-toggle {
+    cursor: pointer;
+    background: transparent;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.jk-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(135deg, rgba(10, 22, 40, 0.95), rgba(15, 32, 39, 0.98));
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 8px 0;
+    display: none;
+    flex-direction: column;
+    min-width: 200px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    z-index: 1001;
+    margin-top: 8px;
+}
+
+.jk-nav-dropdown:hover .jk-dropdown-menu {
+    display: flex;
+}
+
+/* Invisible bridge to prevent hover loss when moving mouse to dropdown */
+.jk-dropdown-menu::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+}
+
+.jk-dropdown-menu .jk-nav-link {
+    border-radius: 0;
+    justify-content: flex-start;
+    padding: 10px 20px;
+    width: 100%;
+    border: none;
+}
+
+.jk-dropdown-menu .jk-nav-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Mobile Elements */
+.jk-mobile-menu-btn, .jk-nav-overlay {
+    display: none;
+}
+
+@media (max-width: 1024px) {
+    .jk-nav-spacer {
+        height: 82px;
+    }
+
+    .jk-portal-nav {
+        padding: 12px 16px !important;
+    }
+    
+    .jk-portal-nav.scrolled {
+        padding: 8px 16px !important;
+    }
+    
+    .jk-nav-container {
+        flex-direction: column;
+        align-items: stretch;
+        padding: 8px 16px !important;
+        border-radius: 50px !important;
+        background: linear-gradient(135deg, rgba(10, 22, 40, 0.8), rgba(15, 32, 39, 0.9)) !important;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-bottom: 1px solid rgba(16, 185, 129, 0.2) !important;
+        overflow: hidden;
+        transition: border-radius 0.4s ease, background 0.4s ease !important;
+    }
+
+    .jk-nav-container.menu-open {
+        border-radius: 28px !important;
+        background: linear-gradient(135deg, rgba(10, 22, 40, 0.95), rgba(15, 32, 39, 0.98)) !important;
+    }
+
+    .jk-nav-mobile-header {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .jk-nav-title {
+        font-size: 1.15rem;
+        max-width: 160px;
+    }
+
+    .jk-nav-subtitle {
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+
+    .jk-mobile-menu-btn {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: 5px;
+        width: 42px;
+        height: 42px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 12px;
+        cursor: pointer;
+        position: relative;
+        z-index: 1001;
+        padding: 0;
+        transition: all 0.3s ease;
+    }
+
+    .jk-mobile-menu-btn:hover {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .jk-mobile-menu-btn span {
+        width: 18px;
+        height: 2px;
+        background: #fff;
+        border-radius: 2px;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        transform-origin: center;
+    }
+
+    .jk-mobile-menu-btn.active span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+    }
+
+    .jk-mobile-menu-btn.active span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .jk-mobile-menu-btn.active span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .jk-nav-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .jk-nav-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .jk-nav-menu {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        width: 100%;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        max-height: 0;
+        opacity: 0;
+        visibility: hidden;
+        padding: 0 !important;
+        margin: 0 !important;
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .jk-nav-menu.active {
+        max-height: calc(100vh - 120px);
+        opacity: 1;
+        visibility: visible;
+        padding: 16px 0 12px 0 !important;
+        margin-top: 12px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+        overflow-y: auto;
+    }
+
+    /* Force Vertical Layout on Mobile overriding any inline page styles */
+    .jk-nav-links {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 0 16px !important;
+        margin: 0 !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        overflow-x: hidden !important;
+    }
+
+    .jk-nav-link {
+        justify-content: flex-start !important;
+        padding: 14px 20px !important;
+        height: auto !important;
+        font-size: 0.95rem !important;
+        border-radius: 12px !important;
+        width: 100% !important;
+        text-align: left !important;
+    }
+
+    .jk-nav-link.logout {
+        margin-left: 0 !important;
+        justify-content: center !important;
+    }
+    
+    .jk-nav-logout-form {
+        width: 100% !important;
+        margin-top: 16px !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 16px;
+    }
+
+    .jk-nav-dropdown {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .jk-dropdown-menu {
+        position: static;
+        transform: none;
+        display: none;
+        width: 100%;
+        background: transparent;
+        box-shadow: none;
+        border: none;
+        border-left: 2px solid rgba(255,255,255,0.1);
+        border-radius: 0;
+        margin-top: 0;
+        padding: 4px 0 4px 12px;
+    }
+
+    .jk-dropdown-menu::before {
+        display: none;
+    }
+
+    .jk-nav-dropdown.open .jk-dropdown-menu {
+        display: flex;
+    }
+}
+
+/* =========================================================
+   GLOBAL PORTAL UI & UX POLISH
+   ========================================================= */
+
+/* 1. Premium Custom Scrollbars */
+html { scrollbar-color: rgba(255, 255, 255, 0.2) rgba(0, 0, 0, 0.2); scrollbar-width: thin; scrollbar-gutter: stable; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.15); border-radius: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.15); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* 2. Tactile Button Interactions */
+button:active, .btn-custom:active, .action-btn-custom:active, .btn-primary-custom:active, .action-link:active {
+    transform: translateY(0) scale(0.98) !important;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15) !important;
+    transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+/* 3. Accessibility Focus Rings */
+*:focus-visible {
+    outline: 2px solid var(--emerald-400) !important;
+    outline-offset: 3px !important;
+}
+
+/* 4. Smooth Empty State Entry */
+.empty-state { animation: jkFadeIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+@keyframes jkFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 5. Smart Table Wrapping (Prevents awkward badge/action breaking) */
+.table-compact th, .table-compact td { white-space: nowrap; }
+.table-compact td:nth-child(1), .table-compact td:nth-child(2) { white-space: normal; min-width: 180px; }
+
+/* 6. Spring Physics for Modals */
+.modal-overlay { transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-content { transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // Scroll effect
+    const navbar = document.getElementById('jkPortalNavbar');
+    if (navbar) {
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 20) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    }
+
+    // Mobile menu toggle
+    const menuBtn = document.getElementById('jkMobileMenuBtn');
+    const navMenu = document.getElementById('jkNavMenu');
+    const overlay = document.getElementById('jkNavOverlay');
+    const navContainer = document.getElementById('jkNavContainer');
+    
+    function toggleMenu() {
+        const isActive = navMenu.classList.toggle('active');
+        if (menuBtn) menuBtn.classList.toggle('active');
+        if (overlay) overlay.classList.toggle('active');
+        if (navContainer) navContainer.classList.toggle('menu-open', isActive);
+        document.body.style.overflow = isActive ? 'hidden' : '';
+    }
+
+    function closeMenu() {
+        if (navMenu) navMenu.classList.remove('active');
+        if (menuBtn) menuBtn.classList.remove('active');
+        if (overlay) overlay.classList.remove('active');
+        if (navContainer) navContainer.classList.remove('menu-open');
+        document.body.style.overflow = '';
+    }
+
+    if (menuBtn) menuBtn.addEventListener('click', toggleMenu);
+    if (overlay) overlay.addEventListener('click', closeMenu);
+
+    // Mobile dropdown toggle
+    const dropdownToggles = document.querySelectorAll('.jk-dropdown-toggle');
+    dropdownToggles.forEach(toggle => {
+        toggle.addEventListener('click', (e) => {
+            if (window.innerWidth <= 1024) {
+                e.preventDefault();
+                toggle.parentElement.classList.toggle('open');
+            }
+        });
+    });
+});
+
+// Global Professional Footer Injection
+document.addEventListener("DOMContentLoaded", () => {
+    // Exclude live exam attempt screens
+    const path = window.location.pathname;
+    const isExamPage = path.includes('/start-test') || path.includes('/exam');
+
+    if (isExamPage) {
+        const footerOnExamPage = document.querySelector('footer');
+        if (footerOnExamPage) footerOnExamPage.style.display = 'none';
+        return;
+    }
+
+    // On login page, a specific footer is used. Hide the global one if it exists.
+    if (document.querySelector('.portal-footer')) {
+        return;
+    }
+
+    // Find an existing footer or create a new one if it doesn't exist.
+    let footer = document.querySelector('footer');
+    let newFooter = false;
+    if (!footer) {
+        footer = document.createElement('footer');
+        document.body.appendChild(footer);
+        newFooter = true;
+    }
+
+    footer.innerHTML = '&copy; 2026 AcademyOS &bull; Modern Learning & Assessment Platform';
+    const borderTopStyle = newFooter ? 'border-top: 1px solid rgba(255, 255, 255, 0.05);' : '';
+    // Premium Dark Theme Styling
+    footer.style.cssText = `
+        display: block !important; /* Ensure it's visible */
+        text-align: center; padding: 32px 24px 24px; margin-top: auto;
+        font-size: 0.85rem; color: var(--slate-400, #94a3b8);
+        ${borderTopStyle}
+        font-family: 'DM Sans', sans-serif; letter-spacing: 0.3px;
+        width: 100%; box-sizing: border-box; z-index: 10;
+    `;
+});
+</script>

@@ -1,0 +1,269 @@
+<%- include('../partials/head', { title: title }) %>
+
+<style>
+  
+  body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; overflow-x: hidden; }
+  .dashboard-container { max-width: 1000px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+  .hero-section { text-align: center; padding-top: 40px; padding-bottom: 32px; }
+  .hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+  .hero-desc { color: var(--slate-300); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+  
+  .premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 32px; box-sizing: border-box; margin-bottom: 32px; }
+  
+  .form-group { margin-bottom: 24px; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-group select, .form-group input { width: 100%; max-width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; }
+  .form-group select:focus, .form-group input:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .form-group select option { background: #0f172a; color: #fff; }
+
+  .btn-custom { padding: 0 24px; height: 46px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; border: none; font-family: 'DM Sans', sans-serif; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;}
+  .btn-primary-custom { background: var(--emerald-500); color: #fff; }
+  .btn-primary-custom:hover:not(:disabled) { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); }
+  .btn-primary-custom:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  .table th, .table td { padding: 12px 16px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table th { font-weight: 700; color: var(--slate-300); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; background: rgba(255,255,255,0.02); }
+  .table td { color: #f8fafc; font-size: 0.95rem; }
+  
+  .badge { background: rgba(255,255,255,0.1); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
+
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title"><%= title %></h1>
+    <p class="hero-desc">Manage student promotions individually by selecting specific students and destination classes.</p>
+  </section>
+
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+      <div class="premium-glass">
+            <div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; padding: 16px 20px; border-radius: 8px; margin-bottom: 24px;">
+              <h4 style="margin: 0 0 8px 0; color: #93c5fd; font-family: 'DM Sans', sans-serif; font-size: 1rem;">Mandatory Promotion Order</h4>
+              <p style="margin: 0 0 8px 0; color: var(--slate-300); font-size: 0.95rem; line-height: 1.5;">Higher classes must always be promoted first to prevent class mixing and roll number conflicts. Please follow a top-down approach:</p>
+              <ul style="margin: 0; padding-left: 20px; color: var(--slate-300); font-size: 0.9rem; line-height: 1.6;">
+                  <li>Class 12 &rarr; Alumni</li>
+                  <li>Class 11 &rarr; Class 12</li>
+                  <li>Class 10 &rarr; Class 11</li>
+                  <li>...</li>
+                  <li>UKG &rarr; Class 1</li>
+                  <li>LKG &rarr; UKG</li>
+                  <li>Nursery &rarr; LKG</li>
+              </ul>
+            </div>
+
+            <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--emerald-500); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px;">
+              <span style="font-size: 0.85rem; color: var(--emerald-400); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Current Active Academic Session</span>
+              <span style="font-size: 1.5rem; font-weight: 700; color: #fff;"><%= currentSession ? currentSession.session_name : 'Not Set' %></span>
+            </div>
+            <div style="background: rgba(96, 165, 250, 0.1); border-left: 4px solid #60a5fa; padding: 16px; border-radius: 8px; margin-bottom: 32px;">
+              <p style="margin: 0; color: #93c5fd; font-size: 0.95rem; line-height: 1.5;">Promotion history will be recorded against the currently active academic session.</p>
+            </div>
+
+            <form id="promotionForm" action="/admin/promotions/execute" method="POST">
+                
+                <!-- Step 1: Source Class -->
+                <div class="form-group">
+                    <label>Step 1: Select Source Class</label>
+                    <select id="source_class_id" name="source_class_id" required>
+                        <option value="">-- Select Source Class --</option>
+                        <% classes.forEach(c => { %>
+                            <option value="<%= c.id %>" data-name="<%= c.class_name %>" data-level="<%= c.MasterClass ? c.MasterClass.level_order : 0 %>"><%= c.class_name %></option>
+                        <% }) %>
+                    </select>
+                </div>
+
+                <!-- Step 2: Student Selection -->
+                <div class="form-group" id="student_selection_step" style="display: none; margin-top: 32px;">
+                    <label style="display: flex; justify-content: space-between; align-items: center;">
+                        Step 2: Select Students
+                        <span class="badge" id="student_count_badge">0 Students Found</span>
+                    </label>
+                    <div style="max-height: 400px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; margin-top: 12px;">
+                        <table class="table" style="margin-top: 0;">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px; text-align: center; padding: 12px;">
+                                        <input type="checkbox" id="selectAllCheckbox" style="width: 16px; height: 16px; margin: 0; padding: 0; cursor: pointer;">
+                                    </th>
+                                    <th>Name</th>
+                                    <th>Login ID</th>
+                                    <th>Roll Number</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students_body">
+                                <!-- Populated via AJAX -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="no_students_msg" style="display: none; text-align: center; padding: 20px; color: var(--slate-400);">
+                        No students found in this class.
+                    </div>
+                </div>
+
+                <!-- Step 3: Destination Class & Preview -->
+                <div id="destination_step" style="display: none; margin-top: 32px;">
+                    <div class="form-group">
+                        <label>Step 3: Select Destination Class</label>
+                        <select id="destination_class_id" name="destination_class_id" required>
+                            <option value="">-- Select Destination Class --</option>
+                            <% classes.forEach(c => { %>
+                                <option value="<%= c.id %>" data-name="<%= c.class_name %>" data-level="<%= c.MasterClass ? c.MasterClass.level_order : 0 %>"><%= c.class_name %></option>
+                            <% }) %>
+                            <option value="alumni" data-name="Alumni (Graduate)" data-level="alumni" style="display: none; background: rgba(16, 185, 129, 0.1); color: #34d399;">Alumni (Graduate Students)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="preview_panel" style="display: none; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.06); margin-top: 24px;">
+                        <label style="color: #fff; font-size: 1rem; margin-bottom: 16px;">Preview</label>
+                        <p style="margin: 0 0 8px 0; color: var(--slate-300);"><strong>Students Selected:</strong> <span id="preview_count" style="color: #fff; font-weight: 700;">0</span></p>
+                        <p style="margin: 0 0 8px 0; color: var(--slate-300);"><strong>Current Academic Session:</strong> <span id="preview_session" style="color: #fff; font-weight: 700;">-</span></p>
+                        <p style="margin: 0 0 8px 0; color: var(--slate-300);"><strong>Promoting From:</strong> <span id="preview_source" style="color: #fff; font-weight: 700;">-</span></p>
+                        <p style="margin: 0; color: var(--slate-300);"><strong>Promoting To:</strong> <span id="preview_dest" style="color: #fff; font-weight: 700;">-</span></p>
+                        <p style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1);"><strong>Students will belong to:</strong> <span id="preview_summary" style="color: #fff; font-weight: 700;">-</span></p>
+                    </div>
+
+                    <div style="display: flex; justify-content: flex-end; margin-top: 32px;">
+                        <button type="submit" class="btn-custom btn-primary-custom" id="submitPromotionBtn" disabled>
+                            Promote Selected Students
+                        </button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const MAX_MASTER_LEVEL = parseInt("<%= typeof maxMasterLevel !== 'undefined' ? maxMasterLevel : 0 %>", 10);
+    const sourceSelect = document.getElementById('source_class_id');
+    const destSelect = document.getElementById('destination_class_id');
+    const studentsStep = document.getElementById('student_selection_step');
+    const destStep = document.getElementById('destination_step');
+    const studentsBody = document.getElementById('students_body');
+    const noStudentsMsg = document.getElementById('no_students_msg');
+    const studentCountBadge = document.getElementById('student_count_badge');
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const submitBtn = document.getElementById('submitPromotionBtn');
+    const previewPanel = document.getElementById('preview_panel');
+
+    sourceSelect.addEventListener('change', async (e) => {
+        const classId = e.target.value;
+        const sourceOpt = sourceSelect.options[sourceSelect.selectedIndex];
+        const sourceLevel = sourceOpt ? parseInt(sourceOpt.dataset.level, 10) : 0;
+        
+        studentsBody.innerHTML = '';
+        studentsStep.style.display = 'none';
+        destStep.style.display = 'none';
+        selectAllCheckbox.checked = false;
+        updatePreview();
+
+        // Filter destination select options based on academic level restriction
+        Array.from(destSelect.options).forEach(opt => {
+            if(opt.value === '') return;
+            if (opt.value === 'alumni') {
+                opt.style.display = 'none';
+                opt.disabled = true;
+            } else {
+                const destLevel = parseInt(opt.dataset.level, 10);
+                if (destLevel === sourceLevel + 1) {
+                    opt.style.display = '';
+                    opt.disabled = false;
+                } else {
+                    opt.style.display = 'none';
+                    opt.disabled = true;
+                }
+            }
+        });
+        
+        if (sourceLevel >= MAX_MASTER_LEVEL && classId) {
+            const alumniOpt = destSelect.querySelector('option[value="alumni"]');
+            if (alumniOpt) {
+                alumniOpt.style.display = '';
+                alumniOpt.disabled = false;
+            }
+        }
+
+        destSelect.value = '';
+
+        if (!classId) return;
+
+        try {
+            const res = await fetch(`/admin/api/promotions/students?class_id=${classId}`);
+            const data = await res.json();
+            
+            if (data.students && data.students.length > 0) {
+                data.students.forEach(student => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td style="text-align: center;">
+                            <input class="student-checkbox" type="checkbox" name="student_ids[]" value="${student.id}" style="width: 16px; height: 16px; margin: 0; padding: 0; cursor: pointer;">
+                        </td>
+                        <td>${student.name || '-'}</td>
+                        <td>${student.username || '-'}</td>
+                        <td>${student.roll_number || '-'}</td>
+                    `;
+                    studentsBody.appendChild(tr);
+                });
+                
+                studentCountBadge.textContent = `${data.students.length} Students Found`;
+                studentsStep.style.display = 'block';
+                destStep.style.display = 'block';
+                noStudentsMsg.style.display = 'none';
+            } else {
+                studentCountBadge.textContent = `0 Students Found`;
+                studentsStep.style.display = 'block';
+                noStudentsMsg.style.display = 'block';
+            }
+        } catch (err) {
+            console.error('Failed to fetch students', err);
+            if (window.showAlertModal) window.showAlertModal({ title: 'System Error', message: 'Unable to load students. Please try again.', type: 'error' });
+            else alert('Unable to load students. Please try again.');
+        }
+    });
+
+    studentsBody.addEventListener('change', updatePreview);
+    destSelect.addEventListener('change', updatePreview);
+    
+    selectAllCheckbox.addEventListener('change', (e) => {
+        document.querySelectorAll('.student-checkbox').forEach(cb => {
+            cb.checked = e.target.checked;
+        });
+        updatePreview();
+    });
+
+    function updatePreview() {
+        const checkedCount = document.querySelectorAll('.student-checkbox:checked').length;
+        const sourceOpt = sourceSelect.options[sourceSelect.selectedIndex];
+        const destOpt = destSelect.options[destSelect.selectedIndex];
+
+        const sessionName = "<%= currentSession ? currentSession.session_name : 'N/A' %>";
+        const destName = (destOpt && destOpt.value) ? destOpt.dataset.name : '-';
+
+        document.getElementById('preview_count').textContent = checkedCount;
+        document.getElementById('preview_session').textContent = sessionName;
+        document.getElementById('preview_source').textContent = sourceOpt ? sourceOpt.dataset.name : '-';
+        document.getElementById('preview_dest').textContent = destName;
+        document.getElementById('preview_summary').textContent = `${destName} (${sessionName} Session)`;
+        previewPanel.style.display = (checkedCount > 0 && destOpt && destOpt.value) ? 'block' : 'none';
+        submitBtn.disabled = !(checkedCount > 0 && destOpt && destOpt.value);
+    }
+
+    document.getElementById('promotionForm').addEventListener('submit', (e) => {
+        const title = 'Confirm Promotion';
+        const text = 'Promotion immediately changes class assignment and cannot be undone. Students will gain access to tests and content for the destination class.';
+        const buttonText = 'Confirm Promotion';
+        window.handleConfirmationSubmit(e, 'promotionForm', title, text, buttonText, 'success');
+    });
+});
+</script>
+<%- include('../partials/footer') %>

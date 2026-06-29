@@ -1,0 +1,360 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<style>
+  .form-section-title {
+    font-size: 1.15rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+  .form-group input:disabled, .form-group input[readonly] {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--slate-400);
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+  .form-group select option {
+    background: #0f172a;
+    color: #fff;
+  }
+  
+  @media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; gap: 16px; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: locals.success, error: locals.error }) %>
+  </div>
+    
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Super Admin</span>
+    <h1 class="hero-title"><%= title %></h1>
+    <p class="hero-desc"><%= tenant ? 'Update tenant details and manage the primary administrator account.' : 'Create a new tenant organization and provision their primary administrator in one step.' %></p>
+  </section>
+
+  <div class="dashboard-container" style="margin-bottom: 64px; max-width: 800px;">
+    <% const sub = tenant && tenant.TenantSubscriptions && tenant.TenantSubscriptions.length > 0 ? tenant.TenantSubscriptions[0] : null; %>
+    
+    <% if (!tenant) { %>
+      <!-- Combined Create Form -->
+      <form action="/super-admin/tenants" method="POST">
+        <div class="premium-glass">
+          <h3 class="form-section-title">Tenant Information</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Tenant Name *</label><input type="text" name="name" required autocomplete="off"></div>
+            <div class="form-group"><label>Slug *</label><input type="text" name="slug" placeholder="e.g. acme-academy" required autocomplete="off"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Email</label><input type="email" name="contact_email" placeholder="e.g. contact@school.com" autocomplete="off"></div>
+            <div class="form-group"><label>Contact Phone</label><input type="text" name="contact_phone" placeholder="e.g. +1234567890" autocomplete="off"></div>
+          </div>
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label>Assign Plan</label>
+              <select name="plan_id">
+                <option value="">-- No Plan --</option>
+                <% plans.forEach(plan => { %><option value="<%= plan.id %>"><%= plan.name %></option><% }) %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Subscription Expiry Date <span class="text-muted" style="text-transform: none; font-weight: normal;">(Optional)</span></label>
+              <input type="date" name="expires_at" min="<%= new Date().toLocaleDateString('en-CA') %>">
+          </div>
+        </div>
+        
+        <div class="premium-glass" style="margin-top: 24px;">
+          <h3 class="form-section-title">Primary Admin</h3>
+          <div class="form-row">
+            <div class="form-group"><label>Admin Name *</label><input type="text" name="admin_name" placeholder="e.g. John Doe" required autocomplete="off"></div>
+            <div class="form-group"><label>Username / Login ID *</label><input type="text" name="admin_username" required autocomplete="off"></div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Temporary Password *</label><input type="password" name="admin_password" required autocomplete="new-password">
+          </div>
+        </div>
+        
+        <div style="display: flex; gap: 12px; justify-content: flex-end;">
+          <a href="/super-admin/tenants" class="btn-custom btn-outline-custom">Cancel</a>
+          <button type="submit" class="btn-custom btn-primary-custom">Create Tenant & Admin</button>
+        </div>
+      </form>
+    <% } else { %>
+      <% const settings = tenant.TenantSetting || (tenant.TenantSettings && tenant.TenantSettings.length > 0 ? tenant.TenantSettings[0] : null); %>
+      <!-- Edit Tenant Form -->
+      <div class="premium-glass">
+        <h3 class="form-section-title">Tenant Information</h3>
+        <form action="/super-admin/tenants/<%= tenant.id %>/edit" method="POST">
+          <div class="form-row">
+            <div class="form-group"><label>Tenant Name *</label><input type="text" name="name" value="<%= tenant.name %>" required autocomplete="off"></div>
+            <div class="form-group"><label>Slug *</label><input type="text" name="slug" value="<%= tenant.slug %>" required autocomplete="off"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Email</label><input type="email" name="contact_email" value="<%= settings && settings.contact_email ? settings.contact_email : '' %>" placeholder="e.g. contact@school.com" autocomplete="off"></div>
+            <div class="form-group"><label>Contact Phone</label><input type="text" name="contact_phone" value="<%= settings && settings.contact_phone ? settings.contact_phone : '' %>" placeholder="e.g. +1234567890" autocomplete="off"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Assign Plan</label>
+              <select name="plan_id">
+                <option value="">-- No Plan --</option>
+                <% plans.forEach(plan => { %><option value="<%= plan.id %>" <%= sub && sub.plan_id === plan.id ? 'selected' : '' %>><%= plan.name %></option><% }) %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Subscription Status</label>
+              <select name="status">
+                <option value="ACTIVE" <%= sub && sub.status === 'ACTIVE' ? 'selected' : '' %>>Active</option>
+                <option value="EXPIRED" <%= sub && sub.status === 'EXPIRED' ? 'selected' : '' %>>Expired</option>
+                <option value="HOLD" <%= sub && sub.status === 'HOLD' ? 'selected' : '' %>>Hold</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group">
+              <label>Subscription Expiry Date <span class="text-muted" style="text-transform: none; font-weight: normal;">(Optional)</span></label>
+              <input type="date" name="expires_at" value="<%= sub && sub.expires_at ? new Date(sub.expires_at).toLocaleDateString('en-CA') : '' %>">
+            </div>
+          </div>
+          </div>
+          <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px;">
+            <a href="/super-admin/tenants" class="btn-custom btn-outline-custom">Cancel</a>
+            <button type="submit" class="btn-custom btn-primary-custom">Update Tenant</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Subscription Renewal Section -->
+      <% if (sub) { %>
+        <details class="custom-details" style="margin-top: 24px;">
+          <summary class="custom-summary">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 1.2rem;">⏱</span> Subscription Timeline & Payment
+            </div>
+            <span class="summary-arrow">▼</span>
+          </summary>
+          <div class="details-content">
+            <div class="form-row" style="margin-top: 16px;">
+              <div class="form-group">
+                <label>Starts At</label>
+                <input type="text" value="<%= sub.starts_at ? new Date(sub.starts_at).toLocaleDateString('en-CA') : 'Not Provided' %>" readonly disabled>
+              </div>
+              <div class="form-group">
+                <label>Expires At</label>
+                <input type="text" value="<%= sub.expires_at ? new Date(sub.expires_at).toLocaleDateString('en-CA') : 'Not Provided' %>" readonly disabled>
+              </div>
+            </div>
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 24px 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <h4 style="color: #fff; font-size: 1rem; margin: 0 0 8px 0;">Renew Subscription</h4>
+                <p style="color: var(--slate-400); font-size: 0.9rem; margin: 0;">This will set a new 1-year subscription term starting from today.</p>
+              </div>
+              <form action="/super-admin/tenants/<%= tenant.id %>/renew" method="POST" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Renew Subscription', message: 'Are you sure you want to renew this subscription for another year? This will reset the start date to today and activate the subscription.', type: 'info', confirmText: 'Renew' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to renew this subscription for another year? This will reset the start date to today and activate the subscription.'); }" style="margin: 0;">
+                <button type="submit" class="btn-custom btn-primary-custom">Renew Subscription</button>
+              </form>
+            </div>
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 24px 0;">
+            <div>
+              <h4 style="color: #fff; font-size: 1rem; margin: 0 0 16px 0;">Latest Payment Received</h4>
+              <% if (typeof latestPayment !== 'undefined' && latestPayment) { %>
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px;">
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Amount Paid</span>
+                    <span style="font-size: 1.1rem; color: var(--emerald-400); font-weight: 700;"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(latestPayment.amount_paid) %></span>
+                  </div>
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Plan Value</span>
+                    <span style="font-size: 1.1rem; color: #fff; font-weight: 700;"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(latestPayment.plan_price_snapshot) %></span>
+                  </div>
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Discount Given</span>
+                    <span style="font-size: 1.1rem; color: var(--amber-400); font-weight: 700;"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(latestPayment.discount_amount) %></span>
+                  </div>
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Payment Type</span>
+                    <span style="font-size: 1.1rem; color: #fff; font-weight: 700;"><%= latestPayment.payment_type %></span>
+                  </div>
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Payment Date</span>
+                    <span style="font-size: 1.1rem; color: #fff; font-weight: 700;"><%= new Date(latestPayment.payment_date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-') %></span>
+                  </div>
+                  <div>
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Recorded By</span>
+                    <span style="font-size: 1.1rem; color: #fff; font-weight: 700;"><%= latestPayment.Creator ? latestPayment.Creator.name : 'Unknown' %></span>
+                  </div>
+                  <% if (latestPayment.notes) { %>
+                  <div style="grid-column: 1 / -1; margin-top: 8px;">
+                    <span style="display: block; font-size: 0.8rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; margin-bottom: 4px;">Notes</span>
+                    <span style="font-size: 0.95rem; color: var(--slate-300); line-height: 1.5; display: block;"><%= latestPayment.notes %></span>
+                  </div>
+                  <% } %>
+                </div>
+              <% } else { %>
+                <div style="background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--blue-500); padding: 16px; border-radius: 8px;">
+                  <p style="margin: 0; color: var(--blue-400); font-size: 0.95rem; font-weight: 600;">No payment has been recorded yet.</p>
+                  <p style="margin: 4px 0 0 0; color: var(--slate-300); font-size: 0.85rem;">This tenant currently has no payment history.</p>
+                </div>
+              <% } %>
+            </div>
+            <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 24px 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <h4 style="color: #fff; font-size: 1rem; margin: 0 0 8px 0;">Record Payment</h4>
+                <p style="color: var(--slate-400); font-size: 0.9rem; margin: 0;">Log a new payment and update the ledger history.</p>
+              </div>
+              <button type="button" class="btn-custom" style="background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3);" onclick="document.getElementById('recordPaymentDialog').showModal()">Record Payment</button>
+            </div>
+          </div>
+        </details>
+      <% } %>
+
+      <!-- Primary Admin Section -->
+      <div class="premium-glass" style="margin-top: 24px;">
+        <h3 class="form-section-title">Primary Admin</h3>
+        <% if (tenantAdmin) { %>
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group"><label>Admin Name</label><input type="text" value="<%= tenantAdmin.name %>" readonly disabled></div>
+            <div class="form-group"><label>Username / Login ID</label><input type="text" value="<%= tenantAdmin.username %>" readonly disabled></div>
+          </div>
+          
+          <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.1); margin: 32px 0;">
+          
+          <h4 style="color: #fff; font-size: 1rem; margin-top: 0; margin-bottom: 16px;">Reset Password</h4>
+          <form action="/super-admin/tenants/<%= tenant.id %>/admin/reset-password" method="POST" id="resetPasswordForm">
+            <div class="form-row" style="margin-bottom: 0;">
+              <div class="form-group"><label>New Password *</label><input type="password" name="new_password" required autocomplete="new-password"></div>
+              <div class="form-group"><label>Confirm Password *</label><input type="password" name="confirm_password" required autocomplete="new-password"></div>
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+              <button type="submit" class="btn-custom" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3);">Save Password</button>
+            </div>
+          </form>
+          
+          <script>
+            document.getElementById('resetPasswordForm').addEventListener('submit', function(e) {
+              const np = this.querySelector('input[name="new_password"]').value;
+              const cp = this.querySelector('input[name="confirm_password"]').value;
+              if (np !== cp) {
+                e.preventDefault();
+                if (window.showAlertModal) window.showAlertModal({ title: 'Validation Error', message: 'Passwords do not match. Please try again.', type: 'warning' });
+                else alert('Passwords do not match. Please try again.');
+              }
+            });
+          </script>
+        <% } else { %>
+          <!-- Fallback for legacy tenants missing an admin -->
+          <form action="/super-admin/tenants/<%= tenant.id %>/admin" method="POST">
+            <div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--amber-500); padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+              <p style="margin: 0; color: var(--amber-400); font-size: 0.95rem;">This legacy tenant does not have a primary admin account. Provision one now.</p>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Admin Name *</label><input type="text" name="admin_name" required autocomplete="off"></div>
+              <div class="form-group"><label>Username / Login ID *</label><input type="text" name="admin_username" required autocomplete="off"></div>
+            </div>
+            <div class="form-group"><label>Temporary Password *</label><input type="password" name="admin_password" required autocomplete="new-password"></div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
+              <button type="submit" class="btn-custom btn-primary-custom">Provision Admin User</button>
+            </div>
+          </form>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+</main>
+
+<% if (tenant && sub) { %>
+<style>
+  dialog#recordPaymentDialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+  }
+</style>
+<dialog id="recordPaymentDialog" style="padding: 0; border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; background: #0f172a; color: #f8fafc; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); max-width: 90vw; width: 450px; font-family: 'DM Sans', sans-serif;">
+  <div style="padding: 24px;">
+    <h3 style="margin: 0 0 16px 0; font-size: 1.25rem; font-weight: 700; color: #fff;">Record Payment</h3>
+    <form id="recordPaymentForm" action="/super-admin/tenants/<%= tenant.id %>/record-payment" method="POST">
+      <div class="form-group">
+        <label>Amount Paid (₹) *</label>
+        <input type="number" name="amount_paid" required min="0" step="0.01" placeholder="e.g. 50000">
+      </div>
+      <div class="form-group" style="margin-top: 16px;">
+        <label>Payment Type *</label>
+        <select name="payment_type" required data-no-aos="true" style="display: block; width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;">
+          <option value="NEW">NEW</option>
+          <option value="RENEWAL">RENEWAL</option>
+          <option value="UPGRADE">UPGRADE</option>
+          <option value="DOWNGRADE">DOWNGRADE</option>
+          <option value="MANUAL">MANUAL</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-top: 16px;">
+        <label>Notes (Optional)</label>
+        <input type="text" name="notes" placeholder="Transaction ID, remarks, etc.">
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px;">
+        <button type="button" class="btn-custom" style="background: rgba(255,255,255,0.1); color: #fff; padding: 0 24px; border: none; border-radius: 10px; font-weight: 600;" onclick="document.getElementById('recordPaymentDialog').close()">Cancel</button>
+        <button type="submit" class="btn-custom btn-primary-custom">Save Payment</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const recordPaymentForm = document.getElementById('recordPaymentForm');
+    if (recordPaymentForm) {
+      recordPaymentForm.addEventListener('submit', (e) => {
+        const amountInput = recordPaymentForm.querySelector('input[name="amount_paid"]');
+        const amount = amountInput && amountInput.value ? Number(amountInput.value).toLocaleString('en-IN') : '';
+        const title = 'Confirm Payment Verification';
+        const text = `You are about to securely record a payment of <strong style="color: var(--emerald-400);">₹${amount}</strong> into the immutable billing ledger. Please solve the math problem below to verify this transaction.`;
+        document.getElementById('recordPaymentDialog').close();
+        window.handleConfirmationSubmit(e, 'recordPaymentForm', title, text, 'Confirm & Save', 'success');
+      });
+    }
+  });
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

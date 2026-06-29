@@ -1,0 +1,120 @@
+/* Shared ERP module card inner-element classes.
+   Card shell: .erp-card-module is defined in views/admin/erp/partials/sidebar.ejs */
+
+.erp-module-link {
+  text-decoration: none;
+  color: inherit;
+  display: block;
+}
+
+/* Colour variants override the shared border-color for thematic modules */
+.erp-card-module--green { border-color: rgba(16, 185, 129, 0.3); }
+.erp-card-module--blue  { border-color: rgba(59, 130, 246, 0.3); }
+
+/* Inner elements */
+.erp-card-icon {
+  font-size: 2.5rem;
+  margin-bottom: 16px;
+}
+
+.erp-card-heading {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.erp-card-heading--green { color: var(--emerald-400); }
+.erp-card-heading--blue  { color: var(--blue-400); }
+
+.erp-card-desc {
+  margin: 0;
+  color: var(--slate-300);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.erp-card-cta {
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.erp-card-cta--green { color: var(--emerald-400); }
+.erp-card-cta--blue  { color: var(--blue-400); }
+
+/* ── Compact action buttons ──────────────────────────────────────────────────
+   Selector specificity 0,3,0 (.btn-custom.btn-compact) always beats the base
+   .btn-custom rule at 0,2,0 regardless of cascade source order.
+   btn-custom (sidebar.ejs) owns layout — this block overrides dimensions,
+   typography, and box-model normalisation only.
+   ─────────────────────────────────────────────────────────────────────────── */
+.erp-container .btn-custom.btn-compact {
+  appearance: none;
+  -webkit-appearance: none;
+  /* dimensions */
+  width: 120px;
+  height: 32px;
+  padding: 0 14px;
+  /* box model normalisation — resets <button> UA defaults that appearance:none misses */
+  margin: 0;
+  min-height: 0;
+  line-height: 32px;
+  vertical-align: middle;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  /* typography */
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  gap: 6px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+              box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+/* Download PDF — refined glass-emerald fill */
+.erp-container .btn-custom.btn-primary-custom.btn-compact {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  border-color: rgba(52, 211, 153, 0.25);
+  color: #fff;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+.erp-container .btn-custom.btn-primary-custom.btn-compact:hover {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border-color: rgba(52, 211, 153, 0.4);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Revoke — soft rose tint default so it reads as available, not disabled */
+.erp-container .btn-custom.btn-revoke-custom {
+  background: rgba(244, 63, 94, 0.07);
+  border-color: rgba(244, 63, 94, 0.28);
+  color: #fda4af;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.erp-container .btn-custom.btn-revoke-custom:hover {
+  background: rgba(244, 63, 94, 0.16);
+  border-color: rgba(244, 63, 94, 0.5);
+  color: #fff1f2;
+  box-shadow: 0 3px 12px rgba(244, 63, 94, 0.22);
+  transform: translateY(-1px);
+}
+.erp-container .btn-custom.btn-revoke-custom .btn-revoke-icon {
+  color: #fb7185;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+.erp-container .btn-custom.btn-revoke-custom:hover .btn-revoke-icon {
+  color: #fda4af;
+}
+
+/* Compact action group */
+.erp-cert-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+}

@@ -1,0 +1,74 @@
+<%- include('../partials/head', { title: title }) %>
+
+<style>
+  :root {
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --slate-300: #cbd5e1;
+  }
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+  .dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; box-sizing: border-box; }
+  
+  .hero-section { text-align: center; padding-top: 40px; padding-bottom: 40px; }
+  .hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+  .hero-desc { color: var(--slate-300); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+  
+  .report-card {
+    background: rgba(255, 255, 255, 0.03); 
+    border: 1px solid rgba(255, 255, 255, 0.06); 
+    border-radius: 16px; 
+    padding: 40px; 
+    text-align: center; 
+    text-decoration: none; 
+    color: inherit; 
+    transition: all 0.3s ease;
+    display: block;
+  }
+  .report-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--emerald-400);
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.15);
+  }
+  
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 1.8rem; margin-bottom: 12px; }
+    .hero-desc { font-size: 0.95rem; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <section class="dashboard-container hero-section" style="margin-top: 20px;">
+    <span class="hero-eyebrow">REPORTING CENTER</span>
+    <h1 class="hero-title">Reports Module</h1>
+    <p class="hero-desc">Generate ready-to-print performance reports.</p>
+  </section>
+    
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; max-width: 1200px; margin: 0 auto;">
+      <a href="<%= basePath %>/reports/student" class="report-card">
+        <h2 style="color: var(--emerald-400); margin-bottom: 12px; font-size: 1.5rem;">Student Performance Report</h2>
+        <p style="color: var(--slate-300); line-height: 1.6;">Generate detailed subject-wise performance reports for individual students.</p>
+      </a>
+      <a href="<%= basePath %>/reports/class" class="report-card">
+        <h2 style="color: var(--emerald-400); margin-bottom: 12px; font-size: 1.5rem;">Class Performance Report</h2>
+        <p style="color: var(--slate-300); line-height: 1.6;">Generate aggregated performance summaries and overviews for a whole class.</p>
+      </a>
+      <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') { %>
+        <a href="/admin/report-cards" class="report-card">
+          <h2 style="color: var(--emerald-400); margin-bottom: 12px; font-size: 1.5rem;">Report Cards</h2>
+          <p style="color: var(--slate-300); line-height: 1.6;">Generate official school report cards, term results and printable PDF reports.</p>
+        </a>
+      <% } %>
+    </div>
+  </div>
+</main>
+<%- include('../partials/footer') %>

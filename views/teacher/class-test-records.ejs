@@ -1,0 +1,903 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Class Test Records' }) %>
+
+<script>
+    (function() {
+        var link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+        }
+        link.type = 'image/x-icon';
+        link.href = '/images/favicon.png';
+    })();
+</script>
+
+<style>
+
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 32px;
+    align-items: start;
+    margin-bottom: 64px;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 28px;
+    box-sizing: border-box;
+    margin-bottom: 24px;
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input,
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .form-group select option {
+    background: #0f172a;
+    color: #fff;
+  }
+
+  .student-row {
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    border-left: 4px solid var(--emerald-500);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .student-row:hover {
+    border-color: var(--emerald-400);
+    background: rgba(255, 255, 255, 0.04);
+  }
+
+  .student-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 16px;
+    align-items: end;
+  }
+
+  .btn-remove {
+    background: rgba(244, 63, 94, 0.1);
+    color: var(--danger);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-remove:hover {
+    background: rgba(244, 63, 94, 0.2);
+  }
+
+  .btn-outline-custom {
+    background: transparent;
+    color: var(--emerald-400);
+    border: 1px dashed rgba(16, 185, 129, 0.4);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-outline-custom:hover {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: var(--emerald-500);
+  }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    margin-top: 32px;
+  }
+
+  .btn-submit-custom:hover:not(:disabled) {
+    background: var(--emerald-400);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3);
+  }
+
+  .recent-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+    transition: all 0.2s ease;
+  }
+
+  .recent-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  .recent-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+  }
+
+  .recent-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+  }
+
+  .recent-meta {
+    font-size: 0.85rem;
+    color: var(--slate-400);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .recent-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .recent-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(85px, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+  }
+  
+  .btn-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 40px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 10px 8px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid transparent;
+    box-sizing: border-box;
+    line-height: 1;
+    text-align: center;
+  }
+  .btn-action:hover { transform: translateY(-1px); }
+
+  .btn-action.results {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--emerald-400);
+    border-color: rgba(16, 185, 129, 0.25);
+  }
+  .btn-action.results:hover { background: rgba(16, 185, 129, 0.2); }
+  
+  .btn-action.edit {
+    background: rgba(245, 158, 11, 0.1);
+    color: #fbbf24;
+    border-color: rgba(245, 158, 11, 0.25);
+  }
+  .btn-action.edit:hover { background: rgba(245, 158, 11, 0.2); }
+  
+  .btn-action.csv {
+    background: rgba(59, 130, 246, 0.1);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.25);
+  }
+  .btn-action.csv:hover { background: rgba(59, 130, 246, 0.2); }
+  
+  .btn-action.publish {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--emerald-400);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .btn-action.publish:hover { background: rgba(255, 255, 255, 0.1); }
+  
+  .btn-action.unpublish {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--slate-300);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .btn-action.unpublish:hover { background: rgba(255, 255, 255, 0.1); }
+
+  .btn-action.danger {
+    background: rgba(244, 63, 94, 0.1);
+    color: #fda4af;
+    border-color: rgba(244, 63, 94, 0.25);
+  }
+  .btn-action.danger:hover { background: rgba(244, 63, 94, 0.2); }
+  
+  .btn-action.locked {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--slate-500);
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .load-more-btn-recent {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px;
+    border-radius: 10px;
+    color: var(--emerald-400);
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-family: 'DM Sans', sans-serif;
+    margin-top: 12px;
+  }
+  .load-more-btn-recent:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* Modal & Captcha Styles */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal-content { max-width: 480px; width: 90%; padding: 32px; transform: scale(0.95); transition: transform 0.3s ease; border-top: 4px solid var(--danger); text-align: center; }
+  .modal-overlay.active .modal-content { transform: scale(1); }
+  .modal-content h3 { font-family: 'DM Sans', sans-serif; font-size: 1.4rem; color: #fff; margin: 0 0 12px 0; }
+  .modal-content p { color: var(--slate-300); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
+  .captcha-container { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+  .captcha-question { font-size: 1.6rem; font-weight: 700; color: #fff; font-family: 'DM Sans', sans-serif; letter-spacing: 2px; }
+  .captcha-input { width: 80px; padding: 10px; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: border-color 0.3s; font-family: 'DM Sans', sans-serif; }
+  .captcha-input:focus { border-color: var(--danger); }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+  #draftBanner { gap: 14px !important; padding: 14px 16px !important; border-radius: 12px !important; }
+  #draftBanner h4 { font-size: 0.95rem !important; line-height: 1.35 !important; margin-bottom: 4px !important; }
+  #draftBanner p { font-size: 0.84rem !important; line-height: 1.45 !important; }
+  #draftBanner button { padding: 8px 12px !important; font-size: 0.82rem !important; border-radius: 8px !important; min-height: 38px; }
+
+  @media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.02);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .filter-grid label { font-size: 0.75rem; font-weight: 600; color: var(--slate-400); margin-bottom: 6px; display: block; text-transform: uppercase; }
+  .filter-grid select { width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+  .filter-grid select:focus { border-color: var(--emerald-500); }
+  .filter-grid .btn-submit-custom { height: 38px; padding: 0 16px; font-size: 0.85rem; border-radius: 8px; margin: 0; width: 100%; }
+
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .form-row { grid-template-columns: 1fr; }
+    .student-grid { grid-template-columns: 1fr; gap: 12px; }
+    .premium-glass { padding: 20px; }
+    .btn-remove { width: 100%; }
+    #draftBanner { flex-direction: column !important; align-items: stretch !important; justify-content: flex-start !important; padding: 12px !important; }
+    #draftBanner > div:first-child { width: 100% !important; margin: 0 !important; }
+    #draftBanner > div:last-child { width: 100% !important; display: flex !important; flex-direction: column !important; gap: 8px !important; margin: 0 !important; }
+    #draftBanner button { width: 100% !important; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">TEACHER PORTAL</span>
+    <h1 class="hero-title">Class Test Records</h1>
+    <p class="hero-desc">Create manual class test entries and manage recent offline assessments.</p>
+  </section>
+
+  <div class="dashboard-container dashboard-grid">
+    <!-- Form Section -->
+    <div class="main-form-col">
+      <form id="classTestForm" action="/teacher/class-tests" method="POST">
+        
+        <!-- Restore Banner -->
+        <div id="draftBanner" style="display: none; background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; align-items: center; justify-content: space-between;">
+          <div>
+            <h4 style="margin: 0 0 4px 0; color: #93c5fd; font-family: 'DM Sans', sans-serif;">Unsaved draft found</h4>
+            <p style="margin: 0; color: var(--slate-300); font-size: 0.9rem;">We found an unsaved draft from your last session. Would you like to restore it?</p>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <button type="button" onclick="discardDraft()" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Discard</button>
+            <button type="button" onclick="restoreDraft()" style="background: #3b82f6; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Restore Draft</button>
+          </div>
+        </div>
+
+        <div class="premium-glass">
+          <h2 class="form-section-title">Test Details</h2>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="title">Test Title *</label>
+              <input type="text" id="title" name="title" required placeholder="e.g. Weekly Math Quiz">
+            </div>
+            <div class="form-group">
+              <label for="assessment_type_id">Assessment Type *</label>
+              <select id="assessment_type_id" name="assessment_type_id" required>
+                <option value="">Select Assessment Type</option>
+                <% (assessmentTypes || []).forEach(type => { %>
+                  <option value="<%= type.id %>"><%= type.name %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="subject_id">Subject *</label>
+              <select id="subject_id" name="subject_id" required>
+                <option value="">Select Subject</option>
+                <% (subjects || []).forEach(subject => { %>
+                  <option value="<%= subject.id %>"><%= subject.subject_name %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="class_id">Class *</label>
+              <select id="class_id" name="class_id" required>
+                <option value="">Select Class</option>
+                <% (classes || []).forEach(cls => { %>
+                  <option value="<%= cls.id %>"><%= cls.class_name %></option>
+                <% }) %>
+              </select>
+            </div>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group">
+              <label for="total_questions">Total Marks *</label>
+              <input type="number" id="total_questions" name="total_questions" min="1" placeholder="e.g. 100" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="test_date">Test Date *</label>
+              <% 
+                const today = new Date();
+                const dd = String(today.getDate()).padStart(2, '0');
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const yyyy = today.getFullYear();
+                const formattedToday = `${yyyy}-${mm}-${dd}`;
+              %>
+              <input type="date" id="test_date" name="test_date" value="<%= formattedToday %>" required>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="warnings">Warnings (Common)</label>
+              <input type="text" id="warnings" name="warnings" value="0" placeholder="e.g. 0 or 'cheating'">
+            </div>
+          </div>
+        </div>
+
+        <div class="premium-glass">
+          <h2 class="form-section-title">
+            <span>Student Records</span>
+            <button type="button" class="btn-outline-custom" id="addStudentBtn">
+              <span>+</span> Add Student
+            </button>
+          </h2>
+          
+          <div id="studentsContainer">
+            <div class="student-row premium-glass" style="padding: 20px; border-radius: 12px; margin-bottom: 12px; box-shadow: none;">
+              <div class="student-grid">
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Select Student *</label>
+                  <select name="student_records[0][student_id]" class="student-select" required>
+                    <option value="">Select Student</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                  <label>Marks Obtained *</label>
+                  <input name="student_records[0][score]" type="number" min="0" placeholder="e.g. 85" required>
+                </div>
+                <button type="button" class="btn-remove" onclick="removeStudentRow(this)">Remove</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit-custom" id="submitBtn">
+            Save Class Test Records
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <!-- Recent Records Sidebar -->
+    <div class="sidebar-col">
+      <div class="premium-glass" style="padding: 24px;">
+        <h2 class="form-section-title" style="font-size: 1.15rem; margin-bottom: 16px; border-bottom: none;">Class Test Records</h2>
+        
+        <form method="GET" class="filter-grid">
+          <div>
+            <label>Subject</label>
+            <select name="subject_id">
+              <option value="">All Subjects</option>
+              <% (subjects || []).forEach(sub => { %>
+                <option value="<%= sub.id %>" <%= typeof filters !== 'undefined' && filters.subject_id == sub.id ? 'selected' : '' %>><%= sub.subject_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Type</label>
+            <select name="assessment_type_id">
+              <option value="">All Types</option>
+              <% (assessmentTypes || []).forEach(type => { %>
+                <option value="<%= type.id %>" <%= typeof filters !== 'undefined' && filters.assessment_type_id == type.id ? 'selected' : '' %>><%= type.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Class</label>
+            <select name="class_id">
+              <option value="">All Classes</option>
+              <% (classes || []).forEach(cls => { %>
+                <option value="<%= cls.id %>" <%= typeof filters !== 'undefined' && filters.class_id == cls.id ? 'selected' : '' %>><%= cls.class_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label>Month</label>
+            <select name="month">
+              <option value="">All Months</option>
+              <option value="1" <%= typeof filters !== 'undefined' && filters.month == '1' ? 'selected' : '' %>>January</option>
+              <option value="2" <%= typeof filters !== 'undefined' && filters.month == '2' ? 'selected' : '' %>>February</option>
+              <option value="3" <%= typeof filters !== 'undefined' && filters.month == '3' ? 'selected' : '' %>>March</option>
+              <option value="4" <%= typeof filters !== 'undefined' && filters.month == '4' ? 'selected' : '' %>>April</option>
+              <option value="5" <%= typeof filters !== 'undefined' && filters.month == '5' ? 'selected' : '' %>>May</option>
+              <option value="6" <%= typeof filters !== 'undefined' && filters.month == '6' ? 'selected' : '' %>>June</option>
+              <option value="7" <%= typeof filters !== 'undefined' && filters.month == '7' ? 'selected' : '' %>>July</option>
+              <option value="8" <%= typeof filters !== 'undefined' && filters.month == '8' ? 'selected' : '' %>>August</option>
+              <option value="9" <%= typeof filters !== 'undefined' && filters.month == '9' ? 'selected' : '' %>>September</option>
+              <option value="10" <%= typeof filters !== 'undefined' && filters.month == '10' ? 'selected' : '' %>>October</option>
+              <option value="11" <%= typeof filters !== 'undefined' && filters.month == '11' ? 'selected' : '' %>>November</option>
+              <option value="12" <%= typeof filters !== 'undefined' && filters.month == '12' ? 'selected' : '' %>>December</option>
+            </select>
+          </div>
+          <div>
+            <button type="submit" class="btn-submit-custom">Apply</button>
+          </div>
+        </form>
+
+        <% if (!classTests || classTests.length === 0) { %>
+          <div style="text-align: center; padding: 40px 20px; color: var(--slate-400); border: 1px dashed rgba(255,255,255,0.1); border-radius: 12px;">
+            <div style="font-size: 2rem; margin-bottom: 12px; opacity: 0.6;">📝</div>
+            <p style="margin: 0; font-size: 0.9rem;">No recent class tests found.</p>
+          </div>
+        <% } else { %>
+          <div id="recentTestsContainer">
+          <% classTests.slice(0, 10).forEach(test => { %>
+            <div class="recent-card">
+              <div class="recent-header">
+                <h3 class="recent-title"><%= test.title %></h3>
+                <% if (test.is_published) { %>
+                  <span style="color: #34d399; font-weight: 600; font-size: 0.75rem; background: rgba(16, 185, 129, 0.1); padding: 4px 8px; border-radius: 4px;">🟢 Published</span>
+                <% } else { %>
+                  <span style="color: #fbbf24; font-weight: 600; font-size: 0.75rem; background: rgba(245, 158, 11, 0.1); padding: 4px 8px; border-radius: 4px;">🟡 Draft</span>
+                <% } %>
+              </div>
+              <div class="recent-meta">
+                <div class="recent-meta-row">
+                  <span class="recent-meta-item">🏫 <%= test.Class ? test.Class.class_name : '-' %></span>
+                  <span class="recent-meta-item">📚 <%= test.subject %></span>
+                </div>
+                <div class="recent-meta-row">
+                  <span class="recent-meta-item" style="color: var(--emerald-400);">📝 <%= test.AssessmentType ? test.AssessmentType.name : 'Not Assigned' %></span>
+                </div>
+                <div class="recent-meta-row" style="color: var(--emerald-400); font-weight: 600;">
+                  <span class="recent-meta-item">👤 <%= test.attemptCount || 0 %> Records</span>
+                  <span class="recent-meta-item">📅 <%= new Date(test.start_time || test.createdAt).toLocaleDateString() %></span>
+                </div>
+              </div>
+              <div class="action-grid">
+                <a href="/teacher/performance?tab=class_records&test_id=<%= test.id %>" class="btn-action results">Results</a>
+                <button type="button" class="btn-action csv" onclick="downloadCSV(this, '/teacher/class-tests/<%= test.id %>/csv', 'class-test-<%= test.title.replace(/[^a-z0-9]/gi, '_').toLowerCase() %>.csv')">CSV</button>
+                <% if (test.teacher_id === currentUser.id) { %>
+                  <form action="/teacher/class-tests/<%= test.id %>/publish" method="POST" style="display: contents;">
+                    <button type="submit" class="btn-action <%= test.is_published ? 'unpublish' : 'publish' %>"><%= test.is_published ? 'Unpublish' : 'Publish' %></button>
+                  </form>
+                  <% if (test.isLocked) { %>
+                    <span class="btn-action locked" style="cursor: not-allowed;" title="Editing is locked 15 days after the test date">🔒 Locked</span>
+                  <% } else { %>
+                    <a href="/teacher/class-tests/<%= test.id %>/edit" class="btn-action edit">Edit</a>
+                  <% } %>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+          </div>
+          <% if (classTests && classTests.length > 10) { %>
+            <button id="loadMoreRecentBtn" class="load-more-btn-recent">Load More</button>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <!-- Draft Indicator -->
+  <div id="draftIndicator" style="position: fixed; bottom: 24px; right: 24px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; color: #6ee7b7; display: none; align-items: center; gap: 8px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+    <span style="width: 8px; height: 8px; background: #34d399; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #34d399;"></span> Draft Saved
+  </div>
+</main>
+
+<script>
+const allStudents = <%- JSON.stringify(typeof students !== 'undefined' ? students : []).replace(/</g, '\\u003c') %>;
+let studentRowCount = 1;
+
+document.addEventListener('DOMContentLoaded', function() {
+  const classSelect = document.getElementById('class_id');
+  if(classSelect) {
+      classSelect.addEventListener('change', function() {
+        updateAllStudentDropdowns();
+      });
+  }
+
+  const addBtn = document.getElementById('addStudentBtn');
+  if(addBtn) {
+      addBtn.addEventListener('click', addStudentRow);
+  }
+  
+  // Initialize first row if class is already selected
+  updateAllStudentDropdowns();
+});
+
+function updateAllStudentDropdowns() {
+  const classSelect = document.getElementById('class_id');
+  if (!classSelect) return;
+  const selectedClassId = classSelect.value;
+  const studentRows = document.querySelectorAll('.student-row');
+
+  studentRows.forEach(row => {
+    const studentSelect = row.querySelector('.student-select');
+    if (studentSelect) {
+        const currentVal = studentSelect.value;
+        updateStudentDropdown(studentSelect, selectedClassId);
+        studentSelect.value = currentVal;
+    }
+  });
+}
+
+function updateStudentDropdown(studentSelect, classId) {
+  if (!studentSelect) return;
+  studentSelect.innerHTML = '<option value="">Select Student</option>';
+  const filteredStudents = classId ? allStudents.filter(student => student.class_id == classId) : allStudents;
+  filteredStudents.forEach(student => {
+    const option = document.createElement('option');
+    option.value = student.id;
+    const rollText = student.roll_number ? ` - Roll ${student.roll_number}` : '';
+    option.textContent = `${student.name}${rollText}`;
+    studentSelect.appendChild(option);
+  });
+}
+
+function addStudentRow() {
+  studentRowCount++;
+  const container = document.getElementById('studentsContainer');
+  if (!container) return;
+  
+  const rowDiv = document.createElement('div');
+  rowDiv.className = 'student-row premium-glass';
+  rowDiv.style.padding = '20px';
+  rowDiv.style.borderRadius = '12px';
+  rowDiv.style.marginBottom = '12px';
+  rowDiv.style.boxShadow = 'none';
+  
+  rowDiv.innerHTML = `
+    <div class="student-grid">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Select Student *</label>
+        <select name="student_records[${studentRowCount - 1}][student_id]" class="student-select" required><option value="">Select Student</option></select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label>Marks Obtained *</label>
+        <input name="student_records[${studentRowCount - 1}][score]" type="number" min="0" placeholder="e.g. 85" required>
+      </div>
+      <button type="button" class="btn-remove" onclick="removeStudentRow(this)">Remove</button>
+    </div>
+  `;
+  container.appendChild(rowDiv);
+  const studentSelect = rowDiv.querySelector('.student-select');
+  const classSelect = document.getElementById('class_id');
+  updateStudentDropdown(studentSelect, classSelect ? classSelect.value : '');
+}
+
+function removeStudentRow(button) {
+  const row = button.closest('.student-row');
+  if (row) row.remove();
+  // Re-index remaining rows to ensure contiguous array submission
+  document.querySelectorAll('.student-row').forEach((r, index) => {
+    const studentSelect = r.querySelector('.student-select');
+    if (studentSelect) studentSelect.name = `student_records[${index}][student_id]`;
+    const scoreInput = r.querySelector('input[type="number"]');
+    if (scoreInput) scoreInput.name = `student_records[${index}][score]`;
+  });
+}
+
+// Form validation before submit
+const form = document.getElementById('classTestForm');
+if (form) {
+    form.addEventListener('submit', function(e) {
+      const studentRows = document.querySelectorAll('.student-row');
+      if (studentRows.length === 0) {
+        e.preventDefault();
+        if (window.showAlertModal) window.showAlertModal({ title: 'Validation Error', message: 'Please add at least one student record.', type: 'warning' });
+        else alert('Please add at least one student record.');
+        return;
+      }
+
+      const selectedStudents = [];
+      let hasDuplicates = false;
+
+      studentRows.forEach(row => {
+        const studentSelect = row.querySelector('.student-select');
+        if (studentSelect) {
+            const studentId = studentSelect.value;
+            if (studentId) {
+              if (selectedStudents.includes(studentId)) {
+                hasDuplicates = true;
+                studentSelect.style.borderColor = 'var(--danger)';
+              } else {
+                selectedStudents.push(studentId);
+                studentSelect.style.borderColor = '';
+              }
+            }
+        }
+      });
+
+      if (hasDuplicates) {
+        e.preventDefault();
+        if (window.showAlertModal) window.showAlertModal({ title: 'Validation Error', message: 'Duplicate students selected. Please select each student only once.', type: 'warning' });
+        else alert('Duplicate students selected. Please select each student only once.');
+        return;
+      }
+
+      form.setAttribute('data-submitting', 'true');
+      try { localStorage.removeItem(storageKey); } catch(e) {}
+
+      const btn = document.getElementById('submitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = 'Saving Records...';
+      }
+    });
+}
+
+<% if (typeof classTests !== 'undefined' && classTests.length > 10) { %>
+const allClassTests = <%- JSON.stringify(classTests.map(t => ({
+  id: t.id,
+  title: t.title,
+  className: t.Class ? t.Class.class_name : '-',
+  subject: t.subject,
+  attemptCount: t.attemptCount || 0,
+  date: new Date(t.start_time || t.createdAt).toLocaleDateString(),
+  teacher_id: t.teacher_id,
+  isLocked: !!t.isLocked,
+  is_published: !!t.is_published
+}))).replace(/</g, '\\u003c') %>;
+
+let renderedRecentCount = 10;
+const loadMoreRecentBtn = document.getElementById('loadMoreRecentBtn');
+if (loadMoreRecentBtn) {
+  loadMoreRecentBtn.addEventListener('click', () => {
+    const container = document.getElementById('recentTestsContainer');
+    if (!container) return;
+    const nextBatch = allClassTests.slice(renderedRecentCount, renderedRecentCount + 10);
+    nextBatch.forEach(test => {
+      const card = document.createElement('div');
+      card.className = 'recent-card';
+      card.innerHTML = `
+        <div class="recent-header">
+          <h3 class="recent-title">${test.title}</h3>
+          <span style="color: ${test.is_published ? '#34d399' : '#fbbf24'}; font-weight: 600; font-size: 0.75rem; background: ${test.is_published ? 'rgba(16, 185, 129, 0.1)' : 'rgba(245, 158, 11, 0.1)'}; padding: 4px 8px; border-radius: 4px;">${test.is_published ? '🟢 Published' : '🟡 Draft'}</span>
+        </div>
+        <div class="recent-meta">
+          <div class="recent-meta-row">
+            <span class="recent-meta-item">🏫 ${test.className}</span>
+            <span class="recent-meta-item">📚 ${test.subject}</span>
+          </div>
+          <div class="recent-meta-row">
+            <span class="recent-meta-item" style="color: var(--emerald-400);">📝 ${test.assessmentType || 'Not Assigned'}</span>
+          </div>
+          <div class="recent-meta-row" style="color: var(--emerald-400); font-weight: 600;">
+            <span class="recent-meta-item">👤 ${test.attemptCount} Records</span>
+            <span class="recent-meta-item">📅 ${test.date}</span>
+          </div>
+        </div>
+        <div class="action-grid">
+          <a href="/teacher/performance?tab=class_records&test_id=${test.id}" class="btn-action results">Results</a>
+          <button type="button" class="btn-action csv" onclick="downloadCSV(this, '/teacher/class-tests/${test.id}/csv', 'class-test-${test.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.csv')">CSV</button>
+          ${test.teacher_id === <%= currentUser.id %> ? `
+            <form action="/teacher/class-tests/${test.id}/publish" method="POST" style="display: contents;">
+              <button type="submit" class="btn-action ${test.is_published ? 'unpublish' : 'publish'}">${test.is_published ? 'Unpublish' : 'Publish'}</button>
+            </form>
+            ${test.isLocked ? '<span class="btn-action locked" style="cursor: not-allowed;" title="Editing is locked 15 days after the test date">🔒 Locked</span>' : `<a href="/teacher/class-tests/${test.id}/edit" class="btn-action edit">Edit</a>`}
+          ` : ''}
+        </div>
+      `;
+      container.appendChild(card);
+    });
+    renderedRecentCount += 10;
+    if (renderedRecentCount >= allClassTests.length) {
+      loadMoreRecentBtn.style.display = 'none';
+    }
+  });
+}
+<% } %>
+
+</script>
+<%- include('../partials/draft-manager') %>
+<script>
+  initDraftManager({
+    formId: 'classTestForm',
+    storageKey: 'create_class_test_draft',
+    type: 'class_test',
+    onRestoreComplete: () => {
+      if (typeof updateAllStudentDropdowns === 'function') {
+        updateAllStudentDropdowns();
+      }
+    }
+  });
+</script>
+
+<script src="/js/csv-export.js"></script>
+<%- include('../partials/footer') %>

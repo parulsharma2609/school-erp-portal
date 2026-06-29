@@ -1,0 +1,31 @@
+<% if (reportData.topPerformers.length > 0) { %>
+<div class="report-section">
+  <div class="section-title">Top Performers</div>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 60px; text-align: center;">Rank</th>
+        <th>Student Name</th>
+        <th>Roll Number</th>
+        <th>Attempts</th>
+        <th>Average %</th>
+        <th style="text-align: center;">Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reportData.topPerformers.forEach(s => { %>
+        <tr>
+          <td style="text-align: center; font-weight: 700; color: #10b981;">#<%= s.rank %></td>
+          <td style="font-weight: 600;"><%= s.name %></td>
+          <td><%= s.roll_number || '-' %></td>
+          <td><%= s.attempts %></td>
+          <td style="font-weight: 700;"><%= s.avg.toFixed(1) %>%</td>
+          <td style="text-align: center;">
+            <span class="grade-badge" style="background: <%= s.gradeObj.color %>;"><%= s.gradeObj.grade %></span>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

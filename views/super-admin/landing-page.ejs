@@ -1,0 +1,101 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container mt-4">
+    <a href="/super-admin/dashboard" class="text-muted fw-600" style="text-decoration: none; font-size: 0.85rem; display: inline-block; margin-bottom: 16px;">&larr; Back to Dashboard</a>
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">PLATFORM</span>
+    <h1 class="hero-title">Landing Page CMS</h1>
+    <p class="hero-desc">Manage public assets and marketing content for your academy.</p>
+  </section>
+
+  <div class="dashboard-container mb-5">
+    <div class="cms-layout">
+            <!-- LEFT SIDEBAR -->
+            <aside class="cms-sidebar">
+                <div class="cms-sidebar-title">CMS Sections</div>
+                <ul class="cms-nav-list">
+                    <li><a href="/super-admin/landing-page" class="cms-nav-item <%= typeof activeTab !== 'undefined' && activeTab === 'images' ? 'cms-nav-item-active' : '' %>">🖼️ Images</a></li>
+                    <li><a href="/super-admin/landing-page/schools" class="cms-nav-item <%= typeof activeTab !== 'undefined' && activeTab === 'schools' ? 'cms-nav-item-active' : '' %>">🎓 Trusted Schools</a></li>
+                </ul>
+            </aside>
+
+            <!-- RIGHT CONTENT AREA -->
+            <main class="cms-content">
+                <div class="premium-glass">
+                    <div class="list-header" style="border: none;">
+                        <h2 class="form-section-title" style="margin: 0; padding: 0; border: none;">Landing Page Assets</h2>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="table">
+                <thead>
+                    <tr>
+                        <th class="col-main">Asset Name</th>
+                        <th class="col-half">Preview</th>
+                        <th class="col-truncate">File Details</th>
+                        <th class="col-half">Last Updated</th>
+                        <th class="col-actions">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% assets.forEach(item => { %>
+                        <tr>
+                            <td data-label="Asset Name" class="fw-600 text-white col-main"><%= item.name %></td>
+                            <td data-label="Preview" class="col-half">
+                                <% if (item.record) { %>
+                                    <a href="<%= item.record.file_path %>" target="_blank" style="display: block; width: 140px; height: 80px; background: rgba(0,0,0,0.3); border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); text-decoration: none;">
+                                        <% if (item.record.mime_type && item.record.mime_type.startsWith('video/')) { %>
+                                            <video src="<%= item.record.file_path %>" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block; margin: 0 auto; height: 100%;" muted loop playsinline></video>
+                                        <% } else { %>
+                                            <img src="<%= item.record.file_path %>" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                        <% } %>
+                                    </a>
+                                <% } else { %>
+                                    <div style="width: 140px; height: 80px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--slate-400); font-size: 0.8rem; border: 1px dashed rgba(255,255,255,0.1);">No Image</div>
+                                <% } %>
+                            </td>
+                            <td data-label="File Details" class="text-muted col-truncate" title="<%= item.record ? item.record.file_path : '' %>">
+                                <% if (item.record) { %>
+                                    <div style="font-weight: 600; color: var(--slate-300);"><%= item.record.original_filename || item.record.file_path.split('/').pop() %></div>
+                                    <div style="font-size: 0.85rem; margin-top: 4px;"><%= (item.record.file_size / 1024).toFixed(1) %> KB &bull; <%= item.record.mime_type || '-' %></div>
+                                <% } else { %> - <% } %>
+                            </td>
+                            <td data-label="Last Updated" class="text-muted col-half">
+                                <%= item.record ? new Date(item.record.updated_at).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-' %>
+                            </td>
+                            <td class="actions-cell">
+                                <div style="display: flex; gap: 8px; flex-direction: column; width: 100%;">
+                                    <form action="/super-admin/landing-page/upload" method="POST" enctype="multipart/form-data" style="display: flex; gap: 8px; width: 100%;" onsubmit="return !!this.querySelector('input[type=file]').files.length">
+                                        <input type="hidden" name="asset_key" value="<%= item.key %>">
+                                        <input type="hidden" name="asset_name" value="<%= item.name %>">
+                                        <label class="btn-custom btn-neutral-custom btn-sm" style="cursor: pointer; margin: 0; display: inline-flex; align-items: center; justify-content: center; flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 10px;">
+                                            <span class="upload-filename">Choose File</span>
+                                            <input type="file" name="asset_file" accept=".jpg,.jpeg,.png,.webp,.svg<%= item.key === 'hero_preview' ? ',.mp4,.webm' : '' %>" style="display: none;" onchange="this.previousElementSibling.textContent = this.files[0].name; this.closest('form').querySelector('.upload-submit-btn').style.display = 'inline-flex';">
+                                        </label>
+                                        <button type="submit" class="btn-custom btn-primary-custom btn-sm upload-submit-btn" style="display: none; padding: 0 12px;">Upload</button>
+                                    </form>
+                                    <% if (item.record) { %>
+                                        <form action="/super-admin/landing-page/delete/<%= item.record.id %>" method="POST" style="margin: 0; width: 100%;" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Confirm Deletion', message: 'Are you sure you want to delete this asset? The page will revert to the default placeholder.', type: 'error', confirmText: 'Delete' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to delete this asset? The page will revert to the default placeholder.'); }">
+                                            <button type="submit" class="btn-custom btn-danger-custom btn-sm" style="width: 100%;">Delete</button>
+                                        </form>
+                                    <% } %>
+                                </div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+        </div>
+            </main>
+        </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

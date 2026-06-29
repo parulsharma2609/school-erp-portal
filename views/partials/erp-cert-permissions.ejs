@@ -1,0 +1,34 @@
+<%
+  /*
+   * Partial: ERP Certificate Sub-Permissions Panel
+   *
+   * Expected locals:
+   *   certMod      — ERPModule record for module_key='certificates' (falsy if not seeded)
+   *   certPermDefs — erpPermissions.certificates array, passed from the controller
+   */
+%>
+<% if (certMod) { %>
+<div id="cert_permissions_panel" class="erp-cert-panel">
+  <div class="erp-cert-panel-header">
+    <span class="erp-cert-panel-title">Certificate Types Permitted</span>
+    <span class="erp-cert-panel-actions">
+      <button type="button" onclick="selectAllCertPerms()" class="erp-cert-bulk-btn erp-cert-bulk-btn--select">All</button>
+      <button type="button" onclick="clearAllCertPerms()" class="erp-cert-bulk-btn erp-cert-bulk-btn--clear">None</button>
+    </span>
+  </div>
+  <div class="erp-cert-perm-grid">
+    <% (certPermDefs || []).forEach(perm => { %>
+      <label class="erp-cert-perm-tile" id="cert_perm_tile_<%= perm.key %>">
+        <input
+          type="checkbox"
+          name="erp_permissions[certificates][]"
+          value="<%= perm.key %>"
+          class="erp-cert-perm-checkbox cert-perm-checkbox"
+          onchange="toggleCertPermTile(this)"
+        >
+        <span><%= perm.shortLabel %></span>
+      </label>
+    <% }) %>
+  </div>
+</div>
+<% } %>

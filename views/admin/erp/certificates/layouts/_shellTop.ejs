@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title><%= certTitle %></title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    @media print { .no-print { display: none !important; } }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Montserrat', sans-serif;
+      background: #f0ece4;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+    .cert-outer { width: 275mm; height: 190mm; border: 8px double #0f172a; padding: 3px; background: #fafaf9; position: relative; }
+    .cert-inner {
+      width: 100%; height: 100%; border: 2px solid #0f172a;
+      padding: 18px 38px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+      background-image: radial-gradient(rgba(15,23,42,0.03) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    .watermark {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 110px; font-family: 'Cinzel', serif; font-weight: 800;
+      color: rgba(15,23,42,0.025); z-index: 0; pointer-events: none;
+      white-space: nowrap; letter-spacing: 8px; text-transform: uppercase;
+    }
+    .cert-header {
+      display: flex; align-items: center; justify-content: center; gap: 18px;
+      border-bottom: 2px solid rgba(15,23,42,0.1); padding-bottom: 12px;
+      position: relative; z-index: 1;
+    }
+    .cert-logo { height: 60px; width: 60px; object-fit: contain; }
+    .school-info { text-align: center; }
+    .school-name { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 800; color: #0f172a; margin: 0; letter-spacing: 1px; }
+    .school-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: #64748b; margin: 3px 0 0; font-weight: 600; }
+    .cert-title-wrap { text-align: center; margin: 12px 0 10px; position: relative; z-index: 1; }
+    .cert-title {
+      font-family: 'Cinzel', serif; font-size: 26px; font-weight: 700; color: #1e3a8a;
+      margin: 0; letter-spacing: 2px; text-decoration: underline; text-underline-offset: 6px;
+      text-transform: uppercase;
+    }
+    .cert-body {
+      font-size: 15.5px; line-height: 1.85; text-align: justify;
+      color: #334155; flex: 1; position: relative; z-index: 1;
+      display: flex; align-items: center;
+    }
+    .cert-body p { margin: 0; }
+    .hl { font-weight: 700; color: #0f172a; border-bottom: 1px dashed #64748b; padding: 0 3px; }
+  </style>
+</head>
+<body>
+<div class="no-print" style="position:fixed;top:14px;right:14px;z-index:9999;">
+  <button onclick="window.print()" style="padding:9px 18px;background:#10b981;color:#fff;border:none;border-radius:8px;font-weight:bold;cursor:pointer;font-family:sans-serif;">🖨️ Print / Save PDF</button>
+</div>
+<div class="cert-outer">
+  <div class="watermark"><%= issue.certificate_type %></div>
+  <div class="cert-inner">
+
+    <div class="cert-header">
+      <% if (logoUrl) { %><img class="cert-logo" src="<%= logoUrl %>" alt="Logo"><% } %>
+      <div class="school-info">
+        <h1 class="school-name"><%= schoolDisplayName.toUpperCase() %></h1>
+        <%
+          const _p = (typeof tenantProfile !== 'undefined' && tenantProfile) ? tenantProfile : {};
+          const _sub = _p.school_motto
+            ? _p.school_motto
+            : _p.board_name
+              ? (_p.board_name + (_p.affiliation_no ? ' | Affil. No: ' + _p.affiliation_no : ''))
+              : null;
+        %>
+        <% if (_sub) { %><p class="school-sub"><%= _sub %></p><% } %>
+      </div>
+    </div>
+
+    <div class="cert-title-wrap">
+      <h2 class="cert-title"><%= certTitle.toUpperCase() %></h2>
+    </div>
+
+    <div class="cert-body">
+      <p>

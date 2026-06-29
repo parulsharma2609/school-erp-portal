@@ -1,0 +1,152 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Attendance Center' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+  <link rel="stylesheet" href="/css/erp-attendance.css?v=6">
+
+  <div class="erp-content attendance-module">
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Attendance Home</span>
+      <h1 class="hero-title">Attendance Center</h1>
+      <p class="hero-desc">
+        Overview of daily operational metrics, quick links to manual or CSV imports, and recent logs.
+      </p>
+    </section>
+
+    <!-- Top operational stats -->
+    <div class="erp-stats-grid">
+      <div class="erp-stat-card green">
+        <div class="stat-label">Present Today</div>
+        <div class="stat-value"><%= stats.presentToday %></div>
+      </div>
+
+      <div class="erp-stat-card red">
+        <div class="stat-label">Absent Today</div>
+        <div class="stat-value"><%= stats.absentToday %></div>
+      </div>
+
+      <div class="erp-stat-card amber">
+        <div class="stat-label">Leave Today</div>
+        <div class="stat-value"><%= stats.leaveToday %></div>
+      </div>
+
+      <div class="erp-stat-card blue">
+        <div class="stat-label">Attendance %</div>
+        <div class="stat-value"><%= stats.attendancePercentageToday %></div>
+      </div>
+
+      <div class="erp-stat-card slate">
+        <div class="stat-label">Classes Marked</div>
+        <div class="stat-value"><%= stats.classesMarkedToday %></div>
+      </div>
+    </div>
+
+    <!-- Quick action cards -->
+    <h3 class="erp-card-title">Quick Actions</h3>
+    <div class="erp-actions-grid">
+      
+      <!-- Daily entry -->
+      <a href="<%= erpBasePath %>/attendance/entry">
+        <div class="erp-action-card">
+          <div style="font-size: 1.8rem; margin-bottom: 8px;">📅</div>
+          <h4 style="margin: 0 0 4px; color: #fff; font-size: 1rem; font-weight: 700;">Daily Entry</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--slate-400); line-height: 1.4;">Mark manual class attendance rosters directly.</p>
+        </div>
+      </a>
+
+      <!-- Import Attendance -->
+      <a href="<%= erpBasePath %>/attendance/import">
+        <div class="erp-action-card">
+          <div style="font-size: 1.8rem; margin-bottom: 8px;">📤</div>
+          <h4 style="margin: 0 0 4px; color: #fff; font-size: 1rem; font-weight: 700;">Import Attendance</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--slate-400); line-height: 1.4;">Upload daily logs in bulk using formatted files.</p>
+        </div>
+      </a>
+
+      <!-- Attendance Summary -->
+      <a href="<%= erpBasePath %>/attendance/summary-upload">
+        <div class="erp-action-card">
+          <div style="font-size: 1.8rem; margin-bottom: 8px;">📥</div>
+          <h4 style="margin: 0 0 4px; color: #fff; font-size: 1rem; font-weight: 700;">Attendance Summary</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--slate-400); line-height: 1.4;">Upload Final Attendance Summary for Report Cards.</p>
+        </div>
+      </a>
+
+      <!-- Reports -->
+      <a href="<%= erpBasePath %>/attendance/reports">
+        <div class="erp-action-card">
+          <div style="font-size: 1.8rem; margin-bottom: 8px;">🗂️</div>
+          <h4 style="margin: 0 0 4px; color: #fff; font-size: 1rem; font-weight: 700;">Reports Center</h4>
+          <p style="margin: 0; font-size: 0.8rem; color: var(--slate-400); line-height: 1.4;">Analyze student metrics and final summaries.</p>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Recent operational activity list -->
+    <div class="premium-glass">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding: 18px 24px;">
+        <h3 style="margin: 0; font-size: 1rem; color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;">Recent Operational Activity</h3>
+        <a href="<%= erpBasePath %>/attendance/reports" style="color: var(--emerald-400); text-decoration: none; font-size: 0.85rem; font-weight: 600;">View All Activity ➡️</a>
+      </div>
+
+      <% if (!recentActivity || recentActivity.length === 0) { %>
+        <div class="empty-state">
+          <div>📋</div>
+          <p style="color: var(--slate-300); margin: 0;">No attendance registers marked yet. Use one of the quick actions above to start.</p>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table-compact">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--slate-300); font-size: 0.85rem;">
+                <th style="padding: 12px 8px;">Date</th>
+                <th style="padding: 12px 8px;">Class</th>
+                <th style="padding: 12px 8px;">Type</th>
+                <th style="padding: 12px 8px;">Source</th>
+                <th style="padding: 12px 8px; text-align: center; color: var(--emerald-400);">Present</th>
+                <th style="padding: 12px 8px; text-align: center; color: var(--danger);">Absent</th>
+                <th style="padding: 12px 8px; text-align: center; color: #fbbf24;">Leave</th>
+                <th style="padding: 12px 8px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentActivity.forEach(activity => { %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04); transition: background-color 0.2s;">
+                  <td style="padding: 14px 8px; font-weight: 600; color: #fff;"><%= new Date(activity.attendance_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-200); font-weight: 500;"><%= activity.class_name %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-300); font-size: 0.8rem;"><span style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 4px;"><%= activity.attendance_type %></span></td>
+                  <td style="padding: 14px 8px; color: var(--slate-300); font-size: 0.8rem;">
+                    <% if (activity.attendance_source === 'CSV_IMPORT') { %>
+                      <span class="badge-success">CSV IMPORT</span>
+                    <% } else { %>
+                      <span class="badge-info">MANUAL</span>
+                    <% } %>
+                  </td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--emerald-400);"><%= activity.present %></td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--danger);"><%= activity.absent %></td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: #fbbf24;"><%= activity.leave %></td>
+                  <td style="padding: 14px 8px; text-align: center;">
+                    <%
+                      const _isAdminC = currentUser && (currentUser.role === 'admin' || currentUser.is_admin);
+                      const _ageDaysC = (new Date() - new Date(activity.attendance_date)) / (1000 * 60 * 60 * 24);
+                      const _canEditC = _isAdminC || (activity.created_by == (currentUser && currentUser.id) && _ageDaysC <= 15);
+                    %>
+                    <a href="<%= erpBasePath %>/attendance/edit/<%= activity.id %>" class="btn-outline-custom btn-compact">
+                      <%= _canEditC ? 'Edit / View' : 'View' %>
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../../../partials/footer') %>

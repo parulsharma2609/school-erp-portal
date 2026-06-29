@@ -1,0 +1,539 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Attendance Summary' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+  <link rel="stylesheet" href="/css/erp-attendance.css?v=6">
+
+  <style>
+    /* Attendance Summary — page-scoped layout containment */
+    .attendance-module.summary-upload {
+      overflow-x: hidden;
+    }
+
+    .attendance-module.summary-upload .erp-grid-2col > * {
+      min-width: 0;
+    }
+
+    .attendance-module.summary-upload .erp-tab-session-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .attendance-module.summary-upload .erp-tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .attendance-module.summary-upload .erp-session-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--slate-300);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      padding: 8px 16px;
+      border-radius: 8px;
+      box-sizing: border-box;
+    }
+
+    .attendance-module.summary-upload .erp-grid-2col.manual-tab-active {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 768px) {
+      .attendance-module.summary-upload .erp-tab-session-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .attendance-module.summary-upload .erp-tab-buttons {
+        width: 100%;
+      }
+
+      .attendance-module.summary-upload .erp-tab-btn {
+        flex: 1;
+        text-align: center;
+      }
+
+      .attendance-module.summary-upload .erp-session-badge {
+        width: 100%;
+        justify-content: center;
+      }
+
+    }
+    .attendance-module.summary-upload .save-attendance-cta { display: block; }
+    .btn-danger-row {
+      padding: 6px 12px;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      border-radius: 6px;
+      color: var(--danger);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+  </style>
+
+  <div class="erp-content attendance-module summary-upload">
+    <!-- Messages -->
+    <% if (success) { %>
+      <div class="erp-info-panel success" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="font-weight: 700;">✅ <%= success %></div>
+        <% if (typeof imported !== 'undefined' && imported !== null) { %>
+          <div style="font-size: 0.9rem; display: flex; gap: 16px; margin-top: 4px; color: var(--slate-300);">
+            <span>Imported/Updated Summaries: <strong><%= imported %></strong></span>
+            <span>Errors: <strong style="color: var(--danger);"><%= errors %></strong></span>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+    <% if (error) { %>
+      <div class="erp-info-panel danger">
+        <span>⚠️</span> <div><%= error %></div>
+      </div>
+    <% } %>
+
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Data Operations</span>
+      <h1 class="hero-title">Attendance Summary</h1>
+      <p class="hero-desc">Upload year-end or final student attendance summaries.</p>
+    </section>
+
+    <!-- Tab Control & Session Badge -->
+    <div class="erp-tab-session-container">
+      <!-- Tab Control Buttons -->
+      <div class="erp-tab-buttons">
+        <button id="btnCsv" onclick="switchUploadTab('csv')" class="erp-tab-btn active">
+          📤 CSV Upload
+        </button>
+        <button id="btnManual" onclick="switchUploadTab('manual')" class="erp-tab-btn">
+          ✍️ Manual Entry
+        </button>
+      </div>
+
+      <!-- Active Session Indicator -->
+      <div class="erp-session-badge">
+        <span style="color: var(--emerald-400);">ℹ️</span>
+        <span>Active Session: <strong><%= typeof sessionName !== 'undefined' && sessionName ? sessionName : 'N/A' %></strong></span>
+      </div>
+    </div>
+
+    <div id="summaryGrid" class="erp-grid-2col">
+      
+      <!-- Upload / Entry Forms Area -->
+      <div>
+        
+        <!-- Tab 1: CSV Upload Form Wrapper -->
+        <div id="csvUploadWrapper">
+          <div class="premium-glass">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+              <h3 style="margin: 0; color: #fff; font-size: 1.1rem; font-weight: 700;">Upload CSV File</h3>
+              <a href="<%= erpBasePath %>/attendance/summary-upload/sample" class="jk-nav-link" style="padding: 8px 14px; text-decoration: none; border-radius: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); font-size: 0.8rem; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                <span>📥</span> Download Template
+              </a>
+            </div>
+            <form id="summaryUploadForm" action="<%= erpBasePath %>/attendance/summary-upload" method="POST" enctype="multipart/form-data">
+              <!-- Class Selection -->
+              <div class="form-group" style="margin-bottom: 20px;">
+                <label>Select Class *</label>
+                <select name="class_id" required>
+                  <option value="">Select Class</option>
+                  <% classes.forEach(cls => { %>
+                    <option value="<%= cls.id %>"><%= cls.label %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <!-- CSV File Selection -->
+              <div class="form-group" style="margin-bottom: 24px;">
+                <label>Upload CSV *</label>
+                <div class="erp-upload-zone" onclick="document.getElementById('csvFileInput').click();">
+                  <span style="font-size: 2.2rem; display: block; margin-bottom: 8px;">📄</span>
+                  <span id="fileUploadName" style="color: var(--slate-300); font-weight: 500; font-size: 0.9rem;">Choose summary CSV file</span>
+                  <input type="file" id="csvFileInput" name="csv_file" accept=".csv" style="display: none;" required onchange="document.getElementById('fileUploadName').innerText = this.files[0] ? this.files[0].name : 'Choose summary CSV file';">
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary-custom btn-full-width">
+                Upload Final Attendance Summary
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Tab 2: Manual Entry Form Wrapper -->
+        <div id="manualEntryWrapper" style="display: none;">
+          <div class="premium-glass">
+            <form id="manualUploadForm" action="<%= erpBasePath %>/attendance/summary-upload/manual" method="POST">
+              
+              <!-- Class Select -->
+              <div class="form-group" style="margin-bottom: 20px; max-width: 320px;">
+                <label>Select Class *</label>
+                <select name="class_id" id="manualClassSelect" required>
+                  <option value="">Select Class</option>
+                  <% classes.forEach(cls => { %>
+                    <option value="<%= cls.id %>"><%= cls.label %></option>
+                  <% }) %>
+                </select>
+              </div>
+
+              <!-- Grid -->
+              <div class="table-wrap">
+                <table class="table-compact">
+                  <thead>
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--slate-300); font-size: 0.8rem; text-transform: uppercase;">
+                      <th style="padding: 12px 8px; width: 220px;">Student *</th>
+                      <th style="padding: 12px 8px; width: 90px;">Working *</th>
+                      <th style="padding: 12px 8px; width: 90px;">Present *</th>
+                      <th style="padding: 12px 8px; width: 90px;">Leave</th>
+                      <th style="padding: 12px 8px; width: 70px; text-align: center;">Absent</th>
+                      <th style="padding: 12px 8px; width: 70px; text-align: center;">%</th>
+                      <th style="padding: 12px 8px; width: 180px;">Remarks</th>
+                      <th style="padding: 12px 8px; width: 90px; text-align: center;">Remove</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overrideGridBody">
+                    <tr id="emptyStateRow">
+                      <td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-400); font-style: italic;">
+                        Please select a class to load students and add overrides.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="erp-actions-row">
+                <div class="erp-actions-list">
+                  <button type="button" id="btnAddOverrideRow" class="btn-custom btn-outline-custom" disabled>
+                    ➕ Add Student Override
+                  </button>
+                </div>
+              </div>
+
+              <div class="save-attendance-cta">
+                <button type="submit" id="btnSaveOverrides" class="btn-cta btn-full-width" disabled>
+                  Save Final Attendance Summaries
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Side Info Area -->
+      <div id="csvGuidelinesCol">
+
+        <!-- Guidelines for CSV Upload Tab -->
+        <div id="csvGuidelines" class="premium-glass">
+          <h3 class="erp-card-title" style="margin-top: 0; border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">Upload Guidelines</h3>
+          
+          <p style="color: var(--slate-300); margin: 0 0 16px;">
+            Admins can manually upload the final attendance summaries for student Report Cards by submitting a formatted CSV file.
+          </p>
+
+          <div style="margin-bottom: 16px;">
+            <div style="font-weight: 700; color: var(--slate-300); margin-bottom: 6px;">CSV Header Format:</div>
+            <code style="display: block; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 4px; font-family: monospace; color: var(--emerald-300); font-size: 0.78rem; word-break: break-all;">roll_number,working_days,present_days,leave_days</code>
+          </div>
+
+          <div style="margin-bottom: 16px;">
+            <div style="font-weight: 700; color: var(--slate-300); margin-bottom: 6px;">CSV Row Example:</div>
+            <pre style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; font-family: monospace; color: #fff; margin: 0; overflow-x: auto; font-size: 0.8rem;">roll_number,working_days,present_days,leave_days
+101,180,172,5
+102,180,165,10</pre>
+          </div>
+
+          <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 12px;">
+            <div style="color: var(--amber-400); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span>⚠️</span> Purpose & Priority
+            </div>
+            <p style="margin: 0; color: var(--slate-300); font-size: 0.8rem; line-height: 1.4;">
+              If a final attendance summary exists for a student, Report Cards will use the summary values. If no final summary exists, it will fall back to calculating attendance from daily attendance registers.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  // Tab Switch Logic
+  function switchUploadTab(tab) {
+    const btnCsv = document.getElementById('btnCsv');
+    const btnManual = document.getElementById('btnManual');
+    const csvWrapper = document.getElementById('csvUploadWrapper');
+    const manualWrapper = document.getElementById('manualEntryWrapper');
+    const csvGuidelinesCol = document.getElementById('csvGuidelinesCol');
+    const summaryGrid = document.getElementById('summaryGrid');
+
+    if (tab === 'csv') {
+      btnCsv.classList.add('active');
+      btnManual.classList.remove('active');
+
+      csvWrapper.style.display = 'block';
+      manualWrapper.style.display = 'none';
+      csvGuidelinesCol.style.display = '';
+      summaryGrid.classList.remove('manual-tab-active');
+    } else {
+      btnManual.classList.add('active');
+      btnCsv.classList.remove('active');
+
+      csvWrapper.style.display = 'none';
+      manualWrapper.style.display = 'block';
+      csvGuidelinesCol.style.display = 'none';
+      summaryGrid.classList.add('manual-tab-active');
+    }
+  }
+
+  let classStudents = [];
+  let rowIndex = 0;
+  let previousClassId = '';
+
+  const manualClassSelect = document.getElementById('manualClassSelect');
+  const btnAddOverrideRow = document.getElementById('btnAddOverrideRow');
+  const overrideGridBody = document.getElementById('overrideGridBody');
+
+  // Load students when class is selected
+  manualClassSelect.addEventListener('change', async () => {
+    const classId = manualClassSelect.value;
+    const existingRows = overrideGridBody.querySelectorAll('tr:not(#emptyStateRow)');
+    if (existingRows.length > 0) {
+      const confirmChange = confirm("Changing class will remove all unsaved override rows. Continue?");
+      if (!confirmChange) {
+        manualClassSelect.value = previousClassId;
+        return;
+      }
+    }
+
+    previousClassId = classId;
+    overrideGridBody.innerHTML = '';
+    classStudents = [];
+    rowIndex = 0;
+
+    if (!classId) {
+      overrideGridBody.innerHTML = `
+        <tr id="emptyStateRow">
+          <td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-400); font-style: italic;">
+            Please select a class to load students and add overrides.
+          </td>
+        </tr>
+      `;
+      btnAddOverrideRow.disabled = true;
+      updateFormState();
+      return;
+    }
+
+    try {
+      overrideGridBody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-300);">
+            Loading active class students...
+          </td>
+        </tr>
+      `;
+      const res = await fetch(`<%= erpBasePath %>/attendance/students?class_id=${classId}`);
+      const data = await res.json();
+
+      if (!data.success) {
+        throw new Error(data.error || 'Failed to load students');
+      }
+
+      classStudents = data.students || [];
+      overrideGridBody.innerHTML = '';
+
+      if (classStudents.length === 0) {
+        overrideGridBody.innerHTML = `
+          <tr id="emptyStateRow">
+            <td colspan="8" style="text-align: center; padding: 24px; color: var(--danger); font-style: italic;">
+              No active students found in this class.
+            </td>
+          </tr>
+        `;
+        btnAddOverrideRow.disabled = true;
+      } else {
+        btnAddOverrideRow.disabled = false;
+        // Auto-add the first row for convenience
+        addOverrideRow();
+      }
+      updateFormState();
+    } catch (err) {
+      console.error(err);
+      overrideGridBody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 24px; color: var(--danger);">
+            Error loading students: ${err.message}
+          </td>
+        </tr>
+      `;
+      btnAddOverrideRow.disabled = true;
+      updateFormState();
+    }
+  });
+
+  btnAddOverrideRow.addEventListener('click', addOverrideRow);
+
+  function addOverrideRow() {
+    const emptyRow = document.getElementById('emptyStateRow');
+    if (emptyRow) emptyRow.remove();
+
+    const tr = document.createElement('tr');
+    tr.id = `row-${rowIndex}`;
+    tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
+
+    let studentOptions = '<option value="">Select Student</option>';
+    classStudents.forEach(s => {
+      const rollStr = s.roll_number ? `[Roll ${s.roll_number}] ` : '';
+      studentOptions += `<option value="${s.id}">${rollStr}${s.name}</option>`;
+    });
+
+    tr.innerHTML = `
+      <td style="padding: 12px 8px;">
+        <select name="overrides[${rowIndex}][student_id]" class="val-student" required>
+          ${studentOptions}
+        </select>
+      </td>
+      <td style="padding: 12px 8px;">
+        <input type="number" name="overrides[${rowIndex}][working_days]" class="form-input val-working" min="1" placeholder="e.g. 180" required>
+      </td>
+      <td style="padding: 12px 8px;">
+        <input type="number" name="overrides[${rowIndex}][present_days]" class="form-input val-present" min="0" placeholder="e.g. 170" required>
+      </td>
+      <td style="padding: 12px 8px;">
+        <input type="number" name="overrides[${rowIndex}][leave_days]" class="form-input val-leave" min="0" value="0">
+      </td>
+      <td style="padding: 12px 8px; text-align: center; font-weight: 700; color: var(--danger);" class="val-absent">0</td>
+      <td style="padding: 12px 8px; text-align: center; font-weight: 700; color: var(--blue-400);" class="val-percent">0.0%</td>
+      <td style="padding: 12px 8px;">
+        <input type="text" name="overrides[${rowIndex}][remarks]" placeholder="Remarks..." class="form-input">
+      </td>
+      <td style="padding: 12px 8px; text-align: center;">
+        <button type="button" onclick="removeOverrideRow(${rowIndex})" class="btn-danger-row">
+          Remove
+        </button>
+      </td>
+    `;
+
+    overrideGridBody.appendChild(tr);
+
+    const wInput = tr.querySelector('.val-working');
+    const pInput = tr.querySelector('.val-present');
+    const lInput = tr.querySelector('.val-leave');
+    const sSelect = tr.querySelector('.val-student');
+
+    [wInput, pInput, lInput, sSelect].forEach(inp => {
+      inp.addEventListener('input', () => updateRowCalculations(tr));
+    });
+
+    rowIndex++;
+    updateFormState();
+  }
+
+  window.removeOverrideRow = function(idx) {
+    const row = document.getElementById(`row-${idx}`);
+    if (row) {
+      row.remove();
+    }
+
+    if (overrideGridBody.querySelectorAll('tr').length === 0) {
+      overrideGridBody.innerHTML = `
+        <tr id="emptyStateRow">
+          <td colspan="8" style="text-align: center; padding: 24px; color: var(--slate-400); font-style: italic;">
+            No overrides added yet. Click "+ Add Student Override" to add a student.
+          </td>
+        </tr>
+      `;
+    }
+    updateFormState();
+  };
+
+  function updateRowCalculations(tr) {
+    const wVal = parseInt(tr.querySelector('.val-working').value, 10) || 0;
+    const pVal = parseInt(tr.querySelector('.val-present').value, 10) || 0;
+    const lVal = parseInt(tr.querySelector('.val-leave').value, 10) || 0;
+
+    const absentTd = tr.querySelector('.val-absent');
+    const percentTd = tr.querySelector('.val-percent');
+
+    if (wVal > 0) {
+      const absent = Math.max(0, wVal - pVal - lVal);
+      absentTd.innerText = absent;
+      const pct = ((pVal / wVal) * 100).toFixed(1);
+      percentTd.innerText = `${pct}%`;
+    } else {
+      absentTd.innerText = '0';
+      percentTd.innerText = '0.0%';
+    }
+
+    updateFormState();
+  }
+
+  function updateFormState() {
+    const rows = overrideGridBody.querySelectorAll('tr:not(#emptyStateRow)');
+    const submitBtn = document.getElementById('btnSaveOverrides');
+
+    if (rows.length === 0) {
+      submitBtn.disabled = true;
+      return;
+    }
+
+    let hasErrors = false;
+    let selectedStudentIds = new Set();
+    let duplicates = new Set();
+
+    // Identify duplicate students
+    rows.forEach(tr => {
+      const studentSelect = tr.querySelector('select');
+      const studentId = studentSelect.value;
+      if (studentId) {
+        if (selectedStudentIds.has(studentId)) {
+          duplicates.add(studentId);
+        }
+        selectedStudentIds.add(studentId);
+      }
+    });
+
+    rows.forEach(tr => {
+      const wVal = parseInt(tr.querySelector('.val-working').value, 10) || 0;
+      const pVal = parseInt(tr.querySelector('.val-present').value, 10) || 0;
+      const lVal = parseInt(tr.querySelector('.val-leave').value, 10) || 0;
+      const studentSelect = tr.querySelector('select');
+      const studentId = studentSelect.value;
+
+      const isDuplicate = studentId && duplicates.has(studentId);
+      const isInvalid = !studentId || wVal <= 0 || (pVal + lVal > wVal) || isDuplicate;
+
+      const inputs = [tr.querySelector('.val-working'), tr.querySelector('.val-present'), tr.querySelector('.val-leave'), studentSelect];
+
+      if (isInvalid) {
+        hasErrors = true;
+        tr.style.backgroundColor = 'rgba(239, 68, 68, 0.08)';
+        inputs.forEach(inp => {
+          inp.style.borderColor = 'rgba(239, 68, 68, 0.4)';
+        });
+      } else {
+        tr.style.backgroundColor = 'transparent';
+        inputs.forEach(inp => {
+          inp.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+        });
+      }
+    });
+
+    submitBtn.disabled = hasErrors;
+  }
+</script>
+
+<%- include('../../../partials/footer') %>

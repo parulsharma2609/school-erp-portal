@@ -1,0 +1,8 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+of Class <span class="hl"><%= data.className || '—' %></span>,
+has maintained a <span class="hl"><%= data.conductRating || 'Good' %></span> record of behavior throughout his/her association with this institution.
+He/She has demonstrated exemplary respect for peers, faculty, and institutional norms both
+inside and outside the classroom.
+This certificate is issued upon request for the purpose stated.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

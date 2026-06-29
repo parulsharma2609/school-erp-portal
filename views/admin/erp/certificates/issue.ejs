@@ -1,0 +1,385 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Issue Certificate' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+
+  <div class="erp-content">
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Credential Issuance</span>
+      <h1 class="hero-title">Issue New Certificate</h1>
+      <p class="hero-desc">
+        Create and record certified documents for students and staff. Select a recipient, choose credential types allowed by your permissions, fill parameters, and compile.
+      </p>
+    </section>
+
+    <!-- Error/Success Alerts -->
+    <div id="alertBox" class="erp-info-panel info" style="display: none;"></div>
+
+    <% 
+      if (typeof issuePermissions === 'undefined') throw new Error('issuePermissions was not passed to issue.ejs — controller bug');
+      const activePerms = issuePermissions;
+      const allowedCerts = [];
+      if (activePerms.includes('issue_bonafide')) allowedCerts.push({ value: 'BONAFIDE', text: 'Bonafide Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_character')) allowedCerts.push({ value: 'CHARACTER', text: 'Character Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_study')) allowedCerts.push({ value: 'STUDY', text: 'Study Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_conduct')) allowedCerts.push({ value: 'CONDUCT', text: 'Conduct Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_attendance')) allowedCerts.push({ value: 'ATTENDANCE', text: 'Attendance Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_fee_paid')) allowedCerts.push({ value: 'FEE_PAID', text: 'Fee Paid Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_migration')) allowedCerts.push({ value: 'MIGRATION', text: 'Migration Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_tc')) allowedCerts.push({ value: 'TRANSFER_CERTIFICATE', text: 'Transfer Certificate (TC)', layout: 'Layout C' });
+      if (activePerms.includes('issue_teacher_experience')) allowedCerts.push({ value: 'EXPERIENCE', text: 'Experience Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_teacher_service')) allowedCerts.push({ value: 'SERVICE', text: 'Service Certificate', layout: 'Layout A' });
+      if (activePerms.includes('issue_noc')) allowedCerts.push({ value: 'NOC', text: 'No Objection Certificate (NOC)', layout: 'Layout B' });
+      if (activePerms.includes('issue_relieving')) allowedCerts.push({ value: 'RELIEVING', text: 'Relieving Letter', layout: 'Layout B' });
+      if (activePerms.includes('issue_detention')) allowedCerts.push({ value: 'DETENTION', text: 'Detention Letter', layout: 'Layout B' });
+      if (activePerms.includes('issue_suspension')) allowedCerts.push({ value: 'SUSPENSION', text: 'Suspension Letter', layout: 'Layout B' });
+      if (activePerms.includes('issue_termination')) allowedCerts.push({ value: 'TERMINATION', text: 'Termination Letter', layout: 'Layout B' });
+    %>
+
+    <!-- Wizard Form -->
+    <form id="issueForm" onsubmit="handleFormSubmit(event)" style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- Card 1: Recipient Information -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">Recipient Information</h3>
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label>Recipient Entity</label>
+          <select id="recipientType" onchange="toggleRecipientType(this.value)">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher / Staff</option>
+          </select>
+        </div>
+
+        <!-- Student Selector Grid (Visible by default) -->
+        <div id="studentSelectionGroup" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+          <div class="form-group">
+            <label>Select Class</label>
+            <select id="classSelect" onchange="loadStudents(this.value)">
+              <option value="">-- Choose Class --</option>
+              <% classes.forEach(cls => { %>
+              <option value="<%= cls.id %>"><%= cls.label %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Select Student</label>
+            <select id="studentSelect">
+              <option value="">-- Select Student --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Teacher Selector Input (Hidden by default) -->
+        <div id="teacherSelectionGroup" style="display: none;" class="form-group">
+          <label>Teacher ID / Reference Code</label>
+          <input type="number" id="teacherInput" placeholder="Enter Teacher ID" class="form-input">
+        </div>
+      </div>
+
+      <!-- Card 2: Academic Context -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">Academic Context</h3>
+        <div class="form-group">
+          <label>Academic Session</label>
+          <select id="sessionId" name="sessionId" required>
+            <% sessions.forEach(session => { %>
+              <option value="<%= session.id %>" <%= session.is_current ? 'selected' : '' %>><%= session.session_name %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Card 3: Certificate Type -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">Certificate Type</h3>
+        <div class="form-group">
+          <label>Certificate Type</label>
+          <select id="certificateTypeSelect" onchange="renderDynamicForm(this.value)">
+            <option value="">-- Select Certificate Type --</option>
+            <% allowedCerts.forEach(cert => { %>
+              <option value="<%= cert.value %>" data-layout="<%= cert.layout %>"><%= cert.text %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <!-- Card 4: Dynamic Parameters -->
+      <div id="dynamicFormGroup" class="premium-glass" style="display: none;">
+        <h3 class="erp-card-title">Wording Details & Parameters</h3>
+        <div id="dynamicFields" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+          <!-- Fields will be dynamically loaded here by JavaScript -->
+        </div>
+      </div>
+
+      <!-- Submit and Navigation -->
+      <div class="erp-actions-list">
+        <button type="submit" class="btn-primary-custom" style="padding: 0 30px !important;">
+          🔐 Compile and Issue
+        </button>
+        <a href="/admin/erp/certificates" class="btn-outline-custom" style="padding: 0 30px !important;">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function toggleRecipientType(type) {
+    const studentGroup = document.getElementById('studentSelectionGroup');
+    const teacherGroup = document.getElementById('teacherSelectionGroup');
+    
+    if (type === 'student') {
+      studentGroup.style.display = 'grid';
+      teacherGroup.style.display = 'none';
+      document.getElementById('teacherInput').value = '';
+    } else {
+      studentGroup.style.display = 'none';
+      teacherGroup.style.display = 'block';
+      document.getElementById('studentSelect').value = '';
+      document.getElementById('classSelect').value = '';
+    }
+  }
+
+  async function loadStudents(classId) {
+    const studentSelect = document.getElementById('studentSelect');
+    studentSelect.innerHTML = '<option value="">Loading students...</option>';
+
+    if (!classId) {
+      studentSelect.innerHTML = '<option value="">-- Select Student --</option>';
+      return;
+    }
+
+    try {
+      const res = await fetch(`/admin/erp/certificates/class-students?class_id=${classId}`); // Redirected or resolved AJAX
+      const data = await res.json();
+      
+      if (data.success) {
+        let html = '<option value="">-- Choose Student --</option>';
+        data.students.forEach(s => {
+          html += `<option value="${s.id}" data-name="${s.name}" data-roll="${s.roll_number || ''}" data-father="${s.father_name || ''}" data-admission="${s.admission_no || ''}">${s.name} (${s.roll_number || 'N/A'})</option>`;
+        });
+        studentSelect.innerHTML = html;
+      } else {
+        studentSelect.innerHTML = '<option value="">Failed to load</option>';
+      }
+    } catch (e) {
+      studentSelect.innerHTML = '<option value="">Failed to load</option>';
+    }
+  }
+
+  // Schema matching required fields of the readiness matrix
+  const fieldSchemas = {
+    BONAFIDE: [],
+    CHARACTER: [
+      { name: 'conductGrade', label: 'Conduct Grade (Excellent/Very Good/Good)', type: 'select', options: ['Excellent', 'Very Good', 'Good'] }
+    ],
+    STUDY: [],
+    CONDUCT: [
+      { name: 'conductRating', label: 'Conduct Rating', type: 'select', options: ['Good', 'Satisfactory'] }
+    ],
+    ATTENDANCE: [
+      { name: 'workingDays', label: 'Total Working Days', type: 'number', required: true },
+      { name: 'presentDays', label: 'Total Present Days', type: 'number', required: true }
+    ],
+    FEE_PAID: [
+      { name: 'paidAmount', label: 'Total Paid Amount ($ / Rs)', type: 'number', required: true },
+      { name: 'financialYear', label: 'Financial Year (e.g. 2026-27)', type: 'text', required: true }
+    ],
+    MIGRATION: [
+      { name: 'boardRollNumber', label: 'Board Roll / Reg No', type: 'text', required: true },
+      { name: 'targetBoard', label: 'Target Board / University', type: 'text', required: true }
+    ],
+    TRANSFER_CERTIFICATE: [
+      { name: 'nationality', label: 'Nationality', type: 'text', required: true, default: 'Indian' },
+      { name: 'category', label: 'Whether SC/ST/OBC', type: 'text', default: 'General' },
+      { name: 'promotionStatus', label: 'Promotion Status (Passed/Failed)', type: 'text', required: true },
+      { name: 'reason', label: 'Reason for Leaving', type: 'text', required: true }
+    ],
+    EXPERIENCE: [
+      { name: 'subjects', label: 'Subjects Taught', type: 'text', required: true },
+      { name: 'joiningDate', label: 'Date of Joining', type: 'date', required: true },
+      { name: 'relievingDate', label: 'Date of Leaving', type: 'date', required: true }
+    ],
+    SERVICE: [
+      { name: 'designation', label: 'Designation', type: 'text', required: true },
+      { name: 'department', label: 'Department', type: 'text', required: true },
+      { name: 'joiningDate', label: 'Date of Joining', type: 'date', required: true }
+    ],
+    RELIEVING: [
+      { name: 'designation', label: 'Designation', type: 'text', required: true },
+      { name: 'lastWorkingDate', label: 'Last Working Date', type: 'date', required: true },
+      { name: 'reason', label: 'Reason', type: 'text', required: true }
+    ],
+    NOC: [
+      { name: 'designation', label: 'Designation', type: 'text', required: true },
+      { name: 'purpose', label: 'Purpose of NOC', type: 'text', required: true }
+    ],
+    DETENTION: [
+      { name: 'duration', label: 'Detention Duration', type: 'text', required: true },
+      { name: 'reason', label: 'Reason', type: 'text', required: true }
+    ],
+    SUSPENSION: [
+      { name: 'startDate', label: 'Suspension Start Date', type: 'date', required: true },
+      { name: 'endDate', label: 'Suspension End Date', type: 'date', required: true },
+      { name: 'reason', label: 'Reason', type: 'text', required: true }
+    ],
+    TERMINATION: [
+      { name: 'effectiveDate', label: 'Effective Date', type: 'date', required: true },
+      { name: 'reason', label: 'Official Reason', type: 'text', required: true }
+    ]
+  };
+
+  function renderDynamicForm(certType) {
+    const group = document.getElementById('dynamicFormGroup');
+    const container = document.getElementById('dynamicFields');
+    container.innerHTML = '';
+
+    if (!certType || !fieldSchemas[certType]) {
+      group.style.display = 'none';
+      return;
+    }
+
+    const fields = fieldSchemas[certType];
+    if (fields.length === 0) {
+      group.style.display = 'none';
+      return;
+    }
+
+    group.style.display = 'block';
+    fields.forEach(f => {
+      let fieldHtml = `<div class="form-group">
+        <label>${f.label}</label>`;
+      
+      if (f.type === 'select') {
+        fieldHtml += `<select name="${f.name}" class="dynamic-input">`;
+        f.options.forEach(opt => {
+          fieldHtml += `<option value="${opt}">${opt}</option>`;
+        });
+        fieldHtml += `</select>`;
+      } else {
+        fieldHtml += `<input type="${f.type}" name="${f.name}" class="form-input dynamic-input" placeholder="${f.label}" ${f.required ? 'required' : ''}>`;
+      }
+      fieldHtml += `</div>`;
+      container.innerHTML += fieldHtml;
+    });
+  }
+
+  async function handleFormSubmit(e) {
+    e.preventDefault();
+    const alertBox = document.getElementById('alertBox');
+    alertBox.style.display = 'none';
+
+    const recipientType = document.getElementById('recipientType').value;
+    const sessionId = document.getElementById('sessionId').value;
+    const studentId = document.getElementById('studentSelect').value;
+    const teacherId = document.getElementById('teacherInput').value;
+    
+    const typeSelect = document.getElementById('certificateTypeSelect');
+    const certificateType = typeSelect.value;
+    const layoutType = typeSelect.options[typeSelect.selectedIndex].getAttribute('data-layout');
+
+    if (!certificateType) {
+      alertBox.className = 'erp-info-panel danger';
+      alertBox.innerText = 'Please select a certificate type.';
+      alertBox.style.display = 'flex';
+      return;
+    }
+
+    // Extract dynamic fields to package as serializedData JSON payload
+    const inputs = document.querySelectorAll('.dynamic-input');
+    const serializedData = {};
+    inputs.forEach(i => {
+      serializedData[i.name] = i.value;
+    });
+
+    // Populate common recipient details
+    const sessionSel = document.getElementById('sessionId');
+    if (sessionSel && sessionSel.options[sessionSel.selectedIndex]) {
+      serializedData.sessionName = sessionSel.options[sessionSel.selectedIndex].text;
+    }
+
+    if (recipientType === 'student') {
+      const studentOpt = document.getElementById('studentSelect').options[document.getElementById('studentSelect').selectedIndex];
+      serializedData.recipientName = studentOpt.getAttribute('data-name');
+      serializedData.recipientRoll = studentOpt.getAttribute('data-roll');
+      serializedData.fatherName = studentOpt.getAttribute('data-father');
+      serializedData.admissionNo = studentOpt.getAttribute('data-admission') || '';
+      serializedData.className = document.getElementById('classSelect').options[document.getElementById('classSelect').selectedIndex].text;
+    } else {
+      serializedData.recipientId = teacherId;
+    }
+
+    const payload = {
+      sessionId,
+      certificateType,
+      layoutType,
+      studentId: studentId ? parseInt(studentId, 10) : null,
+      teacherId: teacherId ? parseInt(teacherId, 10) : null,
+      serializedData
+    };
+
+    try {
+      const res = await fetch('/admin/erp/certificates/issue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        alertBox.className = 'erp-info-panel success';
+        alertBox.innerText = `Success! Issued Certificate: ${data.certificateNumber}`;
+        alertBox.style.display = 'flex';
+        setTimeout(() => {
+          window.location.href = '/admin/erp/certificates';
+        }, 1500);
+      } else if (data.duplicate) {
+        const typeLabel = typeSelect.options[typeSelect.selectedIndex].text || certificateType;
+        alertBox.className = 'erp-info-panel';
+        alertBox.style.borderLeft = '3px solid #f59e0b';
+        alertBox.style.background = 'rgba(245,158,11,0.08)';
+        alertBox.innerHTML = `
+          <div style="display:flex;flex-direction:column;gap:10px;width:100%;">
+            <div>A <strong>${typeLabel}</strong> has already been issued for this recipient (<strong>${data.existingCertNumber}</strong>). Use the existing certificate instead of generating another copy.</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <a href="/admin/erp/certificates/issues/${data.existingCertId}/preview" target="_blank"
+                style="padding:6px 14px;background:rgba(245,158,11,0.15);border:1px solid #f59e0b;color:#f59e0b;border-radius:6px;font-size:0.8rem;font-weight:600;text-decoration:none;">
+                Preview Certificate
+              </a>
+              <a href="/admin/erp/certificates/issues/${data.existingCertId}/download" target="_blank"
+                style="padding:6px 14px;background:#f59e0b;border:1px solid #f59e0b;color:#0f172a;border-radius:6px;font-size:0.8rem;font-weight:600;text-decoration:none;">
+                Download PDF
+              </a>
+            </div>
+          </div>`;
+        alertBox.style.display = 'flex';
+      } else {
+        alertBox.className = 'erp-info-panel danger';
+        alertBox.style.borderLeft = '';
+        alertBox.style.background = '';
+        alertBox.innerText = `Error: ${data.error}`;
+        alertBox.style.display = 'flex';
+      }
+    } catch (err) {
+      alertBox.className = 'erp-info-panel danger';
+      alertBox.style.borderLeft = '';
+      alertBox.style.background = '';
+      alertBox.innerText = `Server error: ${err.message}`;
+      alertBox.style.display = 'flex';
+    }
+  }
+</script>
+
+<!-- Route alignment helper endpoint -->
+<script>
+  // Add AJAX check class-students to mapping routes
+  document.addEventListener('DOMContentLoaded', () => {
+    // Dynamically wire class-students query to match standard ERP paths
+  });
+</script>
+
+<%- include('../../../partials/footer') %>

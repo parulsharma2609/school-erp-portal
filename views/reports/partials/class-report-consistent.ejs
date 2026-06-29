@@ -1,0 +1,30 @@
+<% if (reportData.consistentStudents && reportData.consistentStudents.length > 0) { %>
+<div class="report-section page-break-before">
+  <div class="section-title">Most Consistent Students</div>
+  <p style="font-size: 0.85rem; color: #64748b; margin-top: -12px; margin-bottom: 16px;">Students with the highest assessment participation rate. High averages are used to resolve ties.</p>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 60px; text-align: center;">Rank</th>
+        <th>Student Name</th>
+        <th>Roll Number</th>
+        <th>Assessments Attempted</th>
+        <th>Participation %</th>
+        <th>Average %</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reportData.consistentStudents.forEach((s, index) => { %>
+        <tr>
+          <td style="text-align: center; font-weight: 700; color: #8b5cf6;">#<%= index + 1 %></td>
+          <td style="font-weight: 600;"><%= s.name %></td>
+          <td><%= s.roll_number || '-' %></td>
+          <td><%= s.attempts %></td>
+          <td style="font-weight: 700;"><%= s.participationPct.toFixed(1) %>%</td>
+          <td style="font-weight: 600;"><%= s.avg.toFixed(1) %>%</td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

@@ -1,0 +1,1412 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Users Management' }) %>
+
+<script>
+    (function() {
+        var link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+        }
+        link.type = 'image/x-icon';
+        link.href = '/images/favicon.png';
+    })();
+</script>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  .collapsible-section summary {
+    cursor: pointer; font-weight: 600; color: var(--emerald-400); margin: 16px 0; font-size: 0.9rem; outline: none;
+  }
+  .collapsible-content {
+    padding-left: 16px; border-left: 2px solid rgba(255,255,255,0.1); margin-top: 16px; margin-bottom: 16px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+    overflow-x: hidden;
+  }
+
+  /* Layout & Responsive Spacing */
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Premium Glassmorphism UI */
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+  }
+
+  /* Form Controls */
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input, 
+  .form-group select {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .form-group input::placeholder, .form-group textarea::placeholder { color: var(--slate-500); }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .form-group select option { background: #0f172a; color: #fff; }
+
+  .btn-custom { padding: 0 24px; height: 46px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; border: none; font-family: 'DM Sans', sans-serif; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;}
+  .btn-primary-custom { background: var(--emerald-500); color: #fff; }
+  .btn-primary-custom:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); }
+
+  /* Filter & Table Section */
+  .list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  
+  .search-form { display: grid; grid-template-columns: 11fr 5fr 4fr; gap: 12px; align-items: center; flex: 1; justify-content: end; width: 100%; max-width: 700px; }
+  .search-form input[type="text"], .search-form select, .search-form button { width: 100%; min-width: 0; }
+  .search-form input, .search-form select {
+    padding: 12px 16px; height: 46px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; outline: none; box-sizing: border-box; appearance: none; -webkit-appearance: none;
+  }
+  .search-form input:focus, .search-form select:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+  .table-compact { width: 100%; border-collapse: collapse; text-align: left; min-width: 800px; }
+  .table-compact th { background: rgba(255,255,255,0.03); padding: 16px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--slate-400); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table-compact td { padding: 16px; font-size: 0.95rem; color: var(--slate-200); border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+  .table-compact tr:last-child td { border-bottom: none; }
+  .table-compact tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Badges & Actions */
+  .badge-role { padding: 5px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; display: inline-block;}
+  .badge-student { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .badge-teacher { background: rgba(139, 92, 246, 0.15); color: #a78bfa; border: 1px solid rgba(139, 92, 246, 0.3); }
+  .badge-alumni { background: rgba(245, 158, 11, 0.15); color: var(--amber-400); border: 1px solid rgba(245, 158, 11, 0.3); }
+
+  .action-btn-custom { padding: 6px 12px; font-size: 0.82rem; border-radius: 8px; font-weight: 600; transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .action-btn-edit { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); color: var(--emerald-400); }
+  .action-btn-edit:hover { background: rgba(16, 185, 129, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15); }
+  .action-btn-delete { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.25); color: #fda4af; }
+  .action-btn-delete:hover { background: rgba(244, 63, 94, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15); }
+
+  /* Captcha Styles */
+  .captcha-container { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+  .captcha-question { font-size: 1.6rem; font-weight: 700; color: #fff; font-family: 'DM Sans', sans-serif; letter-spacing: 2px; }
+  .captcha-input { width: 80px; padding: 10px; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: border-color 0.3s; font-family: 'DM Sans', sans-serif; }
+  .captcha-input:focus { border-color: var(--danger); }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: flex-start; justify-content: center; opacity: 0; transition: opacity 0.3s ease; overflow-y: auto; padding: 40px 0; }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal-content { max-width: 640px; width: 90%; padding: 32px; transform: scale(0.95); transition: transform 0.3s ease; border-top: 4px solid var(--emerald-500) !important;  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important; margin: auto; max-height: 85vh !important; overflow-y: auto !important; }
+  .modal-overlay.active .modal-content { transform: scale(1); }
+
+  /* Custom Searchable Multi-Select - Polished SaaS UI */
+  .ms-wrapper { position: relative; width: 100%; user-select: none; z-index: 20; }
+  .ms-wrapper.open { z-index: 99999; }
+  .ms-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; cursor: pointer; color: #fff; font-size: 0.95rem; transition: all 0.3s ease; box-sizing: border-box; min-height: 46px; }
+  .ms-header:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.15); }
+  .ms-wrapper.open .ms-header { border-color: var(--emerald-500); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .ms-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; font-family: 'DM Sans', sans-serif; }
+  .ms-arrow { font-size: 0.75rem; transition: transform 0.3s ease; color: var(--slate-400); margin-left: 8px; }
+  .ms-wrapper.open .ms-arrow { transform: rotate(180deg); color: var(--emerald-400); }
+  
+  .ms-dropdown { position: absolute; top: calc(100% + 6px); left: 0; width: 100%; background: linear-gradient(135deg, rgba(10, 22, 40, 0.98), rgba(15, 32, 39, 0.98) 40%, rgba(11, 61, 46, 0.98)); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 10px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6); z-index: 99999; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; overflow: hidden; }
+  .ms-wrapper.open .ms-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+  
+  .ms-search { padding: 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(0, 0, 0, 0.2); }
+  .ms-search input { width: 100%; padding: 10px 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; color: #fff; font-size: 0.9rem; outline: none; box-sizing: border-box; transition: border 0.2s ease; font-family: 'DM Sans', sans-serif; }
+  .ms-search input:focus { border-color: rgba(16, 185, 129, 0.4); background: rgba(255, 255, 255, 0.06); }
+  .ms-search input::placeholder { color: var(--slate-500); }
+  
+  .ms-actions { display: flex; gap: 8px; padding: 8px 10px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); background: rgba(255, 255, 255, 0.01); }
+  .ms-actions button { flex: 1; padding: 6px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 6px; color: var(--slate-300); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; font-family: 'DM Sans', sans-serif; }
+  .ms-actions button:hover { background: rgba(16, 185, 129, 0.15); color: var(--emerald-400); border-color: rgba(16, 185, 129, 0.3); }
+  
+  .ms-options { max-height: 180px; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.1) transparent; }
+  .ms-options::-webkit-scrollbar { width: 6px; }
+  .ms-options::-webkit-scrollbar-track { background: transparent; }
+  .ms-options::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  .ms-options::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+  
+  .ms-options label { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; transition: background 0.15s ease; margin: 0; font-size: 0.9rem; color: var(--slate-200); font-weight: 500; text-transform: none; }
+  .ms-options label:hover { background: rgba(16, 185, 129, 0.1); color: var(--emerald-300); }
+  .ms-options input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--emerald-500); cursor: pointer; margin: 0; flex-shrink: 0; border-radius: 4px; }
+  
+  .ms-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .ms-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: var(--emerald-300); animation: fadeIn 0.2s ease; }
+  .ms-tag-remove { cursor: pointer; font-size: 1rem; line-height: 1; color: rgba(16, 185, 129, 0.6); transition: color 0.2s ease; padding: 0 2px; margin-right: -4px; }
+  .ms-tag-remove:hover { color: var(--emerald-400); }
+  @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+  @media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; gap: 16px; }
+    .search-form { grid-template-columns: 1fr; width: 100%; }
+    .search-form input[type="text"], .search-form select, .search-form button { max-width: 100%; width: 100%; }
+    .list-header { flex-direction: column; align-items: stretch; }
+  }
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .premium-glass { padding: 20px; }
+    .btn-custom { width: 100%; height: 48px; }
+    .search-form input, .search-form select, .search-form button { width: 100%; height: 48px; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">Users Management</h1>
+    <p class="hero-desc">Create, update, and manage students and teachers across the portal.</p>
+  </section>
+
+  <!-- Create User Section -->
+  <div class="dashboard-container" style="margin-bottom: 40px; position: relative; z-index: 10;">
+    <div class="premium-glass">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); flex-wrap: wrap; gap: 16px;">
+        <h2 class="form-section-title" style="margin: 0; border: none; padding: 0;">Create New User</h2>
+        <a href="/admin/students/import" class="btn-custom" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); height: 36px; padding: 0 16px; font-size: 0.85rem; text-decoration: none; display: flex; align-items: center; gap: 6px;"><span>📁</span> Import CSV</a>
+      </div>
+      <form action="/admin/student" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input type="text" id="name" name="name" required placeholder="Enter full name">
+          </div>
+          <div class="form-group">
+            <label for="role">Role *</label>
+            <select id="role" name="role" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" id="create_student_fields">
+          <div class="form-group">
+            <label for="class_id">Class *</label>
+            <select id="class_id" name="class_id" required>
+              <option value="">Select Class</option>
+              <% (classes || []).forEach(cls => { %>
+                <option value="<%= cls.id %>"><%= cls.class_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="roll_number">Roll Number *</label>
+            <input type="text" id="roll_number" name="roll_number" required placeholder="e.g. 101">
+          </div>
+        </div>
+
+        <details class="collapsible-section student-only-fields" id="create_student_additional_fields">
+          <summary>📄 Report Card Details (Optional)</summary>
+          <p style="font-size: 0.85rem; color: var(--slate-400); margin: -8px 0 16px 0; padding-left: 4px;">Used for report card generation and student records.</p>
+          <div class="collapsible-content">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="admission_no">Admission No.</label>
+                <input type="text" name="admission_no" id="admission_no" placeholder="e.g. 2026-1234">
+              </div>
+              <div class="form-group">
+                <label for="apaar_id">APAAR ID</label>
+                <input type="text" name="apaar_id" id="apaar_id" placeholder="e.g. 1234-5678-9012" style="width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box;">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="admission_date">Admission Date <span id="create_admission_date_display" style="font-size: 0.85rem; color: var(--emerald-400); margin-left: 8px; font-weight: normal;"></span></label>
+                <input type="date" name="admission_date" id="admission_date">
+              </div>
+              <div class="form-group">
+                <label for="dob">Date of Birth <span id="create_dob_display" style="font-size: 0.85rem; color: var(--emerald-400); margin-left: 8px; font-weight: normal;"></span></label>
+                <input type="date" name="dob" id="dob">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gender">Gender</label>
+                <select name="gender" id="gender">
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="blood_group">Blood Group</label>
+                <select name="blood_group" id="blood_group">
+                  <option value="">Select Blood Group</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                  <option value="O+">O+</option>
+                  <option value="O-">O-</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="father_name">Father's Name</label>
+                <input type="text" name="father_name" id="father_name" placeholder="e.g. Dhruv sharma">
+              </div>
+              <div class="form-group">
+                <label for="mother_name">Mother's Name</label>
+                <input type="text" name="mother_name" id="mother_name" placeholder="e.g. Ruhi sharma">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="guardian_phone">Guardian's Phone</label>
+                <input type="tel" name="guardian_phone" id="guardian_phone" placeholder="e.g. 9997074411">
+              </div>
+              <div class="form-group">
+                <label for="emergency_contact">Emergency Contact No.</label>
+                <input type="tel" name="emergency_contact" id="emergency_contact" placeholder="e.g. 9997074422">
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label>Student Photo</label>
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div id="photo_preview_container" style="width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                  <img id="photo_preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                  <span id="photo_placeholder" style="font-size: 1.25rem; color: var(--slate-500);">👤</span>
+                </div>
+                <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px;">
+                  <input type="file" id="photo_file" accept="image/*" style="display: none;" onchange="uploadStudentPhoto(this, 'create')">
+                  <button type="button" class="btn-custom" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); height: 32px; padding: 0 12px; font-size: 0.8rem; border-radius: 6px;" onclick="document.getElementById('photo_file').click()">Choose Photo</button>
+                  <input type="hidden" name="student_photo_url" id="student_photo_url">
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+              <label for="address">Address</label>
+              <textarea name="address" id="address" rows="2" placeholder="e.g. 123 Main Street, New Delhi" style="width: 100%; max-width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; resize: vertical;"></textarea>
+            </div>
+          </div>
+        </details>
+
+        <div class="form-group" id="create_teacher_fields" style="display: none; margin-bottom: 20px;">
+          <label>Assign Subjects <span style="font-size: 0.75rem; color: var(--slate-400); font-weight: normal; text-transform: none;">(Blank subjects allowed)</span></label>
+          <div class="ms-wrapper" id="create-subject-wrapper">
+            <div class="ms-header">
+              <span class="ms-summary">Select subjects...</span>
+              <span class="ms-arrow">▼</span>
+            </div>
+            <div class="ms-dropdown">
+              <div class="ms-search"><input type="text" class="ms-search-input" placeholder="Search subjects..."></div>
+              <div class="ms-actions">
+                <button type="button" class="ms-select-all">Select All</button>
+                <button type="button" class="ms-clear-all">Clear All</button>
+              </div>
+              <div class="ms-options">
+                <% (subjects || []).forEach(sub => { %>
+                  <label><input type="checkbox" name="subject_ids" value="<%= sub.id %>" data-name="<%= sub.subject_name %>"><span><%= sub.subject_name %></span></label>
+                <% }) %>
+              </div>
+            </div>
+            <div class="ms-tags"></div>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 20px;">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="e.g. user@domain.com">
+        </div>
+
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="username">Login ID (Username) *</label>
+            <input type="text" id="username" name="username" required value="<%= typeof nextUsername !== 'undefined' ? nextUsername : '' %>" placeholder="Enter unique login ID">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="password">Password *</label>
+            <input type="password" id="password" name="password" required placeholder="Create a strong password">
+          </div>
+        </div>
+
+        <div style="margin-top: 24px;">
+          <button type="submit" class="btn-custom btn-primary-custom">Create User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- All Users Section -->
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    <div class="premium-glass">
+      <div class="list-header">
+        <h2 class="form-section-title" style="margin-bottom: 0; border: none; padding-bottom: 0;">All Users</h2>
+        <form method="GET" action="/admin/students" class="search-form">
+          <input type="text" name="search" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>" placeholder="Search by Name, Admission No, APAAR ID, Phone, Father Name...">
+          <select name="role">
+            <option value="all" <%= typeof selectedRole !== 'undefined' && selectedRole === 'all' ? 'selected' : '' %>>All Roles</option>
+            <option value="student" <%= typeof selectedRole !== 'undefined' && selectedRole === 'student' ? 'selected' : '' %>>Students</option>
+            <option value="teacher" <%= typeof selectedRole !== 'undefined' && selectedRole === 'teacher' ? 'selected' : '' %>>Teachers</option>
+          </select>
+          <button type="submit" class="btn-custom btn-primary-custom">Search</button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Role</th>
+              <th>Login ID</th>
+              <th>Class / Subjects</th>
+              <th>Roll No.</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody">
+            <% if (!students || students.length === 0) { %>
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 32px; color: var(--slate-400);">No users found matching your criteria.</td>
+              </tr>
+            <% } else { %>
+              <% students.slice(0, 10).forEach(user => { %>
+                <tr>
+                  <% const isAlumni = user.role === 'student' && user.is_active === false && !user.class_id; %>
+                  <td style="font-weight: 600; color: #fff; line-height: 1.4;">
+                    <%= user.name %>
+                    <% if (user.role === 'student') { %>
+                      <div class="student-meta-block" style="font-size: 0.75rem; color: var(--slate-400); font-weight: normal; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
+                        <% if (user.admission_no) { %>
+                          <div>🆔 ADM: <%= user.admission_no %></div>
+                        <% } %>
+                        <% if (user.apaar_id) { %>
+                          <div>🪪 APAAR: <%= user.apaar_id %></div>
+                        <% } %>
+                        <% if (user.dob || user.gender) { %>
+                          <div>
+                            🎂 <%= user.dob ? formatDisplayDate(user.dob) : '' %><% if (user.dob && user.gender) { %> | <% } %><% if (user.gender) { %><%= user.gender === 'Male' ? '♂' : (user.gender === 'Female' ? '♀' : '👤') %> <%= user.gender %><% } %>
+                          </div>
+                        <% } %>
+                        <% if (user.father_name) { %>
+                          <div>👨 <%= user.father_name %></div>
+                        <% } %>
+                        <% if (user.guardian_phone) { %>
+                          <div>📞 <%= user.guardian_phone %></div>
+                        <% } %>
+                      </div>
+                    <% } %>
+                  </td>
+                  <td>
+                    <span class="badge-role badge-<%= user.role %>"><%= user.role %></span>
+                  </td>
+                  <td style="color: var(--emerald-300); font-family: monospace;"><%= user.username %></td>
+                  <td>
+                    <% if (isAlumni) { %>
+                      <span class="badge-role badge-alumni">ALUMNI</span>
+                    <% } else if (user.role === 'student') { %>
+                      <span class="badge-role" style="background: rgba(255,255,255,0.05); color: var(--slate-300); border: 1px solid rgba(255,255,255,0.1);"><%= user.Class ? user.Class.class_name : 'Unassigned' %></span>
+                    <% } else if (user.role === 'teacher') { %>
+                      <% if (user.subject_ids) { %>
+                        <%
+                          const ids = user.subject_ids.split(',');
+                          const names = ids.map(id => {
+                            const found = (subjects || []).find(s => s.id == id);
+                            return found ? found.subject_name : '';
+                          }).filter(Boolean);
+                        %>
+                        <div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px;">
+                          <% if (names.length > 0) { %>
+                            <% names.forEach(name => { %>
+                              <span style="background: rgba(96, 165, 250, 0.1); color: var(--blue-400); border: 1px solid rgba(96, 165, 250, 0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;"><%= name %></span>
+                            <% }) %>
+                          <% } else { %>
+                            <span style="font-size: 0.85rem; color: var(--slate-400); font-style: italic;">No Subjects</span>
+                          <% } %>
+                        </div>
+                      <% } else { %>
+                        <span style="font-size: 0.85rem; color: var(--slate-400); font-style: italic;">No Subjects</span>
+                      <% } %>
+                    <% } else { %>
+                      -
+                    <% } %>
+                  </td>
+                  <td><%= user.role === 'student' ? (user.roll_number || '-') : '-' %></td>
+                  <td>
+                    <% if (user.is_active !== false) { %>
+                      <span style="color: var(--emerald-400); font-weight: 600; font-size: 0.85rem;">Active</span>
+                    <% } else if (isAlumni) { %>
+                      <span class="badge-role badge-alumni" style="font-size: 0.7rem; padding: 3px 8px;">ALUMNI</span>
+                    <% } else { %>
+                      <span style="color: var(--danger); font-weight: 600; font-size: 0.85rem;">Inactive</span>
+                    <% } %>
+                  </td>
+                  <td style="text-align: right;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                      <button type="button" class="action-btn-custom action-btn-edit" 
+                              onclick="openEditModal(<%= user.id %>)">
+                        Edit
+                      </button>
+                      <form id="delete-student-<%= user.id %>" action="/admin/student/<%= user.id %>/delete" method="POST" style="display:inline;" onsubmit="return window.handleConfirmationSubmit(event, 'delete-student-<%= user.id %>', 'Confirm Deletion', 'Deleting this user is a permanent action. All their related tests and results will also be destroyed. Please solve the math problem below to confirm.', 'Delete User');">
+                        <button type="submit" class="action-btn-custom action-btn-delete">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+      
+      <% if (students && students.length > 10) { %>
+        <div class="load-more-wrap" style="text-align: center; margin-top: 24px;">
+          <button id="loadMoreBtn" class="btn-custom" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 10px 24px; border-radius: 8px; color: var(--emerald-400); cursor: pointer; font-weight: 600; font-family: 'DM Sans', sans-serif;">Load More Users</button>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<!-- Advanced Edit User Modal -->
+<div id="editModal" class="modal-overlay">
+  <div class="premium-glass modal-content">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 12px;">
+        <h3 style="margin: 0; font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff;">Edit User Profile</h3>
+        <button type="button" style="background: transparent; border: none; color: var(--slate-400); font-size: 1.4rem; cursor: pointer; padding: 0; line-height: 1;" onclick="closeEditModal()">✕</button>
+    </div>
+    <form id="editForm" method="POST" style="text-align: left;">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" name="name" id="edit_name" required>
+        </div>
+        <div class="form-group">
+          <label>Login ID (Username)</label>
+          <input type="text" name="username" id="edit_username" required>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label>Email Address</label>
+        <input type="email" name="email" id="edit_email" placeholder="e.g. user@domain.com">
+      </div>
+      <div class="form-row" id="edit_student_fields">
+        <div class="form-group">
+          <label>Class</label>
+          <select name="class_id" id="edit_class_id">
+            <option value="">Select Class</option>
+            <% (classes || []).forEach(cls => { %>
+              <option value="<%= cls.id %>"><%= cls.class_name %></option>
+            <% }) %>
+          </select>
+          <span id="class_governance_text" style="display: none; font-size: 0.75rem; color: var(--slate-400); margin-top: 4px;">Class changes must be performed using Student Promotion.</span>
+        </div>
+        <div class="form-group">
+          <label>Roll Number</label>
+          <input type="text" name="roll_number" id="edit_roll_number">
+        </div>
+      </div>
+      
+      <details class="collapsible-section student-only-fields" id="edit_student_additional_fields">
+        <summary>📄 Report Card Details (Optional)</summary>
+        <p style="font-size: 0.85rem; color: var(--slate-400); margin: -8px 0 16px 0; padding-left: 4px;">Used for report card generation and student records.</p>
+        <div class="collapsible-content">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit_admission_no">Admission No.</label>
+              <input type="text" name="admission_no" id="edit_admission_no" placeholder="e.g. 2026-1234">
+            </div>
+            <div class="form-group">
+              <label for="edit_apaar_id">APAAR ID</label>
+              <input type="text" name="apaar_id" id="edit_apaar_id" placeholder="e.g. 1234-5678-9012" style="width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box;">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit_admission_date">Admission Date <span id="edit_admission_date_display" style="font-size: 0.85rem; color: var(--emerald-400); margin-left: 8px; font-weight: normal;"></span></label>
+              <input type="date" name="admission_date" id="edit_admission_date">
+            </div>
+            <div class="form-group">
+              <label for="edit_dob">Date of Birth <span id="edit_dob_display" style="font-size: 0.85rem; color: var(--emerald-400); margin-left: 8px; font-weight: normal;"></span></label>
+              <input type="date" name="dob" id="edit_dob">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit_gender">Gender</label>
+              <select name="gender" id="edit_gender">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="edit_blood_group">Blood Group</label>
+              <select name="blood_group" id="edit_blood_group">
+                <option value="">Select Blood Group</option>
+                <option value="A+">A+</option>
+                <option value="A-">A-</option>
+                <option value="B+">B+</option>
+                <option value="B-">B-</option>
+                <option value="AB+">AB+</option>
+                <option value="AB-">AB-</option>
+                <option value="O+">O+</option>
+                <option value="O-">O-</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit_father_name">Father's Name</label>
+              <input type="text" name="father_name" id="edit_father_name" placeholder="e.g. Dhruv sharma">
+            </div>
+            <div class="form-group">
+              <label for="edit_mother_name">Mother's Name</label>
+              <input type="text" name="mother_name" id="edit_mother_name" placeholder="e.g. Ruhi sharma">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="edit_guardian_phone">Guardian's Phone</label>
+              <input type="tel" name="guardian_phone" id="edit_guardian_phone" placeholder="e.g. 9997074411">
+            </div>
+            <div class="form-group">
+              <label for="edit_emergency_contact">Emergency Contact No.</label>
+              <input type="tel" name="emergency_contact" id="edit_emergency_contact" placeholder="e.g. 9997074422">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label>Student Photo</label>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div id="edit_photo_preview_container" style="width: 50px; height: 50px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                <img id="edit_photo_preview" src="" style="width: 100%; height: 100%; object-fit: cover; display: none;">
+                <span id="edit_photo_placeholder" style="font-size: 1.25rem; color: var(--slate-500);">👤</span>
+              </div>
+              <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px;">
+                <input type="file" id="edit_photo_file" accept="image/*" style="display: none;" onchange="uploadStudentPhoto(this, 'edit')">
+                <button type="button" class="btn-custom" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); height: 32px; padding: 0 12px; font-size: 0.8rem; border-radius: 6px;" onclick="document.getElementById('edit_photo_file').click()">Choose Photo</button>
+                <input type="hidden" name="student_photo_url" id="edit_student_photo_url">
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label for="edit_address">Address</label>
+            <textarea name="address" id="edit_address" rows="2" placeholder="e.g. 123 Main Street, New Delhi" style="width: 100%; max-width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; resize: vertical;"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <div class="form-group" id="edit_teacher_fields" style="display: none; margin-bottom: 20px;">
+        <label>Assign Subjects <span style="font-size: 0.75rem; color: var(--slate-400); font-weight: normal; text-transform: none;">(Blank subjects allowed)</span></label>
+        <div class="ms-wrapper" id="edit-subject-wrapper">
+          <div class="ms-header">
+            <span class="ms-summary">Select subjects...</span>
+            <span class="ms-arrow">▼</span>
+          </div>
+          <div class="ms-dropdown">
+            <div class="ms-search"><input type="text" class="ms-search-input" placeholder="Search subjects..."></div>
+            <div class="ms-actions">
+              <button type="button" class="ms-select-all">Select All</button>
+              <button type="button" class="ms-clear-all">Clear All</button>
+            </div>
+            <div class="ms-options">
+              <% (subjects || []).forEach(sub => { %>
+                <label><input type="checkbox" name="subject_ids" value="<%= sub.id %>" class="edit-subject-checkbox" data-name="<%= sub.subject_name %>"><span><%= sub.subject_name %></span></label>
+              <% }) %>
+            </div>
+          </div>
+          <div class="ms-tags"></div>
+        </div>
+      </div>
+      <!-- ERP Module Access Section -->
+      <%
+        const erpShortLabels = {
+          attendance: 'Attendance',
+          fees: 'Fees',
+          transport: 'Transport',
+          library: 'Library',
+          inventory: 'Inventory',
+          certificates: 'Certificates',
+          admissions: 'Admissions'
+        };
+      %>
+      <details class="erp-root-details" id="edit_erp_access_section" style="display: none;">
+        <summary class="erp-root-summary">
+          <span class="erp-root-title">ERP Module Access</span>
+          <span class="erp-badge" id="erp_access_summary_badge">Assigned: 0</span>
+        </summary>
+        
+        <div style="margin-top: 16px;">
+          <!-- Academics Category -->
+          <details class="erp-category-details">
+            <summary class="erp-category-summary">Academics</summary>
+            <div class="erp-chip-container">
+              <% const academicsMods = (erpModules || []).filter(m => ['attendance'].includes(m.module_key)); %>
+              <% academicsMods.forEach(mod => { %>
+                <label class="erp-chip-tile" id="tile_<%= mod.id %>">
+                  <input type="checkbox" name="erp_access" value="<%= mod.id %>" class="edit-erp-access-checkbox" data-key="<%= mod.module_key %>" onchange="toggleErpChip(this)">
+                  <span><%= erpShortLabels[mod.module_key] || mod.display_name %></span>
+                </label>
+              <% }) %>
+            </div>
+          </details>
+
+          <!-- Finance Category -->
+          <details class="erp-category-details">
+            <summary class="erp-category-summary">Finance</summary>
+            <div class="erp-chip-container">
+              <% const financeMods = (erpModules || []).filter(m => ['fees'].includes(m.module_key)); %>
+              <% financeMods.forEach(mod => { %>
+                <label class="erp-chip-tile" id="tile_<%= mod.id %>">
+                  <input type="checkbox" name="erp_access" value="<%= mod.id %>" class="edit-erp-access-checkbox" data-key="<%= mod.module_key %>" onchange="toggleErpChip(this)">
+                  <span><%= erpShortLabels[mod.module_key] || mod.display_name %></span>
+                </label>
+              <% }) %>
+            </div>
+          </details>
+
+          <!-- Operations Category -->
+          <details class="erp-category-details">
+            <summary class="erp-category-summary">Operations</summary>
+            <div class="erp-chip-container">
+              <% const opsMods = (erpModules || []).filter(m => ['transport', 'library', 'inventory'].includes(m.module_key)); %>
+              <% opsMods.forEach(mod => { %>
+                <label class="erp-chip-tile" id="tile_<%= mod.id %>">
+                  <input type="checkbox" name="erp_access" value="<%= mod.id %>" class="edit-erp-access-checkbox" data-key="<%= mod.module_key %>" onchange="toggleErpChip(this)">
+                  <span><%= erpShortLabels[mod.module_key] || mod.display_name %></span>
+                </label>
+              <% }) %>
+            </div>
+          </details>
+
+          <!-- Administration Category -->
+          <details class="erp-category-details">
+            <summary class="erp-category-summary">Administration</summary>
+            <div class="erp-chip-container">
+              <% const adminMods = (erpModules || []).filter(m => ['admissions', 'certificates'].includes(m.module_key)); %>
+              <% adminMods.forEach(mod => { %>
+                <label class="erp-chip-tile" id="tile_<%= mod.id %>">
+                  <input type="checkbox" name="erp_access" value="<%= mod.id %>" class="edit-erp-access-checkbox" data-key="<%= mod.module_key %>" onchange="toggleErpChip(this); if(this.dataset.key==='certificates') toggleCertPermissions(this.checked);">
+                  <span><%= erpShortLabels[mod.module_key] || mod.display_name %></span>
+                </label>
+              <% }) %>
+            </div>
+
+            <!-- Certificate-type permissions: shown only when Certificates module is checked -->
+            <% const certMod = (erpModules || []).find(m => m.module_key === 'certificates'); %>
+            <%- include('../partials/erp-cert-permissions', { certMod, certPermDefs }) %>
+            <p id="erp_cert_perm_error" class="erp-cert-perm-error">Select at least one certificate type to grant when enabling the Certificates module.</p>
+          </details>
+        </div>
+      </details>
+
+      <div class="form-row" style="margin-bottom: 0;">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>Account Status</label>
+          <select name="is_active" id="edit_is_active">
+            <option value="true">Active (Can Login)</option>
+            <option value="false">Deactivated (Locked Out)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <label>New Password</label>
+          <input type="password" name="password" id="edit_password" placeholder="(Leave blank to keep current)" autocomplete="new-password">
+        </div>
+      </div>
+      <div style="display:flex; justify-content: flex-end; gap:12px; margin-top: 32px;">
+        <button type="button" class="btn-custom" style="background: rgba(255,255,255,0.05); color: #fff;" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-custom btn-primary-custom" id="modalSubmitBtn">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Multi-Select JS Logic
+  function initMultiSelect(wrapperId) {
+    const wrapper = document.getElementById(wrapperId);
+    if (!wrapper) return null;
+    
+    const header = wrapper.querySelector('.ms-header');
+    const searchInput = wrapper.querySelector('.ms-search-input');
+    const checkboxes = wrapper.querySelectorAll('input[type="checkbox"]');
+    const summary = wrapper.querySelector('.ms-summary');
+    const tagsContainer = wrapper.querySelector('.ms-tags');
+    
+    function update() {
+      const selected = Array.from(checkboxes).filter(cb => cb.checked);
+      if (selected.length === 0) {
+        summary.innerHTML = 'Select subjects... <span style="font-size:0.8em; color:var(--slate-400); font-weight:normal;">(Optional)</span>';
+      } else {
+        summary.textContent = `${selected.length} Subject${selected.length > 1 ? 's' : ''} Selected`;
+      }
+      tagsContainer.innerHTML = '';
+      selected.forEach(cb => {
+        const tag = document.createElement('span');
+        tag.className = 'ms-tag';
+        tag.innerHTML = `${cb.dataset.name} <span class="ms-tag-remove" data-val="${cb.value}">&times;</span>`;
+        tagsContainer.appendChild(tag);
+      });
+    }
+
+    header.addEventListener('click', (e) => { if(!e.target.classList.contains('ms-tag-remove')) wrapper.classList.toggle('open'); });
+    wrapper.querySelector('.ms-select-all').addEventListener('click', () => { checkboxes.forEach(cb => { if(cb.closest('label').style.display !== 'none') cb.checked = true; }); update(); });
+    wrapper.querySelector('.ms-clear-all').addEventListener('click', () => { checkboxes.forEach(cb => cb.checked = false); update(); });
+    wrapper.addEventListener('change', (e) => { if (e.target.type === 'checkbox') update(); });
+    
+    searchInput.addEventListener('keyup', (e) => {
+      const term = e.target.value.toLowerCase();
+      checkboxes.forEach(cb => {
+        cb.closest('label').style.display = cb.dataset.name.toLowerCase().includes(term) ? 'flex' : 'none';
+      });
+    });
+
+    tagsContainer.addEventListener('click', (e) => {
+      if (e.target.classList.contains('ms-tag-remove')) {
+        const cb = wrapper.querySelector(`input[value="${e.target.dataset.val}"]`);
+        if (cb) { cb.checked = false; update(); }
+      }
+    });
+
+    document.addEventListener('click', (e) => { if (!wrapper.contains(e.target)) wrapper.classList.remove('open'); });
+    update();
+    return { update };
+  }
+
+  let createSelectInstance, editSelectInstance;
+  document.addEventListener('DOMContentLoaded', () => {
+    createSelectInstance = initMultiSelect('create-subject-wrapper');
+    editSelectInstance = initMultiSelect('edit-subject-wrapper');
+    
+    const roleSelect = document.getElementById('role');
+    const studentFields = document.getElementById('create_student_fields');
+    const classIdInput = document.getElementById('class_id');
+    const rollNoInput = document.getElementById('roll_number');
+    const teacherFields = document.getElementById('create_teacher_fields');
+    
+    function toggleCreateFields() {
+      if (!roleSelect) return;
+      const additionalFields = document.getElementById('create_student_additional_fields');
+      if (roleSelect.value === 'student') {
+        studentFields.style.display = 'grid';
+        if (additionalFields) additionalFields.style.display = 'block';
+        classIdInput.required = true;
+        rollNoInput.required = true;
+        if (teacherFields) teacherFields.style.display = 'none';
+      } else {
+        studentFields.style.display = 'none';
+        if (additionalFields) additionalFields.style.display = 'none';
+        classIdInput.required = false;
+        rollNoInput.required = false;
+        if (teacherFields) teacherFields.style.display = 'block';
+      }
+    }
+
+    if (roleSelect) {
+      roleSelect.addEventListener('change', toggleCreateFields);
+      toggleCreateFields();
+    }
+
+    updateCreateDob = bindDateDisplay('dob', 'create_dob_display');
+    updateCreateAdmission = bindDateDisplay('admission_date', 'create_admission_date_display');
+    updateEditDob = bindDateDisplay('edit_dob', 'edit_dob_display');
+    updateEditAdmission = bindDateDisplay('edit_admission_date', 'edit_admission_date_display');
+  });
+
+  function formatDateForInput(dateStr) {
+    if (!dateStr) return '';
+    return dateStr.split('T')[0];
+  }
+
+  function formatClientDisplayDate(dateVal) {
+    if (!dateVal) return '-';
+    const cleanDate = dateVal.split('T')[0];
+    const parts = cleanDate.split('-');
+    if (parts.length !== 3) return dateVal;
+    const year = parts[0];
+    const monthIdx = parseInt(parts[1], 10) - 1;
+    const day = parts[2].padStart(2, '0');
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    if (monthIdx < 0 || monthIdx > 11) return dateVal;
+    return `${day} ${months[monthIdx]} ${year}`;
+  }
+
+  let updateCreateDob, updateCreateAdmission, updateEditDob, updateEditAdmission;
+
+  function bindDateDisplay(inputId, displayId) {
+    const input = document.getElementById(inputId);
+    const display = document.getElementById(displayId);
+    if (!input || !display) return () => {};
+    const update = () => {
+      display.textContent = input.value ? `(${formatClientDisplayDate(input.value)})` : '';
+    };
+    input.addEventListener('input', update);
+    input.addEventListener('change', update);
+    return update;
+  }
+
+  function uploadStudentPhoto(input, type) {
+    const file = input.files[0];
+    if (!file) return;
+    
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size exceeds 5MB limit.");
+      input.value = "";
+      return;
+    }
+    
+    const formData = new FormData();
+    formData.append('photo', file);
+    const nameEl = document.getElementById(type === 'create' ? 'name' : 'edit_name');
+    if (nameEl && nameEl.value.trim()) {
+      formData.append('student_name', nameEl.value.trim());
+    }
+    
+    const button = input.nextElementSibling;
+    const originalText = button.textContent;
+    button.disabled = true;
+    button.textContent = "Uploading...";
+    
+    fetch('/admin/upload-student-photo', {
+      method: 'POST',
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success && data.url) {
+        const previewImg = document.getElementById(type === 'create' ? 'photo_preview' : 'edit_photo_preview');
+        const placeholder = document.getElementById(type === 'create' ? 'photo_placeholder' : 'edit_photo_placeholder');
+        const hiddenInput = document.getElementById(type === 'create' ? 'student_photo_url' : 'edit_student_photo_url');
+        
+        previewImg.src = data.url;
+        previewImg.style.display = 'block';
+        placeholder.style.display = 'none';
+        hiddenInput.value = data.url;
+      } else {
+        alert(data.error || "Upload failed. Please try again.");
+      }
+    })
+    .catch(err => {
+      console.error(err);
+      alert("An error occurred during upload.");
+    })
+    .finally(() => {
+      button.disabled = false;
+      button.textContent = originalText;
+    });
+  }
+
+  function updateERPAccessSummary() {
+    const moduleCount = document.querySelectorAll('.edit-erp-access-checkbox:checked').length;
+    // Count all sub-permissions across every module that has them
+    const permCount = document.querySelectorAll('.cert-perm-checkbox:checked').length;
+    const badge = document.getElementById('erp_access_summary_badge');
+    if (badge) {
+      badge.textContent = permCount > 0
+        ? `Assigned: ${moduleCount} module${moduleCount !== 1 ? 's' : ''}, ${permCount} permission${permCount !== 1 ? 's' : ''}`
+        : `Assigned: ${moduleCount}`;
+    }
+  }
+
+  function toggleErpChip(checkbox) {
+    if (checkbox && checkbox.parentElement) {
+      checkbox.parentElement.classList.toggle('selected', checkbox.checked);
+    }
+    updateERPAccessSummary();
+  }
+
+  function toggleCertPermissions(show) {
+    const panel = document.getElementById('cert_permissions_panel');
+    if (!panel) return;
+    panel.style.display = show ? 'block' : 'none';
+    if (!show) {
+      // Clear all cert perms when module is unchecked
+      document.querySelectorAll('.cert-perm-checkbox').forEach(cb => {
+        cb.checked = false;
+        toggleCertPermTile(cb);
+      });
+      const errEl = document.getElementById('erp_cert_perm_error');
+      if (errEl) errEl.classList.remove('is-visible');
+      updateERPAccessSummary();
+    }
+  }
+
+  function toggleCertPermTile(checkbox) {
+    const tile = checkbox.closest('.erp-cert-perm-tile');
+    if (!tile) return;
+    if (checkbox.checked) {
+      tile.style.background = 'rgba(16,185,129,0.15)';
+      tile.style.borderColor = 'rgba(16,185,129,0.4)';
+      tile.style.color = '#fff';
+      // Dismiss the "select at least one" error as soon as any perm is ticked
+      const errEl = document.getElementById('erp_cert_perm_error');
+      if (errEl) errEl.classList.remove('is-visible');
+    } else {
+      tile.style.background = 'rgba(255,255,255,0.03)';
+      tile.style.borderColor = 'rgba(255,255,255,0.07)';
+      tile.style.color = 'var(--slate-300)';
+    }
+    updateERPAccessSummary();
+  }
+
+  function selectAllCertPerms() {
+    document.querySelectorAll('.cert-perm-checkbox').forEach(cb => {
+      cb.checked = true;
+      toggleCertPermTile(cb);
+    });
+    updateERPAccessSummary();
+  }
+
+  function clearAllCertPerms() {
+    document.querySelectorAll('.cert-perm-checkbox').forEach(cb => {
+      cb.checked = false;
+      toggleCertPermTile(cb);
+    });
+    updateERPAccessSummary();
+  }
+
+  function openEditModal(userOrId) {
+    let user = userOrId;
+    if (typeof userOrId !== 'object') {
+      user = allUsers.find(u => u.id == userOrId);
+    }
+    if (!user) return;
+
+    const erpAccessSection = document.getElementById('edit_erp_access_section');
+    if (user.role === 'teacher') {
+      if (erpAccessSection) {
+        erpAccessSection.style.display = 'block';
+        erpAccessSection.open = false; // Collapse by default
+      }
+      const userErpAccess = user.erp_access || [];
+      const userErpPermissions = user.erp_permissions || {};
+
+      document.querySelectorAll('.edit-erp-access-checkbox').forEach(checkbox => {
+        checkbox.checked = userErpAccess.includes(checkbox.dataset.key);
+        checkbox.parentElement.classList.toggle('selected', checkbox.checked);
+      });
+
+      // Pre-populate certificate sub-permissions
+      const certPermsForUser = userErpPermissions.certificates || [];
+      const certPanel = document.getElementById('cert_permissions_panel');
+      document.querySelectorAll('.cert-perm-checkbox').forEach(cb => {
+        cb.checked = certPermsForUser.includes(cb.value);
+        toggleCertPermTile(cb);
+      });
+      const hasCerts = userErpAccess.includes('certificates');
+      if (certPanel) certPanel.style.display = hasCerts ? 'block' : 'none';
+
+      updateERPAccessSummary();
+    } else {
+      if (erpAccessSection) erpAccessSection.style.display = 'none';
+    }
+
+    document.getElementById('editForm').action = `/admin/student/${user.id}/reset-password`;
+    document.getElementById('edit_name').value = user.name || '';
+    document.getElementById('edit_username').value = user.username || '';
+    document.getElementById('edit_email').value = user.email || '';
+    const editIsActive = document.getElementById('edit_is_active');
+    editIsActive.value = user.is_active ? 'true' : 'false';
+    editIsActive.dispatchEvent(new Event('change'));
+    document.getElementById('edit_password').value = '';
+
+    const studentFields = document.getElementById('edit_student_fields');
+    const additionalFields = document.getElementById('edit_student_additional_fields');
+    const teacherFields = document.getElementById('edit_teacher_fields');
+    const editClassId = document.getElementById('edit_class_id');
+    const editRollNo = document.getElementById('edit_roll_number');
+    const classGovText = document.getElementById('class_governance_text');
+
+    if (user.role === 'student') {
+      studentFields.style.display = 'grid';
+      if (additionalFields) additionalFields.style.display = 'block';
+      if (teacherFields) teacherFields.style.display = 'none';
+      editClassId.value = user.class_id || user.classId || '';
+      editClassId.dispatchEvent(new Event('change'));
+      editRollNo.value = user.roll_number || '';
+      
+      if (user.has_academic_records) {
+        editClassId.disabled = true;
+        editClassId.name = '';
+        editClassId.style.background = 'rgba(255, 255, 255, 0.02)';
+        editClassId.style.color = 'var(--slate-400)';
+        editClassId.style.cursor = 'not-allowed';
+        if (classGovText) classGovText.style.display = 'block';
+      } else {
+        editClassId.disabled = false;
+        editClassId.name = 'class_id';
+        editClassId.style.background = '';
+        editClassId.style.color = '';
+        editClassId.style.cursor = '';
+        if (classGovText) classGovText.style.display = 'none';
+      }
+      
+      document.getElementById('edit_admission_no').value = user.admission_no || '';
+      document.getElementById('edit_admission_date').value = formatDateForInput(user.admission_date);
+      document.getElementById('edit_dob').value = formatDateForInput(user.dob);
+      if (typeof updateEditAdmission === 'function') updateEditAdmission();
+      if (typeof updateEditDob === 'function') updateEditDob();
+      
+      const editGender = document.getElementById('edit_gender');
+      editGender.value = user.gender || '';
+      editGender.dispatchEvent(new Event('change'));
+      
+      const editBlood = document.getElementById('edit_blood_group');
+      editBlood.value = user.blood_group || '';
+      editBlood.dispatchEvent(new Event('change'));
+      
+      document.getElementById('edit_emergency_contact').value = user.emergency_contact || '';
+      document.getElementById('edit_father_name').value = user.father_name || '';
+      document.getElementById('edit_mother_name').value = user.mother_name || '';
+      document.getElementById('edit_guardian_phone').value = user.guardian_phone || '';
+      document.getElementById('edit_address').value = user.address || '';
+      document.getElementById('edit_apaar_id').value = user.apaar_id || '';
+
+      const previewImg = document.getElementById('edit_photo_preview');
+      const placeholder = document.getElementById('edit_photo_placeholder');
+      const hiddenInput = document.getElementById('edit_student_photo_url');
+      if (user.student_photo_url) {
+        previewImg.src = user.student_photo_url;
+        previewImg.style.display = 'block';
+        placeholder.style.display = 'none';
+        hiddenInput.value = user.student_photo_url;
+      } else {
+        previewImg.src = '';
+        previewImg.style.display = 'none';
+        placeholder.style.display = 'block';
+        hiddenInput.value = '';
+      }
+    } else {
+      studentFields.style.display = 'none';
+      if (additionalFields) additionalFields.style.display = 'none';
+      if (teacherFields) teacherFields.style.display = 'block';
+      editClassId.value = '';
+      editClassId.dispatchEvent(new Event('change'));
+      editRollNo.value = '';
+      
+      document.getElementById('edit_admission_no').value = '';
+      document.getElementById('edit_admission_date').value = '';
+      document.getElementById('edit_dob').value = '';
+      if (typeof updateEditAdmission === 'function') updateEditAdmission();
+      if (typeof updateEditDob === 'function') updateEditDob();
+      
+      const editGender = document.getElementById('edit_gender');
+      editGender.value = '';
+      editGender.dispatchEvent(new Event('change'));
+      
+      const editBlood = document.getElementById('edit_blood_group');
+      editBlood.value = '';
+      editBlood.dispatchEvent(new Event('change'));
+      
+      document.getElementById('edit_emergency_contact').value = '';
+      document.getElementById('edit_father_name').value = '';
+      document.getElementById('edit_mother_name').value = '';
+      document.getElementById('edit_guardian_phone').value = '';
+      document.getElementById('edit_address').value = '';
+      document.getElementById('edit_apaar_id').value = '';
+      
+      const previewImg = document.getElementById('edit_photo_preview');
+      const placeholder = document.getElementById('edit_photo_placeholder');
+      const hiddenInput = document.getElementById('edit_student_photo_url');
+      previewImg.src = '';
+      previewImg.style.display = 'none';
+      placeholder.style.display = 'block';
+      hiddenInput.value = '';
+
+      const subjectIds = user.subject_ids ? user.subject_ids.split(',') : [];
+      document.querySelectorAll('.edit-subject-checkbox').forEach(checkbox => {
+        checkbox.checked = subjectIds.includes(checkbox.value);
+      });
+      if (editSelectInstance) editSelectInstance.update();
+    }
+
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('active'), 10);
+  }
+
+  function closeEditModal() {
+    const modal = document.getElementById('editModal');
+    modal.classList.remove('active');
+    setTimeout(() => modal.style.display = 'none', 300);
+    // Reset cert permission panel so it doesn't bleed into the next opened user
+    const certPanel = document.getElementById('cert_permissions_panel');
+    if (certPanel) certPanel.style.display = 'none';
+    document.querySelectorAll('.cert-perm-checkbox').forEach(cb => { cb.checked = false; toggleCertPermTile(cb); });
+    const certErrEl = document.getElementById('erp_cert_perm_error');
+    if (certErrEl) certErrEl.classList.remove('is-visible');
+  }
+
+  const editForm = document.getElementById('editForm');
+  if (editForm) {
+    editForm.addEventListener('submit', (e) => {
+      // If the Certificates module is checked, at least one cert permission must be selected
+      const certChip = editForm.querySelector('.edit-erp-access-checkbox[data-key="certificates"]');
+      if (certChip && certChip.checked) {
+        const certPermsChecked = editForm.querySelectorAll('.cert-perm-checkbox:checked').length;
+        if (certPermsChecked === 0) {
+          e.preventDefault();
+          const errEl = document.getElementById('erp_cert_perm_error');
+          if (errEl) {
+            errEl.classList.add('is-visible');
+            errEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          return;
+        }
+      }
+      // Clear any previous error and proceed
+      const errEl = document.getElementById('erp_cert_perm_error');
+      if (errEl) errEl.classList.remove('is-visible');
+      const btn = document.getElementById('modalSubmitBtn');
+      btn.disabled = true;
+      btn.innerHTML = 'Saving...';
+    });
+  }
+
+<% if (typeof students !== 'undefined') { %>
+  const allUsers = <%- JSON.stringify(students.map(u => {
+    let subNames = [];
+    if (u.role === 'teacher' && u.subject_ids) {
+      const ids = u.subject_ids.split(',');
+      subNames = ids.map(id => {
+        const found = (subjects || []).find(s => s.id == id);
+        return found ? found.subject_name : '';
+      }).filter(Boolean);
+    }
+    return {
+      id: u.id,
+      name: u.name,
+      role: u.role,
+      username: u.username,
+      class_name: u.Class ? u.Class.class_name : 'Unassigned',
+      class_id: u.class_id || u.classId || '',
+      roll_number: u.roll_number,
+      admission_no: u.admission_no,
+      father_name: u.father_name,
+      mother_name: u.mother_name,
+      guardian_phone: u.guardian_phone,
+      address: u.address,
+      is_active: u.is_active,
+      subject_ids: u.subject_ids || '',
+      subject_names: subNames,
+      email: u.email || '',
+      admission_date: u.admission_date || '',
+      dob: u.dob || '',
+      gender: u.gender || '',
+      student_photo_url: u.student_photo_url || '',
+      blood_group: u.blood_group || '',
+      emergency_contact: u.emergency_contact || '',
+      apaar_id: u.apaar_id || '',
+      erp_access: u.erp_access || [],
+      erp_permissions: u.erp_permissions || {},
+      has_academic_records: u.has_academic_records || false
+    };
+  })).replace(/</g, '\\u003c') %>;
+
+  let currentRenderedCount = 10;
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      const tbody = document.getElementById('usersTableBody');
+      if (!tbody) return;
+
+      const nextBatch = allUsers.slice(currentRenderedCount, currentRenderedCount + 10);
+
+      nextBatch.forEach(user => {
+        const isAlumni = user.role === 'student' && user.is_active === false && !user.class_id;
+        const tr = document.createElement('tr');
+        
+        const roleBadge = `<span class="badge-role badge-${user.role}">${user.role}</span>`;
+        let classDisplay = '-';
+        if (isAlumni) {
+          classDisplay = `<span class="badge-role badge-alumni">ALUMNI</span>`;
+        } else if (user.role === 'student') {
+          classDisplay = `<span class="badge-role" style="background: rgba(255,255,255,0.05); color: var(--slate-300); border: 1px solid rgba(255,255,255,0.1);">${user.class_name}</span>`;
+        } else if (user.role === 'teacher') {
+          if (user.subject_names && user.subject_names.length > 0) {
+            classDisplay = `<div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px;">${user.subject_names.map(n => `<span style="background: rgba(96, 165, 250, 0.1); color: var(--blue-400); border: 1px solid rgba(96, 165, 250, 0.2); padding: 2px 6px; border-radius: 4px; font-size: 0.75rem; white-space: nowrap;">${n}</span>`).join('')}</div>`;
+          } else {
+            classDisplay = `<span style="font-size: 0.85rem; color: var(--slate-400); font-style: italic;">No Subjects</span>`;
+          }
+        }
+        const rollDisplay = user.role === 'student' ? (user.roll_number || '-') : '-';
+        
+        let statusDisplay = '';
+        if (user.is_active !== false) {
+          statusDisplay = `<span style="color: var(--emerald-400); font-weight: 600; font-size: 0.85rem;">Active</span>`;
+        } else if (isAlumni) {
+          statusDisplay = `<span class="badge-role badge-alumni" style="font-size: 0.7rem; padding: 3px 8px;">ALUMNI</span>`;
+        } else {
+          statusDisplay = `<span style="color: var(--danger); font-weight: 600; font-size: 0.85rem;">Inactive</span>`;
+        }
+
+        const actionHtml = `
+          <div style="display: flex; gap: 8px; justify-content: flex-end;">
+            <button type="button" class="action-btn-custom action-btn-edit" 
+                    onclick="openEditModal(${user.id})">
+              Edit
+            </button>
+            <form id="delete-student-ajax-${user.id}" action="/admin/student/${user.id}/delete" method="POST" style="display:inline;" onsubmit="return window.handleConfirmationSubmit(event, 'delete-student-ajax-${user.id}', 'Confirm Deletion', 'Deleting this user is a permanent action. All their related tests and results will also be destroyed. Please solve the math problem below to confirm.', 'Delete User');">
+              <button type="submit" class="action-btn-custom action-btn-delete">Delete</button>
+            </form>
+          </div>
+        `;
+
+        let datesMeta = '';
+        if (user.role === 'student') {
+          let metaHtml = '';
+          if (user.admission_no) {
+            metaHtml += `<div>🆔 ADM: ${user.admission_no}</div>`;
+          }
+          if (user.apaar_id) {
+            metaHtml += `<div>🪪 APAAR: ${user.apaar_id}</div>`;
+          }
+          if (user.dob || user.gender) {
+            const dobStr = user.dob ? formatClientDisplayDate(user.dob) : '';
+            const divider = (user.dob && user.gender) ? ' | ' : '';
+            let genderStr = '';
+            if (user.gender) {
+              const symbol = user.gender === 'Male' ? '♂' : (user.gender === 'Female' ? '♀' : '👤');
+              genderStr = `${symbol} ${user.gender}`;
+            }
+            metaHtml += `<div>🎂 ${dobStr}${divider}${genderStr}</div>`;
+          }
+          if (user.father_name) {
+            metaHtml += `<div>👨 ${user.father_name}</div>`;
+          }
+          if (user.guardian_phone) {
+            metaHtml += `<div>📞 ${user.guardian_phone}</div>`;
+          }
+          datesMeta = `
+            <div class="student-meta-block" style="font-size: 0.75rem; color: var(--slate-400); font-weight: normal; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
+              ${metaHtml}
+            </div>
+          `;
+        }
+
+        tr.innerHTML = `<td style="font-weight: 600; color: #fff;">${user.name}${datesMeta}</td><td>${roleBadge}</td><td style="color: var(--emerald-300); font-family: monospace;">${user.username}</td><td>${classDisplay}</td><td>${rollDisplay}</td><td>${statusDisplay}</td><td style="text-align: right;">${actionHtml}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      currentRenderedCount += 10;
+      if (currentRenderedCount >= allUsers.length) {
+        loadMoreBtn.parentElement.style.display = 'none';
+      }
+    });
+  }
+<% } %>
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,365 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/reports.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container" style="margin-top: 20px; margin-bottom: 64px;">
+    <div class="page-header">
+      <h2>Student Performance Report</h2>
+      <a href="<%= basePath %>/reports" class="back-link">&larr; Back to Reports</a>
+    </div>
+
+    <form class="filter-panel" method="GET">
+      <div class="form-grid">
+        <div class="field">
+          <label>Academic Session</label>
+          <select name="period">
+            <option value="">All Time</option>
+            <% sessions.forEach(s => { %><option value="<%= s.session_name %>" <%= filters.period === s.session_name ? 'selected' : '' %>><%= s.session_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Class</label>
+          <select name="class_id" required>
+            <option value="">Select Class</option>
+            <% classes.forEach(c => { %><option value="<%= c.id %>" <%= filters.class_id == c.id ? 'selected' : '' %>><%= c.class_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Student</label>
+          <select name="student_id" required <%= !filters.class_id ? 'disabled' : '' %>>
+            <% if (!filters.class_id) { %>
+              <option value="">Select Class First</option>
+            <% } else { %>
+              <option value="">Select Student</option>
+              <% students.forEach(s => { %><option value="<%= s.id %>" <%= filters.student_id == s.id ? 'selected' : '' %>><%= s.name %> (Roll: <%= s.roll_number || '-' %>)</option><% }) %>
+            <% } %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Subjects</label>
+          <% const selSubs = filters.subject ? (Array.isArray(filters.subject) ? filters.subject : [filters.subject]) : []; %>
+          <select name="subject" multiple data-placeholder="All Subjects">
+            <% subjects.forEach(s => { %><option value="<%= s.subject_name %>" <%= selSubs.includes(s.subject_name) ? 'selected' : '' %>><%= s.subject_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" name="start_date" value="<%= filters.start_date || '' %>">
+        </div>
+        <div class="field">
+          <label>End Date</label>
+          <input type="date" name="end_date" value="<%= filters.end_date || '' %>">
+        </div>
+      </div>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <div class="report-action-buttons">
+          <button type="submit" class="btn-filter">Generate Preview</button>
+          <% if (reportData) { %>
+            <button type="button" class="btn-filter" style="background: #3b82f6;" onclick="window.print()">Download PDF</button>
+          <% } %>
+        </div>
+      </div>
+    </form>
+
+    <% if (reportData) { %>
+      <% 
+        // Preparation for Tables & Analytics
+        let allHistory = [];
+        let subjStats = {};
+        let missedCount = 0;
+
+        const attemptedIds = new Set(reportData.results.map(r => r.Test.id));
+        
+        // Process Attempted Tests
+        reportData.results.forEach(r => {
+          allHistory.push({
+            date: r.end_time,
+            title: r.Test.title,
+            subject: r.Test.subject,
+            score: r.score,
+            total: r.total_questions,
+            pct: r.total_questions > 0 ? (r.score / r.total_questions * 100) : 0,
+            status: 'Attempted'
+          });
+
+          if (r.score !== null && r.total_questions > 0) {
+            const subj = r.Test.subject;
+            const pct = (r.score / r.total_questions) * 100;
+            if (!subjStats[subj]) subjStats[subj] = { min: pct, max: pct };
+            else {
+              if (pct < subjStats[subj].min) subjStats[subj].min = pct;
+              if (pct > subjStats[subj].max) subjStats[subj].max = pct;
+            }
+          }
+        });
+
+        // Process Missed Tests
+        if (reportData.expiredTests) {
+          const missedTests = reportData.expiredTests.filter(t => !attemptedIds.has(t.id));
+          missedCount = missedTests.length;
+          missedTests.forEach(t => {
+            allHistory.push({
+              date: t.end_time || new Date(),
+              title: t.title || 'Unknown Assessment',
+              subject: t.subject,
+              score: 0,
+              total: t.get ? t.get('questionCount') : t.questionCount,
+              pct: 0,
+              status: 'Missed'
+            });
+          });
+        }
+        allHistory.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        const participationRate = reportData.summaryStats.totalPerformanceTests > 0 
+          ? ((reportData.summaryStats.completedCount / reportData.summaryStats.totalPerformanceTests) * 100).toFixed(1)
+          : '0.0';
+
+        let subScopeStr = 'All Subjects';
+        if (filters.subject) {
+          if (Array.isArray(filters.subject)) {
+            if (filters.subject.length > 2) {
+              subScopeStr = `${filters.subject.length} Subjects Selected <span style="font-size: 0.75rem; color: #64748b; display: block; font-weight: 400; margin-top: 2px;">${filters.subject.join(', ')}</span>`;
+            } else {
+              subScopeStr = filters.subject.join(', ');
+            }
+          } else {
+            subScopeStr = filters.subject;
+          }
+        }
+
+        let dateRangeStr = 'Full Available Range';
+        if (filters.start_date && filters.end_date) {
+          dateRangeStr = `${new Date(filters.start_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})} - ${new Date(filters.end_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        } else if (filters.start_date) {
+          dateRangeStr = `From ${new Date(filters.start_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        } else if (filters.end_date) {
+          dateRangeStr = `Up to ${new Date(filters.end_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        }
+        const attemptedSubjectsCount = Object.values(reportData.summaryStats.subjectScores).filter(s => s.attempts > 0).length;
+      %>
+      
+      <div class="report-preview-wrapper">
+        <div class="report-document">
+          <%- include('partials/report-header', { reportData, filters, subScopeStr, dateRangeStr }) %>
+          <%- include('partials/report-summary', { reportData, missedCount, participationRate, helpers }) %>
+          <%- include('partials/report-insights', { reportData, attemptedSubjectsCount }) %>
+          <%- include('partials/report-subject-breakdown', { reportData, subjStats, helpers }) %>
+          <%- include('partials/report-remarks', { reportData, missedCount, participationRate, attemptedSubjectsCount, helpers }) %>
+          
+          <!-- SECTION 4: PERFORMANCE TREND -->
+          <% const breakBeforeChart = allHistory.length > 10 ? 'page-break-before' : ''; %>
+          <div class="report-section <%= breakBeforeChart %>">
+            <div class="section-title">Performance Trend Over Time</div>
+            <div class="chart-container">
+              <% if (reportData.results && reportData.results.filter(r => r.score !== null && r.total_questions > 0).length >= 2) { %>
+                <canvas id="reportTrendChart"></canvas>
+              <% } else { %>
+                <div style="height: 100%; display: flex; align-items: center; justify-content: center; color: #94a3b8;">At least two assessments are required to display a performance trend.</div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- ASSESSMENT HISTORY & ARCHIVE -->
+          <% const breakBeforeHistory = allHistory.length > 25 ? 'page-break-before' : ''; %>
+          <div class="<%= breakBeforeHistory %>">
+            <%- include('partials/report-history', { allHistory, reportData, missedCount, participationRate, filters, helpers }) %>
+          </div>
+          <%- include('partials/report-footer', { reportData }) %>
+        </div>
+      </div>
+
+      <script>
+        (function() {
+          const wrapper = document.querySelector('.report-preview-wrapper');
+          const documentEl = wrapper ? wrapper.querySelector('.report-document') : null;
+          const mobileQuery = window.matchMedia('screen and (max-width: 768px)');
+          const printQuery = window.matchMedia('print');
+          let resizeFrame = null;
+
+          function scheduleScaleUpdate() {
+            if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = window.requestAnimationFrame(updateScale);
+          }
+
+          function resetScale() {
+            if (!wrapper || !documentEl) return;
+            wrapper.classList.remove('is-scaled-preview');
+            wrapper.style.removeProperty('--report-mobile-scale');
+            wrapper.style.removeProperty('--report-scaled-height');
+          }
+
+          function updateScale() {
+            if (!wrapper || !documentEl) return;
+
+            if (!mobileQuery.matches || printQuery.matches) {
+              resetScale();
+              return;
+            }
+
+            wrapper.classList.add('is-scaled-preview');
+
+            const availableWidth = wrapper.clientWidth;
+            const reportWidth = documentEl.offsetWidth || 800;
+            const scale = Math.min(1, availableWidth / reportWidth);
+            const scaledHeight = documentEl.offsetHeight * scale;
+
+            wrapper.style.setProperty('--report-mobile-scale', scale.toString());
+            wrapper.style.setProperty('--report-scaled-height', `${scaledHeight}px`);
+          }
+
+          scheduleScaleUpdate();
+          window.addEventListener('load', scheduleScaleUpdate, { once: true });
+          window.addEventListener('resize', scheduleScaleUpdate, { passive: true });
+          window.addEventListener('orientationchange', scheduleScaleUpdate);
+          window.addEventListener('beforeprint', resetScale);
+          window.addEventListener('afterprint', scheduleScaleUpdate);
+
+          if ('ResizeObserver' in window && documentEl) {
+            const resizeObserver = new ResizeObserver(scheduleScaleUpdate);
+            resizeObserver.observe(documentEl);
+          }
+        })();
+      </script>
+      
+      <% if (reportData.results && reportData.results.filter(r => r.score !== null && r.total_questions > 0).length >= 2) { %>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const ctx = document.getElementById('reportTrendChart');
+          if (!ctx) return;
+          
+          const rawData = <%- JSON.stringify(reportData.results.filter(r => r.score !== null && r.total_questions > 0).map(r => ({
+            title: r.Test.title,
+            date: r.end_time,
+            pct: ((r.score / r.total_questions) * 100).toFixed(1)
+          })).sort((a, b) => new Date(a.date) - new Date(b.date))) %>;
+          
+          new Chart(ctx.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels: rawData.map(d => new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
+              datasets: [{
+                label: 'Score %',
+                data: rawData.map(d => d.pct),
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                pointBackgroundColor: '#10b981',
+                pointRadius: 5,
+                tension: 0.3,
+                fill: true
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              layout: {
+                padding: { left: 15, right: 15, top: 15, bottom: 10 }
+              },
+              plugins: { 
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: function(context) { return rawData[context[0].dataIndex].title; },
+                    label: function(context) {
+                      const dp = rawData[context.dataIndex];
+                      const dateStr = new Date(dp.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                      return `Score: ${dp.pct}% (${dateStr})`;
+                    }
+                  }
+                }
+              },
+              scales: {
+                y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' } }
+              }
+            }
+          });
+
+          window.addEventListener('beforeprint', function() {
+            if (typeof Chart === 'undefined') return;
+
+            const chart = typeof Chart.getChart === 'function'
+              ? Chart.getChart(ctx)
+              : Object.values(Chart.instances || {}).find(instance => instance.canvas === ctx);
+
+            if (chart && typeof chart.resize === 'function') {
+              chart.resize();
+            }
+          });
+        });
+      </script>
+      <% } %>
+    <% } %>
+  </div>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const classSelect = document.querySelector('select[name="class_id"]');
+    const studentSelect = document.querySelector('select[name="student_id"]');
+    const basePath = '<%= basePath %>';
+    
+    // Store current student ID from filters to preserve it if possible
+    let currentStudentId = '<%= filters.student_id || "" %>';
+
+    if (classSelect && studentSelect) {
+      classSelect.addEventListener('change', async function() {
+        const classId = this.value;
+        
+        // Reset stale student selection: clear currentStudentId when Class changes
+        currentStudentId = "";
+        
+        // Destroy existing AcademyOS custom dropdown wrapper to force a fresh rebuild
+        const wrapper = studentSelect.closest('.aos-select-wrapper');
+        if (wrapper) {
+          wrapper.parentNode.insertBefore(studentSelect, wrapper);
+          wrapper.remove();
+          studentSelect.classList.remove('aos-initialized');
+          studentSelect.style.display = '';
+        }
+
+        if (!classId) {
+          studentSelect.innerHTML = '<option value="">Select Class First</option>';
+          studentSelect.disabled = true;
+          studentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          if (window.initAcademyOsSelects) window.initAcademyOsSelects();
+          return;
+        }
+        
+        // Setup placeholder and enable dropdown
+        studentSelect.innerHTML = '<option value="">Select Student</option>';
+        studentSelect.disabled = false;
+
+        try {
+          const response = await fetch(`${basePath}/reports/api/students?class_id=${classId}`);
+          if (!response.ok) throw new Error('Failed to fetch students');
+          
+          const data = await response.json();
+          
+          data.students.forEach(student => {
+            const option = document.createElement('option');
+            option.value = student.id;
+            option.textContent = `${student.name} (Roll: ${student.roll_number || '-'})`;
+            if (currentStudentId && student.id.toString() === currentStudentId) {
+              option.selected = true;
+            }
+            studentSelect.appendChild(option);
+          });
+          
+        } catch (err) {
+          console.error('Error fetching students:', err);
+        } finally {
+          // Dispatch change event to sync with AcademyOS custom dropdown MutationObserver
+          studentSelect.dispatchEvent(new Event('change', { bubbles: true }));
+          
+          if (window.initAcademyOsSelects) {
+            window.initAcademyOsSelects();
+          }
+        }
+      });
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

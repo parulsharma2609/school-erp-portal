@@ -1,0 +1,111 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container mt-4">
+    <%- include('../partials/flash', { success: locals.success, error: locals.error }) %>
+  </div>
+    
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Super Admin</span>
+    <h1 class="hero-title"><%= title %></h1>
+    <p class="hero-desc">Manage all tenant organizations and their subscription plans.</p>
+  </section>
+
+  <div class="dashboard-container mb-5">
+    <div class="premium-glass">
+      <div class="list-header" style="border: none;">
+        <h2 class="form-section-title" style="margin: 0; padding: 0; border: none;">Active Tenants</h2>
+        <div class="header-actions">
+          <div class="search-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="tenantSearch" class="form-control" placeholder="Search tenants...">
+          </div>
+          <a href="/super-admin/tenants/new" class="btn-custom btn-primary-custom">+ Create Tenant</a>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th class="col-main">Tenant Name</th>
+              <th>Slug</th>
+              <th>Contact Email</th>
+              <th>Contact Phone</th>
+              <th>Plan</th>
+              <th>Status</th>
+              <th>Expires At</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% tenants.forEach(tenant => { 
+                const sub = tenant.TenantSubscriptions && tenant.TenantSubscriptions.length > 0 ? tenant.TenantSubscriptions[0] : null;
+                
+                const hasEmail = !!tenant.contactEmail;
+                const hasPhone = !!tenant.contactPhone;
+                
+                let expiryHtml = '<span class="text-muted" style="font-style: italic;">Not Provided</span>';
+                if (sub && sub.expires_at) {
+                    const exp = new Date(sub.expires_at);
+                    const now = new Date();
+                    const diffDays = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+                    const dateStr = exp.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                    if (sub.status === 'ACTIVE' && diffDays >= 0) {
+                        expiryHtml = `<span>${dateStr}</span><br><span style="font-size: 0.8rem; color: var(--emerald-400);">${diffDays} days remaining</span>`;
+                    } else {
+                        const expiredText = diffDays < 0 ? `Expired ${Math.abs(diffDays)} days ago` : 'Expired';
+                        expiryHtml = `<span>${dateStr}</span><br><span style="font-size: 0.8rem; color: #fda4af;">${expiredText}</span>`;
+                    }
+                }
+            %>
+            <tr class="tenant-row">
+              <td data-label="Tenant Name" class="fw-600 col-main"><a href="/super-admin/tenants/<%= tenant.id %>/edit" class="tenant-link text-white" style="text-decoration: none;"><%= tenant.name %></a></td>
+              <td data-label="Slug" class="tenant-slug"><%= tenant.slug || '-' %></td>
+              <td data-label="Contact Email" class="text-muted hide-empty" data-empty="<%= !hasEmail %>"><%- hasEmail ? tenant.contactEmail : '<span class="text-muted" style="font-style: italic;">Not Provided</span>' %></td>
+              <td data-label="Contact Phone" class="text-muted hide-empty" data-empty="<%= !hasPhone %>"><%- hasPhone ? tenant.contactPhone : '<span class="text-muted" style="font-style: italic;">Not Provided</span>' %></td>
+              <td data-label="Plan" class="text-muted col-half"><%- sub && sub.Plan ? sub.Plan.name : '<span class="text-muted" style="font-style: italic;">Not Provided</span>' %></td>
+              <td data-label="Status" class="col-half">
+                <% if (sub && sub.status === 'ACTIVE') { %>
+                  <span class="status-badge status-active">ACTIVE</span>
+                <% } else if (sub && sub.status === 'HOLD') { %>
+                  <span class="status-badge status-hold">HOLD</span>
+                <% } else { %>
+                  <span class="status-badge status-expired"><%= sub && sub.status ? sub.status : 'EXPIRED' %></span>
+                <% } %>
+              </td>
+              <td data-label="Expires At" class="text-muted"><%- expiryHtml %></td>
+              <td class="actions-cell">
+                <a href="/super-admin/tenants/<%= tenant.id %>/edit" class="btn-custom btn-neutral-custom btn-sm" style="display: inline-flex; align-items: center; gap: 6px;"><span>✎</span> Edit</a>
+              </td>
+            </tr>
+            <% }) %>
+            <% if (tenants.length === 0) { %>
+              <tr><td colspan="8" class="text-center text-muted p-4">No tenants configured.</td></tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const searchInput = document.getElementById('tenantSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('.tenant-row').forEach(row => {
+          const text = row.textContent.toLowerCase();
+          row.style.display = text.includes(term) ? '' : 'none';
+        });
+      });
+    }
+  });
+</script>
+
+<%- include('../partials/footer') %>

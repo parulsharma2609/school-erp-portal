@@ -1,0 +1,28 @@
+<div class="report-header">
+  <div style="display: flex; gap: 20px; align-items: center; width: 100%; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px; margin-bottom: 16px;">
+    <% if (locals.tenantSettings && locals.tenantSettings.logo_url) { %>
+      <img src="<%= locals.tenantSettings.logo_url %>" alt="School Logo" style="height: 64px; width: auto; object-fit: contain;">
+    <% } %>
+    <div>
+      <h1 style="font-family: 'DM Serif Display', serif; font-size: 2rem; color: #0f172a; margin: 0; text-transform: uppercase;"><%= locals.tenantName || 'AcademyOS' %></h1>
+      <h2 style="font-size: 1.15rem; color: #475569; margin: 4px 0 0 0; font-weight: 500;">Class Performance Report</h2>
+    </div>
+    <div style="margin-left: auto; text-align: right;">
+      <p class="sub-date" style="margin: 0; font-size: 0.85rem;"><strong>Generated:</strong> <%= new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %></p>
+      <p class="sub-date" style="margin: 4px 0 0 0; font-size: 0.85rem;"><strong>Session:</strong> <%= filters.period || 'All Sessions' %></p>
+    </div>
+  </div>
+  <table class="report-meta-table" style="width: 100%;">
+    <tr>
+      <th style="width: 15%;">Class Name</th><td style="width: 35%;"><%= classes.find(c => c.id == filters.class_id)?.class_name || '-' %></td>
+      <th style="width: 15%;">Subject Scope</th><td style="width: 35%;"><%- locals.subScopeStr || 'All Subjects' %></td>
+    </tr>
+    <tr>
+      <th>Total Students</th><td><%= reportData.summaryStats.totalStudents %></td>
+      <th>Total Assessments</th><td><%= reportData.summaryStats.totalAssessments %></td>
+    </tr>
+    <tr>
+      <th>Date Range</th><td colspan="3"><%= locals.dateRangeStr || 'Full Available Range' %></td>
+    </tr>
+  </table>
+</div>

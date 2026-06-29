@@ -1,0 +1,10 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+<% if (data.admissionNo) { %>Admission No. <span class="hl"><%= data.admissionNo %></span>, <% } %>
+of Class <span class="hl"><%= data.className || '—' %></span>,
+Nationality: <span class="hl"><%= data.nationality || '—' %></span>, Category: <span class="hl"><%= data.category || '—' %></span>,
+has been enrolled at this institution and is hereby issued this Transfer Certificate.
+Promotion Status: <span class="hl"><%= data.promotionStatus || '—' %></span>.
+Reason for leaving: <span class="hl"><%= data.reason || '—' %></span>.
+All dues have been cleared. Conduct during the period of study was satisfactory.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

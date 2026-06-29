@@ -1,0 +1,183 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <div style="margin-bottom: 16px;"><a href="/student/learning/subject/<%= subject.id %>" class="back-link">&larr; Back to Chapters</a></div>
+            <span class="hero-eyebrow">STUDENT PORTAL</span>
+            <h1 class="hero-title"><%= chapter.title %></h1>
+            <p class="hero-desc">Review the materials below. Mark each as complete to finish the chapter.</p>
+        </section>
+
+        <% if (materials.length === 0) { %>
+            <div class="empty-state">
+                <h3>No Content Added</h3>
+                <p>There are no materials available in this chapter yet.</p>
+            </div>
+        <% } else { %>
+            <div class="materials-feed">
+                <% materials.forEach((material, index) => { %>
+                    <div class="material-card <%= material.isCompleted ? 'completed' : '' %>">
+                        <div class="material-header">
+                            <span class="type-badge"><%= material.material_type.replace('_', ' ') %></span>
+                            <h3 class="material-title"><%= index + 1 %>. <%= material.title %></h3>
+                        </div>
+
+                        <div class="material-content">
+                            <% if (material.material_type === 'notes') { %>
+                                <div class="notes-display"><%= material.content_data?.content || '' %></div>
+                            
+                            <% } else if (material.material_type === 'youtube' || material.material_type === 'drive_video') { %>
+                                <% if (material.embedUrl) { %>
+                                    <div class="iframe-container">
+                                        <iframe src="<%= material.embedUrl %>" allowfullscreen allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                                    </div>
+                                <% } else { %>
+                                    <div class="file-prompt" style="background: rgba(244, 63, 94, 0.05); border-color: rgba(244, 63, 94, 0.2); justify-content: center; flex-direction: column;">
+                                        <div style="color: #fda4af; margin-bottom: 12px; font-weight: 600;">⚠️ Invalid or unsupported link format</div>
+                                        <a href="<%- material.content_data?.content || '#' %>" target="_blank" rel="noopener noreferrer" class="btn-outline" style="border-color: #f43f5e; color: #f43f5e;">Open Link Directly</a>
+                                    </div>
+                                <% } %>
+                            
+                            <% } else if (material.material_type === 'pdf') { %>
+                                <div class="pdf-container">
+                                    <iframe src="<%- material.content_data?.content || 'about:blank' %>" style="width: 100%; height: 700px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: #fff;"></iframe>
+                                    <div style="margin-top: 16px; text-align: center;">
+                                        <% if (material.content_data && material.content_data.content && material.content_data.content !== '#') { %>
+                                            <a href="<%- material.content_data.content %>" download target="_blank" class="btn-outline" style="display: inline-block;">Download PDF Document</a>
+                                        <% } else { %>
+                                            <span style="color: #f43f5e; font-weight: 600;">PDF file missing or still uploading</span>
+                                        <% } %>
+                                    </div>
+                                </div>
+                            
+                            <% } else if (material.material_type === 'embed') { %>
+                                <div class="raw-embed">
+                                    <%- material.content_data?.content || '' %>
+                                </div>
+                            <% } %>
+                        </div>
+
+                        <div class="material-footer">
+                            <% if (material.isCompleted) { %>
+                                <div class="completion-status success">
+                                    <span>✅ Completed</span>
+                                </div>
+                            <% } else { %>
+                                <form action="/student/learning/material/<%= material.id %>/complete" method="POST">
+                                    <button type="submit" class="btn-complete">Mark as Completed</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+        <% if (chapterStatus) { %>
+            <div class="quiz-section premium-glass" style="text-align: center; max-width: 800px; margin: 0 auto 64px auto; padding: 40px 24px;">
+                <div style="font-size: 3rem; margin-bottom: 16px;">🎯</div>
+                <h2 style="margin: 0 0 8px; font-family: 'DM Serif Display', serif;">Chapter Final Quiz</h2>
+                <% if (!chapterStatus.quizExists) { %>
+                    <p style="color: var(--slate-400); margin-bottom: 0;">Quiz not available yet.</p>
+                <% } else { %>
+                    <p style="color: var(--slate-300); margin-bottom: 24px;">Pass the quiz to officially complete this chapter and unlock the next sequence.</p>
+                    
+                    <div style="display: flex; justify-content: center; gap: 24px; margin-bottom: 32px; flex-wrap: wrap;">
+                        <div class="stat-badge">
+                            <span class="lbl">Passing Marks</span>
+                            <span class="val"><%= chapterStatus.quizMapping.passing_marks %>%</span>
+                        </div>
+                        <% if (chapterStatus.quizScore !== null) { %>
+                        <div class="stat-badge">
+                            <span class="lbl">Your Score</span>
+                            <span class="val <%= chapterStatus.quizPassed ? 'success' : 'danger' %>"><%= chapterStatus.quizScore.toFixed(0) %>%</span>
+                        </div>
+                        <% } %>
+                        <div class="stat-badge">
+                            <span class="lbl">Attempts Used</span>
+                            <span class="val"><%= chapterStatus.attemptsUsed || 0 %><%= chapterStatus.quizMapping.Test && chapterStatus.quizMapping.Test.max_attempts > 0 ? ` / ${chapterStatus.quizMapping.Test.max_attempts}` : '' %></span>
+                        </div>
+                    </div>
+
+                    <% if (!chapterStatus.materialsDone) { %>
+                        <button class="btn-complete" disabled style="background: var(--slate-500); cursor: not-allowed; opacity: 0.7;">Complete all materials to unlock quiz</button>
+                    <% } else if (!chapterStatus.quizPassed && chapterStatus.attemptsUsed > 0 && !chapterStatus.quizMapping.allow_retry) { %>
+                        <button class="btn-complete" disabled style="background: var(--danger); cursor: not-allowed; opacity: 0.7;">No Retries Allowed</button>
+                    <% } else if (chapterStatus.quizMapping.Test && chapterStatus.quizMapping.Test.max_attempts > 0 && chapterStatus.attemptsUsed >= chapterStatus.quizMapping.Test.max_attempts) { %>
+                        <button class="btn-complete" disabled style="background: var(--danger); cursor: not-allowed; opacity: 0.7;">Maximum Attempts Reached</button>
+                    <% } else { %>
+                        <a href="/student/learning/quiz/<%= chapter.id %>" class="btn-complete" style="background: var(--emerald-500); padding: 14px 40px; font-size: 1.1rem; text-decoration: none; display: inline-block;">
+                            <%= chapterStatus.quizScore !== null ? (chapterStatus.quizPassed ? 'Retake Quiz for better score' : 'Retry Quiz') : 'Start Chapter Quiz' %>
+                        </a>
+                    <% } %>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<style>
+.page-header { margin-bottom: 32px; max-width: 800px; margin-left: auto; margin-right: auto; }
+.page-header h1 { font-size: 2rem; margin-bottom: 8px; font-family: 'DM Serif Display', serif; }
+.back-link { display: inline-block; margin-bottom: 16px; color: #6ee7b7; text-decoration: none; font-weight: 600; }
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.back-link { display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease; }
+.back-link:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.3); }
+
+.materials-feed { display: flex; flex-direction: column; gap: 32px; max-width: 800px; margin: 0 auto; padding-bottom: 64px; }
+.material-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+.material-card.completed { border-color: rgba(16, 185, 129, 0.4); }
+
+.material-header { background: rgba(255,255,255,0.03); padding: 16px 24px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; gap: 12px; }
+.type-badge { background: #334155; color: #e2e8f0; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+.material-title { margin: 0; font-size: 1.2rem; color: #f8fafc; }
+
+.material-content { padding: 24px; background: rgba(0, 0, 0, 0.15); }
+.notes-display { font-size: 1rem; line-height: 1.7; color: #cbd5e1; white-space: pre-wrap; }
+.iframe-container { position: relative; width: 100%; padding-bottom: 56.25%; /* 16:9 Aspect Ratio */ border-radius: 8px; overflow: hidden; }
+.iframe-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+.file-prompt { display: flex; justify-content: space-between; align-items: center; background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.2); padding: 20px; border-radius: 8px; color: #93c5fd; font-weight: 500; }
+.btn-outline { border: 1px solid #3b82f6; color: #60a5fa; text-decoration: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; transition: all 0.2s; }
+.btn-outline:hover { background: #3b82f6; color: #fff; }
+.raw-embed { width: 100%; overflow: auto; }
+.raw-embed iframe { width: 100%; max-width: 100%; border-radius: 8px; aspect-ratio: 16/9; }
+
+.material-footer { padding: 16px 24px; background: rgba(255,255,255,0.02); border-top: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: flex-end; }
+.btn-complete { background: #3b82f6; color: white; border: none; padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 0.95rem; }
+.btn-complete:hover { background: #2563eb; transform: translateY(-1px); }
+.completion-status.success { color: #10b981; font-weight: 600; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; }
+
+.premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+.stat-badge { background: rgba(0,0,0,0.2); padding: 12px 24px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
+.stat-badge .lbl { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--slate-400); letter-spacing: 0.5px; }
+.stat-badge .val { font-size: 1.4rem; font-weight: 700; color: #fff; }
+.stat-badge .val.success { color: var(--emerald-400); }
+.stat-badge .val.danger { color: #f43f5e; }
+
+@media (max-width: 768px) {
+    .material-header { padding: 16px; flex-direction: column; align-items: flex-start; gap: 8px; }
+    .material-content { padding: 16px; }
+    .material-footer { padding: 16px; flex-direction: column; text-align: center; }
+    .btn-complete { width: 100%; padding: 14px; }
+    .file-prompt { flex-direction: column; gap: 12px; text-align: center; }
+    .btn-outline { width: 100%; text-align: center; }
+    .quiz-section { padding: 30px 16px; }
+    .stat-badge { width: 100%; text-align: center; }
+    .quiz-section .btn-complete { padding: 14px; }
+}
+</style>
+<%- include('../../partials/footer') %>

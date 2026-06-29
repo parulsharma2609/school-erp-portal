@@ -1,0 +1,8 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+Board Registration / Roll Number <span class="hl"><%= data.boardRollNumber %></span>,
+was a student of Class <span class="hl"><%= data.className || '—' %></span> at this institution.
+He/She has been granted permission to migrate to the <span class="hl"><%= data.targetBoard %></span>
+and this institution has no objection to his/her admission therein.
+All dues of the institution have been cleared. This certificate is issued for migration purposes only.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

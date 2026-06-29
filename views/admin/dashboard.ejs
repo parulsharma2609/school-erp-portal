@@ -1,0 +1,534 @@
+<% 
+var safeTotalStudents = typeof totalStudents !== 'undefined' ? totalStudents : 0;
+var safeTotalTeachers = typeof totalTeachers !== 'undefined' ? totalTeachers : 0;
+var safeTotalTests = typeof totalTests !== 'undefined' ? totalTests : 0;
+var safeTotalAttempts = typeof totalAttempts !== 'undefined' ? totalAttempts : 0;
+var safeSession = typeof currentSession !== 'undefined' && currentSession ? currentSession.session_name : 'Not created yet';
+var safeTotalClasses = typeof totalClasses !== 'undefined' ? totalClasses : 0;
+var safeTotalSubjects = typeof totalSubjects !== 'undefined' ? totalSubjects : 0;
+var safeTotalAssessmentTypes = typeof totalAssessmentTypes !== 'undefined' ? totalAssessmentTypes : 0;
+var pageTitle = typeof title !== 'undefined' ? title : 'Admin Dashboard';
+var safeAllSessions = typeof allSessions !== 'undefined' ? allSessions : [];
+var safeRecentActivity = typeof recentActivity !== 'undefined' ? recentActivity : [];
+%>
+<%- include('../partials/head', { title: pageTitle }) %>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-400: #60a5fa;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+    overflow-x: hidden;
+  }
+
+  /* Layout & Responsive Spacing */
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Premium Glassmorphism UI */
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  /* Grids */
+  .summary-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    margin-bottom: 48px;
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    gap: 32px;
+    margin-bottom: 64px;
+    align-items: stretch;
+  }
+  .content-grid > * { min-width: 0; }
+
+  .stat-card-custom {
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+  .stat-card-custom:hover { transform: translateY(-3px); border-color: rgba(255, 255, 255, 0.15); }
+  
+  .stat-label-custom { font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;}
+  .stat-value-custom { font-size: 2.2rem; font-weight: 700; color: #fff; }
+
+  /* List Items */
+  .list-item-custom {
+    padding: 16px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.04);
+    margin-bottom: 12px;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+  .list-item-custom:hover {
+    background: rgba(255,255,255,0.04);
+    transform: translateX(4px);
+  }
+  .list-item-custom:last-child { margin-bottom: 0; }
+  .list-item-title { font-size: 0.95rem; color: #fff; margin-bottom: 6px; line-height: 1.5; }
+  .list-item-meta { font-size: 0.8rem; color: var(--slate-400); }
+
+  /* Form Controls */
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--slate-300); margin-bottom: 8px; }
+  .form-group select { width: 100%; max-width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; }
+  .form-group select:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .form-group input[type="text"] { width: 100%; max-width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; }
+  .form-group input[type="text"]:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .form-group select option { background: #0f172a; color: #fff; }
+  
+  .btn-custom { padding: 0 24px; height: 46px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; border: none; font-family: 'DM Sans', sans-serif; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;}
+  .btn-primary-custom { background: var(--emerald-500); color: #fff; }
+  .btn-primary-custom:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); }
+  .btn-danger-custom { background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.25); }
+  .btn-danger-custom:hover { background: rgba(244, 63, 94, 0.2); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(244, 63, 94, 0.15); }
+  
+  .action-form { display: flex; gap: 16px; align-items: stretch;}
+  .action-form .form-group select, .action-form .form-group input[type="text"] { height: 46px; padding: 0 16px; }
+  .action-form .form-group .aos-select-wrapper { margin-top: 0; }
+
+  @media (max-width: 768px) {
+    .dashboard-container { padding: 0 16px; width: 100%; box-sizing: border-box; overflow-x: hidden; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .content-grid { grid-template-columns: 1fr; width: 100%; box-sizing: border-box; }
+    .premium-glass { padding: 20px; width: 100%; box-sizing: border-box; }
+    .action-form { flex-direction: column; align-items: stretch; width: 100%; box-sizing: border-box; }
+    .btn-custom { width: 100%; box-sizing: border-box; }
+    .summary-cards-grid { grid-template-columns: 1fr; width: 100%; box-sizing: border-box; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">System Overview & Management</h1>
+    <p class="hero-desc">Manage students, teachers, tests, sessions, and platform activity.</p>
+  </section>
+
+  <% if (safeTotalClasses === 0 || safeTotalSubjects === 0 || safeTotalAssessmentTypes === 0) { %>
+    <section class="dashboard-container">
+      <div style="background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--amber-500); padding: 24px; border-radius: 12px; margin-bottom: 32px; display: flex; flex-direction: column; gap: 12px; border: 1px solid rgba(245, 158, 11, 0.2);">
+        <h3 style="margin: 0; color: var(--amber-400); display: flex; align-items: center; gap: 8px; font-family: 'DM Sans', sans-serif;">
+          <span style="font-size: 1.4rem;">⚠️</span> Setup Required
+        </h3>
+        <p style="margin: 0; color: var(--slate-200); font-size: 1rem; line-height: 1.5;">Please create at least one Class, Subject and Assessment Type before continuing.</p>
+        <div style="display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap;">
+          <a href="/admin/classes" class="btn-custom" style="background: var(--amber-500); color: #000; text-decoration: none; height: 42px;">Create Class</a>
+          <a href="/admin/subjects" class="btn-custom" style="background: var(--amber-500); color: #000; text-decoration: none; height: 42px;">Create Subject</a>
+          <a href="/admin/assessment-types" class="btn-custom" style="background: var(--amber-500); color: #000; text-decoration: none; height: 42px;">Create Assessment Type</a>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <% if (typeof renewalBannerText !== 'undefined' && renewalBannerText && typeof renewalBannerSeverity !== 'undefined' && renewalBannerSeverity === 'critical') { %>
+    <section class="dashboard-container">
+      <% 
+         let bannerBg = 'rgba(59, 130, 246, 0.1)';
+         let bannerBorder = 'var(--blue-500)';
+         let bannerColor = 'var(--blue-400)';
+         let bannerIcon = 'ℹ️';
+
+         if (renewalBannerSeverity === 'critical') {
+           bannerBg = 'rgba(244, 63, 94, 0.15)';
+           bannerBorder = 'var(--danger)';
+           bannerColor = '#fda4af';
+           bannerIcon = '🚨';
+         } else if (renewalBannerSeverity === 'warning') {
+           bannerBg = 'rgba(245, 158, 11, 0.15)';
+           bannerBorder = 'var(--amber-500)';
+           bannerColor = 'var(--amber-500)';
+           bannerIcon = '⚠️';
+         } else if (renewalBannerSeverity === 'planning') {
+           bannerBg = 'rgba(251, 191, 36, 0.15)';
+           bannerBorder = 'var(--amber-400)';
+           bannerColor = 'var(--amber-400)';
+           bannerIcon = '📅';
+         }
+      %>
+      <div style="background: <%= bannerBg %>; border-left: 4px solid <%= bannerBorder %>; padding: 16px 20px; border-radius: 8px; margin-bottom: 32px; display: flex; align-items: center; gap: 14px; border: 1px solid rgba(255,255,255,0.05);">
+        <span style="font-size: 1.5rem;"><%= bannerIcon %></span>
+        <div>
+          <strong style="color: <%= bannerColor %>; font-size: 1.05rem; font-family: 'DM Sans', sans-serif;"><%= renewalBannerText %></strong>
+          <div style="color: var(--slate-300); font-size: 0.9rem; margin-top: 4px;">
+            <% if (daysRemaining === 'Expired') { %>
+              Please renew your subscription to prevent disruption.
+            <% } else { %>
+              You have <strong><%= daysRemaining %></strong> days left on your current subscription.
+            <% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+  <% } %>
+
+  <!-- Summary Cards -->
+  <section class="dashboard-container summary-cards-grid">
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--blue-500);">
+      <span class="stat-label-custom">ACTIVE STUDENTS</span>
+      <span class="stat-value-custom"><%= totalStudents %> / <%= studentLimit %></span>
+      <% if (typeof studentUsagePct !== 'undefined') { %>
+        <div style="font-size: 0.85rem; margin-top: 8px; font-weight: 600; color: <%= studentStatus === 'critical' ? 'var(--danger)' : (studentStatus === 'warning' ? 'var(--amber-500)' : 'var(--emerald-500)') %>;">
+          Usage: <%= studentUsagePct %>%
+          <span style="font-weight: 400; opacity: 0.8; margin-left: 4px;">
+            (<%= studentStatus.charAt(0).toUpperCase() + studentStatus.slice(1) %>)
+          </span>
+        </div>
+      <% } %>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--purple-500);">
+      <span class="stat-label-custom">ACTIVE TEACHERS</span>
+      <span class="stat-value-custom"><%= totalTeachers %> / <%= teacherLimit %></span>
+      <% if (typeof teacherUsagePct !== 'undefined') { %>
+        <div style="font-size: 0.85rem; margin-top: 8px; font-weight: 600; color: <%= teacherStatus === 'critical' ? 'var(--danger)' : (teacherStatus === 'warning' ? 'var(--amber-500)' : 'var(--emerald-500)') %>;">
+          Usage: <%= teacherUsagePct %>%
+          <span style="font-weight: 400; opacity: 0.8; margin-left: 4px;">
+            (<%= teacherStatus.charAt(0).toUpperCase() + teacherStatus.slice(1) %>)
+          </span>
+        </div>
+      <% } %>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--emerald-500);">
+      <span class="stat-label-custom">Total Tests</span>
+      <span class="stat-value-custom"><%= safeTotalTests %></span>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--amber-500);">
+      <span class="stat-label-custom">Total Attempts</span>
+      <span class="stat-value-custom"><%= safeTotalAttempts %></span>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--slate-500);">
+      <span class="stat-label-custom">Current Session</span>
+      <span class="stat-value-custom" style="font-size: 1.4rem; line-height: 1.6;"><%= safeSession %></span>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--danger);">
+      <span class="stat-label-custom">CURRENT PLAN</span>
+      <span class="stat-value-custom"><%= planName %></span>
+      <div style="font-size: 0.85rem; color: var(--slate-400); margin-top: 8px; line-height: 1.4;">
+        <div>Students Limit: <%= studentLimit %></div>
+        <div>Teachers Limit: <%= teacherLimit %></div>
+      </div>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid <%= typeof expirySeverity !== 'undefined' ? (expirySeverity === 'critical' ? 'var(--danger)' : (expirySeverity === 'warning' ? 'var(--amber-500)' : (expirySeverity === 'planning' ? 'var(--amber-400)' : (expirySeverity === 'success' ? 'var(--emerald-500)' : 'var(--slate-500)')))) : 'var(--slate-500)' %>;">
+      <span class="stat-label-custom">SUBSCRIPTION</span>
+      <div style="font-size: 0.85rem; color: var(--slate-400); margin-top: 8px; line-height: 1.4;">
+        <div>Status: <strong style="color: <%= typeof subscriptionStatus !== 'undefined' && subscriptionStatus === 'ACTIVE' ? 'var(--emerald-400)' : 'var(--danger)' %>;"><%= typeof subscriptionStatus !== 'undefined' ? subscriptionStatus : 'N/A' %></strong></div>
+        <% 
+          let lifecycleColor = 'var(--slate-400)';
+          if (typeof subscriptionLifecycle !== 'undefined') {
+            if (subscriptionLifecycle === 'ACTIVE') lifecycleColor = 'var(--emerald-400)';
+            else if (subscriptionLifecycle === 'GRACE_PERIOD') lifecycleColor = 'var(--amber-400)';
+            else if (subscriptionLifecycle === 'READ_ONLY') lifecycleColor = 'var(--amber-500)';
+            else if (subscriptionLifecycle === 'LOCKED' || subscriptionLifecycle === 'HOLD') lifecycleColor = 'var(--danger)';
+          }
+        %>
+        <div>Lifecycle Phase: <strong style="color: <%= lifecycleColor %>;"><%= typeof subscriptionLifecycle !== 'undefined' ? subscriptionLifecycle.replace('_', ' ') : 'UNKNOWN' %></strong></div>
+        <div>Expires: <strong style="color: var(--slate-200);"><%= typeof expiryDate !== 'undefined' ? expiryDate : '-' %></strong></div>
+        <div style="color: <%= typeof expirySeverity !== 'undefined' ? (expirySeverity === 'critical' ? 'var(--danger)' : (expirySeverity === 'warning' ? 'var(--amber-500)' : (expirySeverity === 'planning' ? 'var(--amber-400)' : (expirySeverity === 'success' ? 'var(--emerald-500)' : 'var(--slate-400)')))) : 'var(--slate-400)' %>; font-weight: 600; margin-top: 4px;">
+          Days Left: <%= typeof daysRemaining !== 'undefined' ? daysRemaining : '-' %>
+        </div>
+        <% if (typeof subscriptionLifecycle !== 'undefined' && (subscriptionLifecycle === 'GRACE_PERIOD' || subscriptionLifecycle === 'READ_ONLY')) { %>
+          <div style="margin-top: 12px; font-size: 0.85rem; background: rgba(255,255,255,0.02); padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: left;">
+            <div style="color: <%= subscriptionLifecycle === 'READ_ONLY' ? 'var(--slate-300)' : 'var(--emerald-400)' %>; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span><%= subscriptionLifecycle === 'READ_ONLY' ? '👁' : '✅' %></span> <%= subscriptionLifecycle === 'READ_ONLY' ? 'View Access Available' : 'Full Access Available' %>
+            </div>
+            <div style="color: <%= subscriptionLifecycle === 'READ_ONLY' ? 'var(--danger)' : 'var(--amber-400)' %>; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
+              <span><%= subscriptionLifecycle === 'READ_ONLY' ? '🔒' : '⚠️' %></span> <%= subscriptionLifecycle === 'READ_ONLY' ? 'Editing Disabled' : 'Renewal Required Soon' %>
+            </div>
+            <% const dLock = typeof daysUntilLock !== 'undefined' ? daysUntilLock : 0; %>
+            <div style="color: <%= dLock === 0 ? 'var(--danger)' : 'var(--blue-400)' %>; font-weight: 600; display: flex; align-items: center; gap: 6px;"><span>⏳</span> <%= dLock === 0 ? 'Account locking today' : `Lock In ${dLock} Days` %></div>
+          </div>
+        <% } else if (typeof subscriptionLifecycle !== 'undefined' && subscriptionLifecycle === 'LOCKED') { %>
+          <div style="margin-top: 12px; font-size: 0.85rem; background: rgba(244, 63, 94, 0.05); padding: 10px; border-radius: 8px; border: 1px solid rgba(244, 63, 94, 0.2); text-align: left;">
+            <div style="color: var(--danger); font-weight: 600; display: flex; align-items: center; gap: 6px;"><span>🔒</span> Account Locked</div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <div class="stat-card-custom premium-glass" style="border-top: 3px solid var(--blue-400);">
+      <span class="stat-label-custom">BILLING</span>
+      <% if (typeof planValueFormatted !== 'undefined' && planValueFormatted) { %>
+        <div style="font-size: 0.85rem; color: var(--slate-400); margin-top: 8px; line-height: 1.5; display: flex; flex-direction: column; gap: 4px;">
+          <div>Plan Value: <strong style="color: var(--slate-200); font-weight: 600;"><%= planValueFormatted %></strong></div>
+          <% if (typeof hasAmountPaid !== 'undefined' && hasAmountPaid) { %>
+            <% if (isComplimentary) { %>
+              <div>
+                <strong style="color: var(--emerald-400); font-weight: 600;">
+                  <%= amountPaidFormatted %>
+                </strong>
+              </div>
+            <% } else { %>
+              <div>
+                Amount Paid:
+                <strong style="color: var(--emerald-400); font-weight: 600;">
+                  <%= amountPaidFormatted %>
+                </strong>
+              </div>
+            <% } %>
+            <% if (typeof showSavings !== 'undefined' && showSavings) { %>
+              <div style="margin-top: 4px; font-size: 0.9em; color: var(--amber-400); font-weight: 600; padding: 2px 8px; background: rgba(245, 158, 11, 0.1); border-radius: 4px; display: inline-block; align-self: center;">You Saved: <%= savingsFormatted %></div>
+            <% } %>
+          <% } %>
+        </div>
+      <% } else { %>
+        <span class="stat-value-custom">-</span>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- Activity & Management Grid -->
+  <section class="dashboard-container content-grid">
+    <!-- Left Column: Recent Activity -->
+    <div class="premium-glass">
+      <h3 style="margin: 0 0 24px 0; font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff;">Recent System Activity</h3>
+      <% if (!safeRecentActivity || safeRecentActivity.length === 0) { %>
+        <p class="muted" style="margin: 0; color: var(--slate-400);">No recent activity found.</p>
+      <% } else { %>
+        <div style="display: flex; flex-direction: column; flex: 1;">
+          <% safeRecentActivity.forEach(activity => { %>
+            <div class="list-item-custom" style="border-left: 3px solid <%= activity.type === 'test' ? 'var(--emerald-500)' : 'var(--blue-500)' %>;">
+              <div class="list-item-title" style="display: flex; align-items: flex-start; gap: 12px;">
+                <div style="font-size: 1.4rem; margin-top: -2px;"><%= activity.type === 'test' ? '📝' : '👤' %></div>
+                <div>
+                  <div style="color: #fff; line-height: 1.4;">
+                    <% if (activity.type === 'user') { %>
+                      New <strong style="color: var(--blue-400);"><%= activity.role %></strong> account created: <strong><%= activity.title %></strong>
+                    <% } else { %>
+                      New <strong style="color: var(--emerald-400);"><%= activity.testType === 'online_test' ? 'online test' : 'class test' %></strong> added: <strong><%= activity.title %></strong>
+                      <span style="font-size: 0.8rem; color: var(--slate-400); margin-left: 6px;">(<%= activity.assessmentType %>)</span>
+                    <% } %>
+                  </div>
+                  <div class="list-item-meta" style="margin-top: 4px;">
+                    <span class="local-datetime" data-timestamp="<%= activity.date ? new Date(activity.date).toISOString() : '' %>"><%= activity.date ? new Date(activity.date).toLocaleString() : '' %></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Right Column: Academic Management -->
+      <div class="premium-glass" style="justify-content: center; width: 100%; box-sizing: border-box;">
+      <h3 style="margin: 0 0 24px 0; font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff;">Academic Management</h3>
+
+        <div style="background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--emerald-500); padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; width: 100%; box-sizing: border-box;">
+        <span style="font-size: 0.85rem; color: var(--emerald-400); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; display: block; margin-bottom: 4px;">Current Academic Session</span>
+        <span style="font-size: 1.5rem; font-weight: 700; color: #fff;"><%= safeSession %></span>
+      </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin-bottom: 16px; width: 100%; box-sizing: border-box;">
+          <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+           <span style="font-size: 2rem; font-weight: 700; color: #fff; display: block;"><%= safeTotalClasses %></span>
+           <span style="font-size: 0.85rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600;">Total Classes</span>
+             <a href="/admin/classes" class="btn-custom" style="margin-top: 12px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 36px; font-size: 0.85rem; box-sizing: border-box;">Manage Classes</a>
+        </div>
+          <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+           <span style="font-size: 2rem; font-weight: 700; color: #fff; display: block;"><%= safeTotalSubjects %></span>
+           <span style="font-size: 0.85rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600;">Total Subjects</span>
+             <a href="/admin/subjects" class="btn-custom" style="margin-top: 12px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 36px; font-size: 0.85rem; box-sizing: border-box;">Manage Subjects</a>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr; margin-bottom: 32px; width: 100%; box-sizing: border-box;">
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+         <span style="font-size: 2rem; font-weight: 700; color: #fff; display: block;"><%= safeTotalAssessmentTypes %></span>
+         <span style="font-size: 0.85rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600;">Assessment Types</span>
+           <a href="/admin/assessment-types" class="btn-custom" style="margin-top: 12px; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 36px; font-size: 0.85rem; box-sizing: border-box;">Manage Assessment Types</a>
+        </div>
+      </div>
+
+      <div style="margin-bottom: 32px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <h4 style="font-size: 1rem; color: #fff; margin: 0 0 8px 0; font-weight: 600;">Set Active Session</h4>
+        <p style="color: var(--slate-400); font-size: 0.9rem; margin: 0 0 16px 0;">Change the global active session for the portal.</p>
+        <div style="font-size: 0.85rem; color: var(--slate-400); margin-bottom: 16px; background: rgba(255,255,255,0.02); padding: 12px; border-radius: 8px; line-height: 1.6;">
+          <strong style="color: var(--slate-300);">Recommended yearly workflow:</strong>
+          <ol style="margin: 8px 0 0 0; padding-left: 20px;">
+            <li>Create next academic session.</li>
+            <li>Promote students using the wizard.</li>
+            <li>Verify promotions are correct.</li>
+            <li>Activate the new academic session.</li>
+          </ol>
+        </div>
+        <form id="sessionSetForm" action="/admin/session/set-current" method="post" class="action-form">
+          <div class="form-group" style="flex: 1; margin: 0;">
+            <select name="session_name" required>
+              <option value="">Select Session...</option>
+              <% safeAllSessions.forEach(sess => { %>
+                <option value="<%= sess.session_name %>" <%= sess.is_current ? 'selected' : '' %>><%= sess.session_name %> <%= sess.is_current ? '(Current)' : '' %></option>
+              <% }) %>
+            </select>
+          </div>
+          <button type="submit" class="btn-custom btn-primary-custom">Update</button>
+        </form>
+      </div>
+
+      <div style="margin-bottom: 32px; padding-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,0.08);">
+        <h4 style="font-size: 1rem; color: #fff; margin: 0 0 8px 0; font-weight: 600;">Add New Academic Session</h4>
+        <p style="color: var(--slate-400); font-size: 0.9rem; margin: 0 0 16px 0;">Create the next sequential academic session.</p>
+        
+        <% 
+          let nextSessionName = '';
+          if (safeSession !== 'Not created yet') {
+            const match = safeSession.match(/^(\d{4})/);
+            if (match) {
+              const currentStartYear = parseInt(match[1], 10);
+              const nextStartYear = currentStartYear + 1;
+              const nextEndYear = String(nextStartYear + 1).slice(-2);
+              nextSessionName = `${nextStartYear}-${nextEndYear}`;
+            }
+          }
+          const nextSessionExists = safeAllSessions.some(s => s.session_name === nextSessionName);
+        %>
+
+        <div style="background: rgba(255,255,255,0.02); padding: 16px; border-radius: 8px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); font-size: 0.95rem;">
+          <div style="margin-bottom: 8px;">
+            <span style="color: var(--slate-300);">Current Session:</span>
+            <strong style="color: #fff; margin-left: 8px;"><%= safeSession %></strong>
+          </div>
+          <div>
+            <span style="color: var(--slate-300);">Next Session:</span>
+            <strong style="color: var(--emerald-400); margin-left: 8px;"><%= nextSessionName || '-' %></strong>
+          </div>
+        </div>
+
+        <% if (nextSessionExists) { %>
+          <div style="display: flex; align-items: center; gap: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 12px 16px; border-radius: 8px;">
+            <span style="font-size: 1.2rem;">✅</span>
+            <div>
+              <div style="color: var(--emerald-400); font-weight: 600; font-size: 0.95rem;">Session already exists</div>
+              <div style="color: var(--slate-300); font-size: 0.85rem; margin-top: 2px;">No action required.</div>
+            </div>
+          </div>
+        <% } else if (nextSessionName) { %>
+          <form action="/admin/session/create" method="post" class="action-form" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='Creating...';">
+            <input type="hidden" name="session_name" value="<%= nextSessionName %>">
+            <button type="submit" class="btn-custom btn-primary-custom" style="background: var(--blue-500);">Create Session</button>
+          </form>
+        <% } %>
+      </div>
+
+      <div>
+        <h4 style="font-size: 1rem; color: #fff; margin: 0 0 8px 0; font-weight: 600;">Student Promotion Wizard</h4>
+        <p style="color: var(--slate-400); font-size: 0.9rem; margin: 0 0 16px 0;">Manage student promotions individually by selecting specific students and destination classes.</p>
+        <a href="/admin/promotions" class="btn-custom btn-primary-custom" style="text-decoration: none;">Open Promotion Wizard</a>
+      </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.local-datetime').forEach(el => {
+      if (el.dataset.timestamp) {
+        el.textContent = new Date(el.dataset.timestamp).toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+    });
+    document.querySelectorAll('.local-time').forEach(el => {
+      if (el.dataset.timestamp) {
+        el.textContent = new Date(el.dataset.timestamp).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      }
+    });
+
+    const sessionSetForm = document.getElementById('sessionSetForm');
+    if (sessionSetForm) {
+      sessionSetForm.addEventListener('submit', (e) => {
+        const selectEl = sessionSetForm.querySelector('select[name="session_name"]');
+        const selectedSession = selectEl.value;
+        const currentSession = "<%= safeSession %>";
+        
+        let title = 'Confirm Session Change';
+        let text = 'Changing the active session will alter the default timeline for all users. Ensure all promotions for the previous year are complete.';
+        let buttonText = 'Activate Session';
+
+        if (selectedSession && currentSession !== 'Not created yet' && selectedSession < currentSession) {
+            title = 'Activate Older Academic Session?';
+            text = "You're switching to an older academic session. Existing data will remain unchanged. Continue?";
+        }
+
+        window.handleConfirmationSubmit(e, 'sessionSetForm', title, text, buttonText, 'success');
+      });
+    }
+  });
+</script>
+<%- include('../partials/footer') %>

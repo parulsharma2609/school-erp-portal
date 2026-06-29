@@ -1,0 +1,774 @@
+<%- include('../partials/head', { title: title }) %>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+    overflow-x: hidden;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    margin-bottom: 32px;
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input[type="text"], .form-group input[type="color"] {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+  
+  .form-group input[type="color"] {
+    padding: 4px 8px;
+    height: 50px;
+    cursor: pointer;
+  }
+
+  .form-group input:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+  
+  .form-group input:disabled {
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--slate-400);
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .btn-submit-custom:hover:not(:disabled) {
+    background: var(--emerald-400);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-submit-custom:disabled {
+    background: var(--slate-500);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .lock-message {
+    background: rgba(245, 158, 11, 0.1);
+    border-left: 4px solid #f59e0b;
+    padding: 16px;
+    border-radius: 8px;
+    margin-bottom: 24px;
+    color: #fbbf24;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Scoped Logo Upload Styles */
+  .logo-upload-container {
+    display: flex; 
+    align-items: flex-start; 
+    gap: 24px; 
+    flex-wrap: wrap;
+    background: rgba(255, 255, 255, 0.02); 
+    border: 1px solid rgba(255, 255, 255, 0.04);
+    padding: 24px; 
+    border-radius: 12px;
+  }
+  .logo-preview-box {
+    width: 110px; height: 110px; background: rgba(255,255,255,0.05);
+    border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0;
+  }
+  .logo-upload-zone {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+    padding: 24px 20px; background: rgba(255, 255, 255, 0.03);
+    border: 2px dashed rgba(255, 255, 255, 0.15); border-radius: 10px;
+    cursor: pointer; transition: all 0.3s ease; color: var(--slate-200); font-weight: 500; font-size: 0.95rem; text-align: center;
+  }
+  .logo-upload-zone:hover:not(.disabled) {
+    background: rgba(255, 255, 255, 0.06); border-color: var(--emerald-400); color: var(--emerald-300);
+  }
+  .logo-upload-zone.disabled { opacity: 0.6; cursor: not-allowed; }
+  .logo-upload-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%;
+  }
+  .logo-upload-zone.disabled input[type="file"] { cursor: not-allowed; }
+  .logo-remove-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    background: rgba(244, 63, 94, 0.1); color: #fda4af;
+    border: 1px solid rgba(244, 63, 94, 0.25); padding: 10px 16px;
+    border-radius: 8px; font-size: 0.95rem; font-weight: 500; line-height: normal;
+    cursor: pointer; transition: all 0.2s ease; margin-top: 16px; width: fit-content; white-space: nowrap;
+  }
+  .logo-remove-btn:hover { background: rgba(244, 63, 94, 0.2); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15); }
+  .logo-remove-btn input[type="checkbox"] {
+    accent-color: #f43f5e; width: 16px; height: 16px; margin: 0; cursor: pointer; flex-shrink: 0;
+  }
+  .logo-filename-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px;
+  }
+  .logo-remove-icon { font-size: 1.1rem; display: flex; align-items: center; justify-content: center; }
+  .logo-remove-text { display: flex; align-items: center; }
+  .submit-row { margin-top: 32px; display: flex; justify-content: flex-end; }
+  .recommended-text { color: var(--slate-400); display: block; margin-top: 12px; font-size: 0.85rem; }
+  .settings-stack {
+    display: grid;
+    gap: 24px;
+  }
+  .settings-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 32px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .settings-section:focus-within {
+    border-color: rgba(16, 185, 129, 0.2);
+    box-shadow: 0 8px 32px rgba(16, 185, 129, 0.03);
+  }
+  .settings-section-title {
+    font-size: 1.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 24px 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--emerald-500);
+  }
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .form-group textarea {
+    width: 100%;
+    min-height: 96px;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+    resize: vertical;
+  }
+  .form-group textarea:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+  }
+  .asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .asset-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .asset-card:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  }
+  .asset-preview {
+    height: 160px;
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    text-align: center;
+    color: var(--slate-400);
+    padding: 16px;
+    box-sizing: border-box;
+    transition: all 0.3s ease;
+  }
+  .asset-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .asset-upload-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .asset-upload-input {
+    width: 100%;
+    box-sizing: border-box;
+    color: var(--slate-300);
+  }
+  .asset-remove-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fda4af;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .asset-remove-btn input {
+    margin: 0;
+    width: 16px;
+    height: 16px;
+    accent-color: #f43f5e;
+  }
+  .asset-note {
+    color: var(--slate-400);
+    font-size: 0.85rem;
+    margin: -4px 0 0 0;
+    line-height: 1.45;
+  }
+  
+  @media (max-width: 768px) {
+    .form-row { grid-template-columns: 1fr; gap: 16px; }
+  }
+  
+  /* Collapsible / Accordion Styling */
+  .settings-section {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    margin-bottom: 16px;
+  }
+  .settings-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .settings-section-title {
+    font-size: 1.2rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin: 0;
+    padding-left: 12px;
+    border-left: 3px solid var(--emerald-500);
+  }
+  .accordion-chevron {
+    transition: transform 0.3s ease;
+    color: var(--slate-400);
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+  }
+  .settings-section-content {
+    display: none;
+    padding-top: 24px;
+  }
+  .settings-section.active .settings-section-content {
+    display: block;
+  }
+  .settings-section.active .accordion-chevron {
+    transform: rotate(180deg);
+    color: var(--emerald-400);
+  }
+
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; width: 100%; box-sizing: border-box; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .premium-glass { padding: 24px 16px; border-radius: 20px; margin-bottom: 24px; width: 100%; box-sizing: border-box; }
+    .logo-upload-container { flex-direction: column; align-items: center; padding: 20px 16px; gap: 24px; text-align: center; width: 100%; box-sizing: border-box; }
+    .logo-upload-container > div { width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .logo-upload-zone { width: 100%; max-width: 320px; box-sizing: border-box; }
+    .logo-remove-btn { width: auto; max-width: 100%; margin: 20px auto 0; flex-wrap: nowrap;}
+    .recommended-text { margin-top: 12px; }
+    .submit-row { justify-content: center; margin-top: 24px; }
+    .btn-submit-custom { width: 100%; max-width: 320px; box-sizing: border-box; }
+
+    .settings-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .asset-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .settings-section {
+      padding: 24px 16px;
+    }
+    .asset-preview {
+      height: 120px;
+    }
+  }
+
+  .save-button-container {
+    margin-top: 32px;
+    display: flex;
+    justify-content: flex-end;
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Settings</span>
+    <h1 class="hero-title">School Profile</h1>
+    <p class="hero-desc">Manage the profile data that appears across the portal, report cards, and branded assets.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="premium-glass lock-overlay" style="max-width: 1100px; margin: 0 auto;">
+      <h2 class="form-section-title">School Profile Management</h2>
+
+      <% if (!isBrandingEnabled) { %>
+        <div class="lock-message">
+          <span style="font-size: 1.5rem;">🔒</span>
+          <div>
+            <strong>Branding uploads are locked.</strong><br>
+            Text profile fields remain editable. Image uploads are available on Professional and Enterprise plans. Your current plan is <strong><%= planName %></strong>.
+          </div>
+        </div>
+      <% } %>
+
+      <form id="settingsForm" action="/admin/settings" method="POST" enctype="multipart/form-data">
+        <div class="settings-stack">
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3 class="settings-section-title">School Identity</h3>
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="settings-section-content">
+              <div class="settings-grid">
+                <div class="form-group">
+                  <label>School Name</label>
+                  <input type="text" name="school_name" value="<%= settings && settings.school_name ? settings.school_name : '' %>" autocomplete="off" placeholder="e.g. JK Academy Public School">
+                </div>
+                <div class="form-group">
+                  <label>School Short Name</label>
+                  <input type="text" name="school_short_name" value="<%= settings && settings.school_short_name ? settings.school_short_name : '' %>" autocomplete="off" placeholder="e.g. JK Academy">
+                </div>
+                <div class="form-group">
+                  <label>Board Name</label>
+                  <input type="text" name="board_name" value="<%= settings && settings.board_name ? settings.board_name : '' %>" autocomplete="off" placeholder="e.g. CBSE">
+                </div>
+                <div class="form-group">
+                  <label>Affiliation No.</label>
+                  <input type="text" name="affiliation_no" value="<%= settings && settings.affiliation_no ? settings.affiliation_no : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>School Code</label>
+                  <input type="text" name="school_code" value="<%= settings && settings.school_code ? settings.school_code : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>UDISE Code</label>
+                  <input type="text" name="udise_code" value="<%= settings && settings.udise_code ? settings.udise_code : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Established Year</label>
+                  <input type="text" name="established_year" value="<%= settings && settings.established_year ? settings.established_year : '' %>" inputmode="numeric" autocomplete="off" placeholder="e.g. 2010">
+                </div>
+                <div class="form-group">
+                  <label>Timezone</label>
+                  <input type="text" name="timezone" value="<%= settings && settings.timezone ? settings.timezone : '' %>" autocomplete="off" placeholder="e.g. Asia/Kolkata">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>School Motto</label>
+                  <textarea name="school_motto" placeholder="A short school motto or mission statement"><%= settings && settings.school_motto ? settings.school_motto : '' %></textarea>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3 class="settings-section-title">Contact & Address</h3>
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="settings-section-content">
+              <div class="settings-grid">
+                <div class="form-group">
+                  <label>Office Phone</label>
+                  <input type="text" name="school_office_phone" value="<%= settings && settings.school_office_phone ? settings.school_office_phone : '' %>" autocomplete="off" placeholder="e.g. +91 98765 43210">
+                </div>
+                <div class="form-group">
+                  <label>Website URL</label>
+                  <input type="text" name="school_website_url" value="<%= settings && settings.school_website_url ? settings.school_website_url : '' %>" autocomplete="off" placeholder="https://school.edu">
+                </div>
+                <div class="form-group">
+                  <label>Contact Email</label>
+                  <input type="email" name="contact_email" value="<%= settings && settings.contact_email ? settings.contact_email : '' %>" autocomplete="off" placeholder="e.g. contact@school.com">
+                </div>
+                <div class="form-group">
+                  <label>Contact Phone</label>
+                  <input type="text" name="contact_phone" value="<%= settings && settings.contact_phone ? settings.contact_phone : '' %>" autocomplete="off" placeholder="e.g. +1234567890">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>School Address</label>
+                  <textarea name="school_address" placeholder="Street address or campus address"><%= settings && settings.school_address ? settings.school_address : '' %></textarea>
+                </div>
+                <div class="form-group">
+                  <label>City</label>
+                  <input type="text" name="city" value="<%= settings && settings.city ? settings.city : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>State</label>
+                  <input type="text" name="state" value="<%= settings && settings.state ? settings.state : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Country</label>
+                  <input type="text" name="country" value="<%= settings && settings.country ? settings.country : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Pincode</label>
+                  <input type="text" name="pincode" value="<%= settings && settings.pincode ? settings.pincode : '' %>" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3 class="settings-section-title">Principal</h3>
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="settings-section-content">
+              <div class="settings-grid">
+                <div class="form-group">
+                  <label>Principal Name</label>
+                  <input type="text" name="principal_name" value="<%= settings && settings.principal_name ? settings.principal_name : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Principal Email</label>
+                  <input type="email" name="principal_email" value="<%= settings && settings.principal_email ? settings.principal_email : '' %>" autocomplete="off">
+                </div>
+                <div class="form-group">
+                  <label>Principal Phone</label>
+                  <input type="text" name="principal_phone" value="<%= settings && settings.principal_phone ? settings.principal_phone : '' %>" autocomplete="off">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="settings-section">
+            <div class="settings-section-header">
+              <h3 class="settings-section-title">Branding Assets</h3>
+              <span class="accordion-chevron">▼</span>
+            </div>
+            <div class="settings-section-content">
+              <p class="asset-note">Main logo, report card logo, favicon, stamp, and principal signature are stored as tenant-scoped uploads. Existing portal logo behavior is preserved.</p>
+              <div class="asset-grid" style="margin-top: 16px;">
+              <div class="asset-card">
+                <div class="asset-preview">
+                  <% if (settings && settings.logo_url) { %>
+                    <img src="<%= settings.logo_url %>" alt="Portal Logo">
+                  <% } else { %>
+                    <span>No portal logo</span>
+                  <% } %>
+                </div>
+                <div class="asset-upload-zone">
+                  <label class="form-group" style="margin: 0;">
+                    <span style="display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.5px;">Portal Logo</span>
+                    <input class="asset-upload-input" type="file" name="logo" id="logo-input" accept="image/*" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                  </label>
+                  <span id="logo-filename" class="logo-filename-text">Click or drag logo here</span>
+                  <span class="asset-note">Recommended: 512x512 or wide transparent logo. Max 2MB.</span>
+                  <% if (settings && settings.logo_url) { %>
+                    <label class="asset-remove-btn">
+                      <input type="checkbox" name="remove_logo" value="1" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                      Remove portal logo
+                    </label>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="asset-card">
+                <div class="asset-preview">
+                  <% if (settings && settings.report_card_logo_url) { %>
+                    <img src="<%= settings.report_card_logo_url %>" alt="Report Card Logo">
+                  <% } else if (settings && settings.logo_url) { %>
+                    <img src="<%= settings.logo_url %>" alt="Fallback Logo">
+                  <% } else { %>
+                    <span>No report card logo</span>
+                  <% } %>
+                </div>
+                <div class="asset-upload-zone">
+                  <label class="form-group" style="margin: 0;">
+                    <span style="display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.5px;">Report Card Logo</span>
+                    <input class="asset-upload-input" type="file" name="report_card_logo" id="report-card-logo-input" accept="image/*" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                  </label>
+                  <span id="report-card-logo-filename" class="logo-filename-text">Click or drag report card logo here</span>
+                  <span class="asset-note">Used in official report cards when available.</span>
+                  <% if (settings && settings.report_card_logo_url) { %>
+                    <label class="asset-remove-btn">
+                      <input type="checkbox" name="remove_report_card_logo" value="1" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                      Remove report card logo
+                    </label>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="asset-card">
+                <div class="asset-preview">
+                  <% if (settings && settings.favicon_url) { %>
+                    <img src="<%= settings.favicon_url %>" alt="Favicon">
+                  <% } else { %>
+                    <span>No favicon</span>
+                  <% } %>
+                </div>
+                <div class="asset-upload-zone">
+                  <label class="form-group" style="margin: 0;">
+                    <span style="display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.5px;">Favicon</span>
+                    <input class="asset-upload-input" type="file" name="favicon" id="favicon-input" accept="image/*" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                  </label>
+                  <span id="favicon-filename" class="logo-filename-text">Click or drag favicon here</span>
+                  <span class="asset-note">Recommended: square image, rasterized to PNG for browser support.</span>
+                  <% if (settings && settings.favicon_url) { %>
+                    <label class="asset-remove-btn">
+                      <input type="checkbox" name="remove_favicon" value="1" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                      Remove favicon
+                    </label>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="asset-card">
+                <div class="asset-preview">
+                  <% if (settings && settings.school_stamp_url) { %>
+                    <img src="<%= settings.school_stamp_url %>" alt="School Stamp">
+                  <% } else { %>
+                    <span>No school stamp</span>
+                  <% } %>
+                </div>
+                <div class="asset-upload-zone">
+                  <label class="form-group" style="margin: 0;">
+                    <span style="display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.5px;">School Stamp</span>
+                    <input class="asset-upload-input" type="file" name="school_stamp" id="school-stamp-input" accept="image/*" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                  </label>
+                  <span id="school-stamp-filename" class="logo-filename-text">Click or drag school stamp here</span>
+                  <span class="asset-note">Used on official report cards and printouts.</span>
+                  <% if (settings && settings.school_stamp_url) { %>
+                    <label class="asset-remove-btn">
+                      <input type="checkbox" name="remove_school_stamp" value="1" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                      Remove school stamp
+                    </label>
+                  <% } %>
+                </div>
+              </div>
+
+              <div class="asset-card">
+                <div class="asset-preview">
+                  <% if (settings && settings.principal_signature_url) { %>
+                    <img src="<%= settings.principal_signature_url %>" alt="Principal Signature">
+                  <% } else { %>
+                    <span>No principal signature</span>
+                  <% } %>
+                </div>
+                <div class="asset-upload-zone">
+                  <label class="form-group" style="margin: 0;">
+                    <span style="display: block; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); text-transform: uppercase; letter-spacing: 0.5px;">Principal Signature</span>
+                    <input class="asset-upload-input" type="file" name="principal_signature" id="principal-signature-input" accept="image/*" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                  </label>
+                  <span id="principal-signature-filename" class="logo-filename-text">Click or drag principal signature here</span>
+                  <span class="asset-note">Rendered inside the report card principal signature block.</span>
+                  <% if (settings && settings.principal_signature_url) { %>
+                    <label class="asset-remove-btn">
+                      <input type="checkbox" name="remove_principal_signature" value="1" <%= !isBrandingEnabled ? 'disabled' : '' %>>
+                      Remove principal signature
+                    </label>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div id="save-button-container" class="save-button-container">
+            <button type="submit" class="btn-submit-custom">
+              Save School Profile
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</main>
+
+<script>
+  const fileInputs = [
+    ['logo-input', 'logo-filename', 'Click or drag logo here'],
+    ['report-card-logo-input', 'report-card-logo-filename', 'Click or drag report card logo here'],
+    ['favicon-input', 'favicon-filename', 'Click or drag favicon here'],
+    ['school-stamp-input', 'school-stamp-filename', 'Click or drag school stamp here'],
+    ['principal-signature-input', 'principal-signature-filename', 'Click or drag principal signature here']
+  ];
+
+  fileInputs.forEach(([inputId, outputId, fallback]) => {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+
+    input.addEventListener('change', function(e) {
+      const fileName = e.target.files.length > 0 ? e.target.files[0].name : fallback;
+      const filenameEl = document.getElementById(outputId);
+      if (filenameEl) {
+        filenameEl.textContent = fileName;
+        filenameEl.style.color = e.target.files.length > 0 ? '#fff' : '';
+      }
+    });
+  });
+
+  const settingsForm = document.getElementById('settingsForm');
+  if (settingsForm) {
+    settingsForm.addEventListener('submit', function() {
+      const btn = this.querySelector('button[type="submit"]');
+      if (btn) {
+        btn.innerHTML = '⏳ Saving...';
+        setTimeout(() => { btn.disabled = true; }, 10);
+      }
+    });
+  }
+
+  // Accordion toggle behavior
+  const accordionSections = document.querySelectorAll('.settings-section');
+  accordionSections.forEach((section, index) => {
+    const header = section.querySelector('.settings-section-header');
+    if (!header) return;
+
+    // Set first section active by default
+    if (index === 0) {
+      section.classList.add('active');
+    }
+
+    header.addEventListener('click', () => {
+      const isActive = section.classList.contains('active');
+      
+      // Close all sections
+      accordionSections.forEach(s => s.classList.remove('active'));
+      
+      // Open this section if it was not already active
+      if (!isActive) {
+        section.classList.add('active');
+      }
+    });
+  });
+
+</script>
+<%- include('../partials/footer') %>

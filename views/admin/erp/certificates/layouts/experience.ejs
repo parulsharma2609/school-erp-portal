@@ -1,0 +1,11 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName || 'Staff Member' %></span>
+(Employee Ref: <span class="hl"><%= data.recipientId || '—' %></span>)
+has served at this institution as a teacher, teaching
+<span class="hl"><%= data.subjects || '—' %></span>,
+from <span class="hl"><%= data.joiningDate ? new Date(data.joiningDate).toLocaleDateString('en-IN') : '—' %></span>
+to <span class="hl"><%= data.relievingDate ? new Date(data.relievingDate).toLocaleDateString('en-IN') : '—' %></span>.
+During this tenure, he/she was found to be dedicated, knowledgeable, and professional.
+We wish him/her the very best in future endeavors.
+This certificate is issued upon request.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

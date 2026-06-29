@@ -1,0 +1,10 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that this institution has
+<span class="hl">No Objection</span>
+to <span class="hl"><%= data.recipientName %></span>
+<% if (data.purpose) { %>for the purpose of <span class="hl"><%= data.purpose %></span><% } %>.
+<% if (data.className) { %>He/She is currently enrolled in Class <span class="hl"><%= data.className %></span> at this institution.<% } %>
+<% if (data.designation) { %>He/She is employed as <span class="hl"><%= data.designation %></span> at this institution.<% } %>
+This No Objection Certificate is issued in good faith based on the records available with this institution
+and shall be valid for the stated purpose only.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

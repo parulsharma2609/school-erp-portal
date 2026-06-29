@@ -1,0 +1,165 @@
+<%- include('../partials/head', { title: title }) %>
+<style>
+  
+  body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; overflow-x: hidden; }
+  .dashboard-container { max-width: 1000px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+  .hero-section { text-align: center; padding-top: 40px; padding-bottom: 32px; }
+  .hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+  .hero-desc { color: var(--slate-300); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+  
+  .premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 32px; box-sizing: border-box; margin-bottom: 32px; max-width: 100%; overflow-wrap: break-word; }
+  
+  .crud-form { display: flex; gap: 16px; align-items: stretch; margin-bottom: 32px; max-width: 100%; flex-wrap: wrap; }
+  .crud-form > * { min-width: 0; }
+  .crud-form input { flex: 1; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; }
+  .crud-form input:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .crud-form select { flex: 1; padding: 14px 16px; background: rgba(255, 255, 255, 0.05) url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") no-repeat right 14px center; background-size: 16px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .crud-form select:focus { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+  .crud-form .aos-select-wrapper { flex: 1; }
+  
+  .btn-custom { padding: 0 24px; height: 46px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; border: none; font-family: 'DM Sans', sans-serif; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;}
+  .btn-primary-custom { background: linear-gradient(135deg, var(--emerald-500), #06b6d4); color: #ffffff; font-weight: 700; border: none; box-shadow: 0 8px 24px rgba(16,185,129,0.30), 0 0 20px rgba(16,185,129,0.20); }
+  .btn-primary-custom:hover { background: linear-gradient(135deg, var(--emerald-400), #22d3ee); transform: translateY(-2px); }
+  .btn-neutral-custom { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+  .btn-neutral-custom:hover:not(:disabled) { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+  .btn-danger-custom { background: rgba(244, 63, 94, 0.15); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.3); }
+  .btn-danger-custom:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15); }
+  
+  .table { width: 100%; border-collapse: collapse; }
+  .table th, .table td { padding: 16px 20px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table th { font-weight: 700; color: var(--slate-300); text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
+  .table td { color: #f8fafc; font-size: 0.95rem; }
+  
+  .actions-cell { text-align: right; }
+  .action-buttons { display: inline-flex; gap: 8px; justify-content: flex-end; }
+  .actions-cell form { margin: 0; }
+  .actions-cell button { height: 38px; padding: 0 16px; font-size: 0.85rem; }
+  
+  @media (max-width: 768px) { 
+    .dashboard-container { padding: 0 16px; width: 100%; box-sizing: border-box; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 1.8rem; margin-bottom: 8px; }
+    .premium-glass { padding: 16px; width: 100%; box-sizing: border-box; border-radius: 16px; }
+    .crud-form { flex-direction: column; gap: 12px; width: 100%; box-sizing: border-box; }
+    .btn-custom { width: 100%; box-sizing: border-box; }
+    .table thead { display: none; } 
+    .table { display: block; width: 100%; min-width: 0 !important; box-sizing: border-box; }
+    .table tbody { display: flex; flex-direction: column; width: 100%; box-sizing: border-box; }
+    
+    .table tr {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255,255,255,0.03);
+      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 24px 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      width: auto;
+      align-self: stretch;
+      box-sizing: border-box;
+    }
+    
+    .table td, .actions-cell {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      text-align: center !important;
+      padding: 0;
+      border: none;
+    }
+
+    .table td:first-child {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      word-break: break-word;
+      margin-bottom: 16px;
+    }
+    
+    .actions-cell { margin: 0; }
+    
+    .action-buttons {
+      display: flex !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center !important;
+      gap: 12px !important;
+      width: 100% !important;
+      max-width: 100%;
+    }
+    
+    .action-buttons form, .action-buttons > button {
+      width: 100%;
+      max-width: 240px;
+      margin: 0 auto !important;
+    }
+    
+    .action-buttons button {
+      padding: 12px 16px;
+      height: auto;
+      font-size: 0.95rem;
+      width: 100%;
+      white-space: normal;
+      display: block;
+    }
+  }
+
+</style>
+<main class="page">
+  <%- include('../partials/nav') %>
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: locals.success, error: locals.error }) %>
+  </div>
+    
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">Manage Subjects</h1>
+    <p class="hero-desc">Create and organize the academic subjects for your portal.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="premium-glass">
+    <form action="/admin/subjects" method="POST" class="crud-form">
+        <select name="master_subject_id" required onchange="this.blur()">
+          <option value="">-- Select Master Subject --</option>
+          <% masterSubjects.forEach(ms => { %><option value="<%= ms.id %>"><%= ms.name %></option><% }) %>
+        </select>
+        <button type="submit" class="btn-custom btn-primary-custom">+ Add Subject</button>
+    </form>
+
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Subject Name</th>
+          <th style="width: 100px; text-align: right;">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% subjects.forEach(s => { %>
+          <tr>
+            <td style="font-weight: 500;"><%= s.subject_name %></td>
+            <td class="actions-cell">
+              <div class="action-buttons">
+              <% if (s.hasResults || s.hasContent) { %>
+                  <button type="button" class="btn-custom btn-danger-custom disabled" disabled title="Locked because student records or tests exist." style="opacity: 0.5; cursor: not-allowed;">Delete</button>
+              <% } else { %>
+                  <form id="delete-subject-<%= s.id %>" action="/admin/subjects/<%= s.id %>/delete" method="POST" onsubmit="return window.handleConfirmationSubmit(event, 'delete-subject-<%= s.id %>', 'Delete Subject', 'This will permanently remove the subject <%= s.subject_name %>. Please solve the math problem to confirm.', 'Delete');">
+                    <button type="submit" class="btn-custom btn-danger-custom">Delete</button>
+                  </form>
+              <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+        <% if (subjects.length === 0) { %><tr><td colspan="2" style="text-align: center; color: #94a3b8;">No subjects configured.</td></tr><% } %>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

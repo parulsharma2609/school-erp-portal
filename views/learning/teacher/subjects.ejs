@@ -1,0 +1,94 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <span class="hero-eyebrow">LEARNING PORTAL</span>
+            <h1 class="hero-title">Course Control Center</h1>
+            <p class="hero-desc">Manage chapters, materials, quizzes, and student progression seamlessly.</p>
+        </section>
+
+        <% if (assignedClasses.length === 0 || assignedSubjects.length === 0) { %>
+            <div class="empty-state">
+                <h3>No Subjects Assigned</h3>
+                <p>You are not assigned to any subjects. Please contact an administrator to get started.</p>
+            </div>
+        <% } else { %>
+            <div class="learning-grid">
+                <% assignedClasses.forEach(cls => { %>
+                    <div class="learning-class-card">
+                        <h2 class="class-title"><%= cls.class_name %></h2>
+                        <div class="subject-list">
+                            <% assignedSubjects.forEach(subject => { %>
+                                <a href="/learning/teacher/chapters/<%= cls.id %>/<%= subject.id %>" class="subject-link">
+                                    <div class="subject-info">
+                                        <span class="subject-name"><%= subject.subject_name %></span>
+                                        <% const stats = statsMap[cls.id] ? statsMap[cls.id][subject.id] : null; %>
+                                        <% if (stats && stats.total > 0) { %>
+                                            <div class="subject-stats">
+                                                <span class="badge badge-total"><%= stats.total %> Ch</span>
+                                                <% if (stats.ready > 0) { %><span class="badge badge-ready"><%= stats.ready %> Ready</span><% } %>
+                                                <% if (stats.missingQuiz > 0) { %><span class="badge badge-missing"><%= stats.missingQuiz %> No Quiz</span><% } %>
+                                                <% if (stats.empty > 0) { %><span class="badge badge-empty"><%= stats.empty %> Empty</span><% } %>
+                                            </div>
+                                        <% } %>
+                                    </div>
+                                    <span class="arrow">&rarr;</span>
+                                </a>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<style>
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.learning-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 24px;
+}
+
+.learning-class-card {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+}
+
+.class-title { font-size: 1.5rem; margin: 0 0 20px 0; padding-bottom: 16px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+.subject-list { display: flex; flex-direction: column; gap: 12px; }
+.subject-link { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; text-decoration: none; color: #e2e8f0; transition: all 0.2s ease; }
+.subject-name { font-weight: 600; display: block; margin-bottom: 6px; font-size: 1.05rem; }
+.subject-stats { display: flex; gap: 6px; flex-wrap: wrap; }
+.badge { font-size: 0.7rem; padding: 3px 6px; border-radius: 4px; font-weight: 600; border: 1px solid transparent; line-height: 1; }
+.badge-total { background: rgba(255,255,255,0.05); color: #94a3b8; border-color: rgba(255,255,255,0.1); }
+.badge-ready { background: rgba(16, 185, 129, 0.1); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
+.badge-missing { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border-color: rgba(245, 158, 11, 0.2); }
+.badge-empty { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
+.arrow { color: #94a3b8; font-weight: 600; font-size: 1.2rem; }
+.subject-link:hover { background: rgba(16, 185, 129, 0.1); transform: translateX(4px); border-color: rgba(16, 185, 129, 0.2); }
+.subject-link:hover .arrow { color: #6ee7b7; transform: translateX(4px); }
+</style>
+
+<%- include('../../partials/footer') %>

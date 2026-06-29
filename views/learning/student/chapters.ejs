@@ -1,0 +1,150 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <div style="margin-bottom: 16px;"><a href="/student/learning" class="back-link">&larr; Back to Subjects</a></div>
+            <span class="hero-eyebrow">STUDENT PORTAL</span>
+            <h1 class="hero-title"><%= subject.subject_name %> Chapters</h1>
+            <p class="hero-desc">Complete chapters sequentially to unlock the full course.</p>
+        </section>
+
+        <% if (chapters.length === 0) { %>
+            <div class="empty-state">
+                <h3>No Chapters Yet</h3>
+                <p>There are no chapters available for this subject yet.</p>
+            </div>
+        <% } else { %>
+            <div class="chapter-feed">
+                <% chapters.forEach((chapter, index) => { %>
+                    <div class="chapter-card <%= chapter.isLocked ? 'locked' : (chapter.isCompleted ? 'completed' : 'available') %>">
+                        <div class="chapter-status-bar"></div>
+                        <div class="chapter-content">
+                            <div class="chapter-header">
+                                <div>
+                                    <span class="chapter-number">Chapter <%= index + 1 %></span>
+                                    <h2 class="chapter-title"><%= chapter.title %></h2>
+                                </div>
+                                <div class="chapter-icon">
+                                    <% if (chapter.isLocked) { %>
+                                        🔒
+                                    <% } else if (chapter.isCompleted) { %>
+                                        ✅
+                                    <% } else { %>
+                                        📖
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <% if (chapter.description) { %>
+                                <p class="chapter-desc"><%= chapter.description %></p>
+                            <% } %>
+
+                            <div class="chapter-meta">
+                                <span class="meta-badge"><%= chapter.completedMaterials %> / <%= chapter.totalMaterials %> Materials</span>
+                                <% if (chapter.quizExists) { %>
+                                    <% if (chapter.quizPassed) { %>
+                                        <span class="meta-badge success">Quiz Passed (<%= chapter.quizScore %>%)</span>
+                                    <% } else if (chapter.materialsDone) { %>
+                                        <span class="meta-badge warning">Quiz Pending</span>
+                                    <% } else { %>
+                                        <span class="meta-badge muted">Quiz Locked</span>
+                                    <% } %>
+                                <% } %>
+                            </div>
+
+                            <div class="chapter-action">
+                                <% if (chapter.isLocked) { %>
+                                    <button class="btn-chapter locked" disabled>
+                                        Locked (Complete previous chapter)
+                                    </button>
+                                <% } else if (chapter.isCompleted) { %>
+                                    <a href="/student/learning/chapter/<%= chapter.id %>" class="btn-chapter completed">
+                                        Review Chapter
+                                    </a>
+                                <% } else { %>
+                                    <a href="/student/learning/chapter/<%= chapter.id %>" class="btn-chapter active">
+                                        <%= chapter.completedMaterials > 0 ? 'Continue Chapter' : 'Start Chapter' %> &rarr;
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</main>
+
+<style>
+.page-header { margin-bottom: 32px; max-width: 800px; margin-left: auto; margin-right: auto; }
+.page-header h1 { font-size: 2rem; margin-bottom: 8px; font-family: 'DM Serif Display', serif; }
+.page-subtitle { font-size: 1.1rem; color: var(--slate-400); max-width: 600px; }
+.back-link { display: inline-block; margin-bottom: 16px; color: #6ee7b7; text-decoration: none; font-weight: 600; }
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.back-link { display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease; }
+.back-link:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.3); }
+
+.chapter-feed { display: flex; flex-direction: column; gap: 20px; max-width: 800px; margin: 0 auto; padding-bottom: 64px; }
+.chapter-card { position: relative; background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; display: flex; transition: all 0.3s ease; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); }
+.chapter-card:hover { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); transform: translateY(-2px); }
+.chapter-status-bar { width: 6px; flex-shrink: 0; }
+.chapter-content { padding: 24px; flex: 1; display: flex; flex-direction: column; gap: 16px; }
+
+.chapter-card.completed { border-color: rgba(16, 185, 129, 0.25); background: rgba(16, 185, 129, 0.03); }
+.chapter-card.completed .chapter-status-bar { background: linear-gradient(to bottom, #10b981, #34d399); }
+.chapter-card.available { border-color: rgba(56, 189, 248, 0.3); background: rgba(14, 165, 233, 0.03); box-shadow: 0 8px 32px rgba(14, 165, 233, 0.15); }
+.chapter-card.available:hover { border-color: rgba(56, 189, 248, 0.5); box-shadow: 0 12px 40px rgba(14, 165, 233, 0.25); transform: translateY(-3px); }
+.chapter-card.available .chapter-status-bar { background: linear-gradient(to bottom, #3b82f6, #0ea5e9); }
+.chapter-card.locked { opacity: 0.8; background: rgba(255, 255, 255, 0.01); border-color: rgba(255, 255, 255, 0.04); box-shadow: none; }
+.chapter-card.locked:hover { transform: none; box-shadow: none; }
+.chapter-card.locked .chapter-status-bar { background: linear-gradient(to bottom, #475569, #334155); }
+
+.chapter-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.chapter-number { font-size: 0.8rem; text-transform: uppercase; font-weight: 700; color: var(--slate-400); letter-spacing: 1px; display: block; margin-bottom: 4px; }
+.chapter-title { margin: 0; font-size: 1.4rem; color: #fff; }
+.chapter-icon { font-size: 1.6rem; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+
+.chapter-desc { margin: 0; color: var(--slate-300); font-size: 0.95rem; line-height: 1.5; }
+
+.chapter-meta { display: flex; gap: 12px; flex-wrap: wrap; }
+.meta-badge { font-size: 0.75rem; padding: 5px 12px; border-radius: 6px; font-weight: 600; background: rgba(255,255,255,0.03); color: var(--slate-300); border: 1px solid rgba(255,255,255,0.05); }
+.meta-badge.success { background: rgba(16, 185, 129, 0.08); color: var(--emerald-400); border-color: rgba(16, 185, 129, 0.2); }
+.meta-badge.warning { background: rgba(245, 158, 11, 0.08); color: var(--amber-400); border-color: rgba(245, 158, 11, 0.2); }
+.meta-badge.muted { background: rgba(255,255,255,0.02); color: var(--slate-500); }
+
+.chapter-action { margin-top: 8px; }
+.btn-chapter { display: inline-block; width: 100%; text-align: center; padding: 14px; border-radius: 8px; font-weight: 600; text-decoration: none; transition: all 0.2s; border: none; font-size: 1rem; }
+.btn-chapter.active { background: linear-gradient(135deg, #3b82f6, #0284c7); color: #fff; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25); border: 1px solid rgba(59, 130, 246, 0.4); }
+.btn-chapter.active:hover { background: linear-gradient(135deg, #2563eb, #0369a1); box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4); }
+.btn-chapter.completed { background: rgba(16, 185, 129, 0.08); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.2); }
+.btn-chapter.completed:hover { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: #6ee7b7; }
+.btn-chapter.locked { background: rgba(255,255,255,0.03); color: var(--slate-500); cursor: not-allowed; }
+
+@media (max-width: 768px) {
+    .chapter-feed { gap: 16px; padding-bottom: 32px; }
+    .chapter-content { padding: 16px; gap: 12px; }
+    .chapter-header { flex-direction: column; gap: 8px; align-items: flex-start; }
+    .chapter-icon { align-self: flex-end; margin-top: -36px; font-size: 1.25rem; }
+    .chapter-title { font-size: 1.25rem; }
+    .chapter-meta { flex-direction: column; gap: 8px; }
+    .meta-badge { text-align: center; }
+    .btn-chapter { padding: 12px; font-size: 0.95rem; }
+}
+</style>
+
+<%- include('../../partials/footer') %>

@@ -1,0 +1,413 @@
+<%- include('../partials/head', { title: title }) %>
+
+<style>
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+  body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+  .dashboard-container { max-width: 1000px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+  .hero-section { text-align: center; padding-top: 40px; padding-bottom: 32px; }
+  .hero-eyebrow { color: var(--emerald-500); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+  .hero-desc { color: var(--slate-300); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+  .premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 32px; margin-bottom: 32px; }
+  .form-section-title { font-size: 1.25rem; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); }
+  .btn-custom { padding: 0 24px; height: 46px; border-radius: 10px; font-weight: 600; font-size: 0.95rem; cursor: pointer; transition: all 0.3s ease; border: none; font-family: 'DM Sans', sans-serif; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; }
+  .btn-primary-custom { background: var(--emerald-500); color: #fff; }
+  .btn-primary-custom:hover:not(:disabled) { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25); }
+  .btn-primary-custom:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  .file-upload-zone { border: 2px dashed rgba(255,255,255,0.2); padding: 40px; text-align: center; border-radius: 12px; background: rgba(255,255,255,0.02); cursor: pointer; transition: all 0.2s; position: relative; }
+  .file-upload-zone:hover { border-color: var(--emerald-400); background: rgba(255,255,255,0.05); }
+  .file-upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+  
+  .error-box { background: rgba(244, 63, 94, 0.1); border-left: 4px solid var(--danger); padding: 16px; border-radius: 8px; margin-top: 24px; }
+  .error-list { max-height: 250px; overflow-y: auto; margin-top: 12px; padding-right: 8px; }
+  .error-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.9rem; color: #fda4af; }
+  .error-item:last-child { border-bottom: none; }
+  
+  .summary-stats { display: flex; gap: 24px; margin-top: 24px; flex-wrap: wrap; }
+  .stat-box { background: rgba(255,255,255,0.05); padding: 16px 24px; border-radius: 12px; flex: 1; min-width: 150px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+  .stat-box.success-stat { border-color: rgba(16, 185, 129, 0.3); background: rgba(16, 185, 129, 0.05); }
+  .stat-box.error-stat { border-color: rgba(244, 63, 94, 0.3); background: rgba(244, 63, 94, 0.05); }
+  .stat-num { font-size: 2rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+  .stat-label { font-size: 0.85rem; color: var(--slate-400); text-transform: uppercase; font-weight: 600; }
+
+  .custom-details { background: rgba(255,255,255,0.02); border-radius: 6px; margin-bottom: 16px; transition: all 0.3s ease; }
+  .custom-details.student-details { border-left: 3px solid var(--emerald-500); }
+  .custom-details.teacher-details { border-left: 3px solid #8b5cf6; }
+  .custom-summary { padding: 12px 16px; color: #fff; font-size: 0.95rem; font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; user-select: none; }
+  .custom-summary::-webkit-details-marker { display: none; }
+  .custom-details[open] .summary-arrow { transform: rotate(180deg); }
+  .summary-arrow { transition: transform 0.3s ease; font-size: 0.75rem; color: var(--slate-400); }
+  .details-content { padding: 0 16px 12px 16px; }
+
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 24px; }
+  .tab-btn {
+    padding: 10px 24px;
+    border: none;
+    background: transparent;
+    color: var(--slate-400);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+  .tab-btn.active {
+    color: var(--emerald-400);
+    border-bottom-color: var(--emerald-400);
+  }
+  .tab-btn:hover:not(.active) { color: var(--slate-200); }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">Import Students CSV</h1>
+    <p class="hero-desc">Bulk create student accounts. Ensure your CSV matches the required format exactly.</p>
+    <div style="margin-top: 24px;">
+      <a href="/admin/students" class="btn-custom" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff;">&larr; Back to Users</a>
+    </div>
+  </section>
+
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-role="student" id="tabStudent">Students</button>
+      <button type="button" class="tab-btn" data-role="teacher" id="tabTeacher">Teachers</button>
+    </div>
+
+    <div class="premium-glass">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+        <div>
+          <h2 class="form-section-title" style="margin-bottom: 12px; border: none; padding: 0;">Step 1: Upload CSV</h2>
+          <p style="color: var(--slate-300); font-size: 0.95rem; margin: 0;">Upload a comma-separated values (.csv) file containing user data.</p>
+        </div>
+        <a id="downloadSampleLink" href="/admin/students/import/sample?role=student" class="btn-custom" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff;">⬇ Download Sample CSV</a>
+      </div>
+
+      <!-- Student UI Info -->
+      <div id="student-specific-ui">
+        <details class="custom-details student-details" id="classes-details" open>
+          <summary class="custom-summary">
+            Available Classes (<%= typeof classes !== 'undefined' && classes ? classes.length : 0 %>)
+            <span class="summary-arrow">▼</span>
+          </summary>
+          <div class="details-content">
+            <% if (typeof classes !== 'undefined' && classes && classes.length > 0) { %>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <% classes.forEach(c => { %>
+                  <span style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: var(--emerald-300); border: 1px solid rgba(255,255,255,0.1);"><%= c.class_name %></span>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <p style="margin: 0 0 8px 0; color: var(--slate-400); font-size: 0.85rem;">No classes found. Please create classes first.</p>
+            <% } %>
+            <p style="margin: 0; color: var(--slate-400); font-size: 0.85rem; line-height: 1.5;">
+              <em>Class names in the CSV must exactly match one of the classes listed above.</em>
+            </p>
+          </div>
+        </details>
+
+        <div style="margin-bottom: 12px; font-size: 0.85rem; color: var(--slate-400);">
+           <span style="color: var(--slate-300); font-weight: 600;">Username Example:</span> &lt;School Prefix&gt;-0001
+        </div>
+        <p style="color: var(--slate-300); font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px;">
+          Please ensure your CSV file follows the exact column structure shown below. 
+          <strong>Columns after 'password' are optional and may be left blank or removed entirely.</strong>
+        </p>
+        <div class="table-wrap" style="margin-bottom: 24px; font-size: 0.85rem;">
+          <table class="table-compact" style="min-width: 100%;">
+            <thead>
+              <tr>
+                <th>name</th><th>class_name</th><th>roll_number</th><th>username</th><th>password</th>
+                <th>Email <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Admission No. <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>APAAR ID <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Admission Date <br><small style="color: var(--slate-400); text-transform: none;">(YYYY-MM-DD)<br>(Optional)</small></th>
+                <th>DOB <br><small style="color: var(--slate-400); text-transform: none;">(YYYY-MM-DD)<br>(Optional)</small></th>
+                <th>Gender <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Blood Group <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Father Name <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Mother Name <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Guardian Phone <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Emergency Contact <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>Address <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>parul sharma</td><td>Nursery A</td><td>1</td><td style="font-family: monospace; color: var(--emerald-300);">&lt;School Prefix&gt;-0001</td><td>Password@123</td><td>parul@example.com</td><td>2026-0001</td><td></td><td>YYYY-MM-DD</td><td>YYYY-MM-DD</td><td>Male</td><td>O+</td><td>Ramesh sharma</td><td>Sita sharma</td><td>9997074411</td><td>9997074422</td><td>007, Main Street, New Delhi</td></tr>
+              <tr><td>Rahul Kumar</td><td>Nursery A</td><td>2</td><td style="font-family: monospace; color: var(--emerald-300);">&lt;School Prefix&gt;-0002</td><td>Rahul@123</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--slate-300); line-height: 1.5; margin-top: 12px; margin-bottom: 24px;">
+           <strong style="color: var(--danger);">Important:</strong> Dates must be entered in <code>YYYY-MM-DD</code> format.<br>
+           <strong>Examples:</strong> <code>2024-11-23</code>, <code>2018-08-17</code><br>
+           <strong>Do not use:</strong> <code>11/23/2024</code>, <code>23/11/2024</code>, <code>4/5/2024</code>
+         </p>
+      </div>
+
+      <!-- Teacher UI Info -->
+      <div id="teacher-specific-ui" style="display: none;">
+        <details class="custom-details teacher-details" id="subjects-details" open>
+          <summary class="custom-summary">
+            Available Subjects (<%= typeof subjects !== 'undefined' && subjects ? subjects.length : 0 %>)
+            <span class="summary-arrow">▼</span>
+          </summary>
+          <div class="details-content">
+            <% if (typeof subjects !== 'undefined' && subjects && subjects.length > 0) { %>
+              <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px;">
+                <% subjects.forEach(s => { %>
+                  <span style="background: rgba(255,255,255,0.05); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem; color: #c4b5fd; border: 1px solid rgba(255,255,255,0.1);"><%= s.subject_name %></span>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <p style="margin: 0 0 8px 0; color: var(--slate-400); font-size: 0.85rem;">No subjects found.</p>
+            <% } %>
+            <p style="margin: 0; color: var(--slate-400); font-size: 0.85rem; line-height: 1.5;">
+              <em>Subject names must match exactly. Separate multiple subjects with a pipe (<strong style="color: #fff;">|</strong>). Optional field.</em>
+            </p>
+          </div>
+        </details>
+
+        <div style="margin-bottom: 12px; font-size: 0.85rem; color: var(--slate-400);">
+           <span style="color: var(--slate-300); font-weight: 600;">Username Example:</span> &lt;School Prefix&gt;-parul.sharma
+        </div>
+        <p style="color: var(--slate-300); font-size: 0.95rem; line-height: 1.6; margin-bottom: 16px;">
+          Please ensure your CSV file follows the exact column structure shown below. 
+          <strong>Multiple subjects can be separated using the | character.</strong>
+        </p>
+        <div class="table-wrap" style="margin-bottom: 24px; font-size: 0.85rem;">
+          <table class="table-compact" style="min-width: 100%;">
+            <thead>
+              <tr>
+                <th>name</th>
+                <th>username</th>
+                <th>password</th>
+                <th>subjects <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+                <th>email <br><small style="color: var(--slate-400); text-transform: none;">(Optional)</small></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>parul sharma</td><td style="font-family: monospace; color: #c4b5fd;">&lt;School Prefix&gt;-parul.sharma</td><td>parul@123</td><td>Accountancy|Economics</td><td>parul.teacher@example.com</td></tr>
+              <tr><td>Vipul</td><td style="font-family: monospace; color: #c4b5fd;">&lt;School Prefix&gt;-vipul</td><td>Vipul@123</td><td></td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="file-upload-zone" id="dropZone">
+          <div style="font-size: 3rem; margin-bottom: 16px;">📁</div>
+          <h3 style="color: #fff; margin: 0 0 8px 0; font-size: 1.2rem;">Click or drag CSV file here</h3>
+          <p style="color: var(--slate-400); margin: 0; font-size: 0.9rem;" id="fileNameDisplay">Maximum file size: 10MB</p>
+          <input type="file" name="csv_file" id="csvFile" accept=".csv, text/csv">
+        </div>
+        <div style="margin-top: 24px; text-align: center;">
+          <button type="button" class="btn-custom btn-primary-custom" id="validateBtn" disabled>Validate Student CSV</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="premium-glass" id="previewSection" style="display: none;">
+      <h2 class="form-section-title" style="margin-bottom: 12px;">Step 2: Validation Results</h2>
+      
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="statTotal">-</div>
+          <div class="stat-label">Rows Found</div>
+        </div>
+        <div class="stat-box success-stat">
+          <div class="stat-num" id="statValid" style="color: var(--emerald-400);">-</div>
+          <div class="stat-label">Valid Rows</div>
+        </div>
+        <div class="stat-box error-stat">
+          <div class="stat-num" id="statInvalid" style="color: #fda4af;">-</div>
+          <div class="stat-label">Invalid Rows</div>
+        </div>
+      </div>
+
+      <div id="errorSection" class="error-box" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(244, 63, 94, 0.2); padding-bottom: 12px;">
+          <h4 style="margin: 0; color: #fda4af; font-size: 1.1rem;">Validation Errors Found</h4>
+          <a id="downloadErrorsBtn" href="#" style="color: #fda4af; font-size: 0.85rem; text-decoration: none; font-weight: 600;">⬇ Download Errors CSV</a>
+        </div>
+        <p style="margin: 12px 0 0 0; color: #fecdd3; font-size: 0.9rem;">You must fix all errors and re-upload the file. Partial imports are not allowed.</p>
+        <div class="error-list" id="errorList"></div>
+      </div>
+
+      <div id="successSection" style="display: none; background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--emerald-500); padding: 20px; border-radius: 8px; margin-top: 24px;">
+        <h4 style="margin: 0 0 8px 0; color: var(--emerald-400); font-size: 1.1rem;">All rows passed validation!</h4>
+        <p style="margin: 0; color: var(--slate-200); font-size: 0.95rem;">You can now proceed to import the students.</p>
+      </div>
+
+      <div style="margin-top: 32px; text-align: right;">
+        <button type="button" class="btn-custom btn-primary-custom" id="importBtn" style="display: none;">Import Users</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const csvFile = document.getElementById('csvFile');
+  const fileNameDisplay = document.getElementById('fileNameDisplay');
+  const validateBtn = document.getElementById('validateBtn');
+  const previewSection = document.getElementById('previewSection');
+  const importBtn = document.getElementById('importBtn');
+  let validDataCache = null;
+  let allErrorsCsvCache = null;
+  let currentRole = 'student';
+
+  // Mobile Collapse Setup
+  if (window.innerWidth <= 768) {
+    const classesDetails = document.getElementById('classes-details');
+    const subjectsDetails = document.getElementById('subjects-details');
+    if (classesDetails) classesDetails.removeAttribute('open');
+    if (subjectsDetails) subjectsDetails.removeAttribute('open');
+  }
+  document.title = 'Import Students CSV';
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      e.target.classList.add('active');
+      currentRole = e.target.dataset.role;
+      
+      document.getElementById('student-specific-ui').style.display = currentRole === 'student' ? 'block' : 'none';
+      document.getElementById('teacher-specific-ui').style.display = currentRole === 'teacher' ? 'block' : 'none';
+      document.getElementById('downloadSampleLink').href = `/admin/students/import/sample?role=${currentRole}`;
+      
+      // UX Polish: Dynamic Text Updates
+      const isTeacher = currentRole === 'teacher';
+      document.querySelector('.hero-title').textContent = isTeacher ? 'Import Teachers CSV' : 'Import Students CSV';
+      document.querySelector('.hero-desc').textContent = isTeacher 
+        ? 'Bulk create teacher accounts. Ensure your CSV matches the required format exactly.' 
+        : 'Bulk create student accounts. Ensure your CSV matches the required format exactly.';
+      document.title = isTeacher ? 'Import Teachers CSV' : 'Import Students CSV';
+
+      const vBtn = document.getElementById('validateBtn');
+      if (vBtn.textContent !== 'Validating...') {
+        vBtn.textContent = isTeacher ? 'Validate Teacher CSV' : 'Validate Student CSV';
+      }
+    });
+  });
+
+  csvFile.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+      const file = e.target.files[0];
+      fileNameDisplay.textContent = `Selected: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      fileNameDisplay.style.color = '#fff';
+      validateBtn.disabled = false;
+      previewSection.style.display = 'none';
+      validDataCache = null;
+      allErrorsCsvCache = null;
+    } else {
+      fileNameDisplay.textContent = 'Maximum file size: 10MB';
+      fileNameDisplay.style.color = 'var(--slate-400)';
+      validateBtn.disabled = true;
+    }
+  });
+
+  validateBtn.addEventListener('click', async () => {
+    if (!csvFile.files[0]) return;
+    validateBtn.disabled = true;
+    validateBtn.textContent = 'Validating...';
+    const formData = new FormData();
+    formData.append('csv_file', csvFile.files[0]);
+    formData.append('role', currentRole);
+    try {
+      const response = await fetch('/admin/students/import/validate', { method: 'POST', body: formData });
+      const data = await response.json();
+      previewSection.style.display = 'block';
+      previewSection.scrollIntoView({ behavior: 'smooth' });
+      if (data.success) {
+        document.getElementById('statTotal').textContent = data.totalProcessed;
+        document.getElementById('statValid').textContent = data.validCount;
+        document.getElementById('statInvalid').textContent = data.invalidCount;
+        const errorSection = document.getElementById('errorSection');
+        const successSection = document.getElementById('successSection');
+        if (data.invalidCount > 0) {
+          errorSection.style.display = 'block'; successSection.style.display = 'none'; importBtn.style.display = 'none'; validDataCache = null;
+          const errorList = document.getElementById('errorList'); errorList.innerHTML = '';
+          data.errors.forEach(err => { const item = document.createElement('div'); item.className = 'error-item'; item.innerHTML = `<strong>Row ${err.row}:</strong> ${err.errors.join('; ')}`; errorList.appendChild(item); });
+          if (data.errors.length < data.invalidCount) { const more = document.createElement('div'); more.className = 'error-item'; more.innerHTML = `<em>...and ${data.invalidCount - data.errors.length} more errors. Download CSV to see all.</em>`; errorList.appendChild(more); }
+          allErrorsCsvCache = "row,errors\n" + data.allErrorsCsv;
+        } else {
+          errorSection.style.display = 'none'; successSection.style.display = 'block'; importBtn.style.display = 'inline-flex'; validDataCache = data.validData;
+        }
+      } else { 
+        await window.showAlertModal({ title: 'Validation Failed', message: data.error || 'Unknown error', type: 'error' });
+        previewSection.style.display = 'none'; 
+      }
+    } catch (err) { 
+      console.error(err);
+      await window.showAlertModal({ title: 'Error', message: 'An error occurred during validation.', type: 'error' });
+    } finally { 
+      validateBtn.disabled = false; 
+      validateBtn.textContent = currentRole === 'teacher' ? 'Validate Teacher CSV' : 'Validate Student CSV'; 
+    }
+  });
+
+  document.getElementById('downloadErrorsBtn').addEventListener('click', (e) => { e.preventDefault(); if (!allErrorsCsvCache) return; const blob = new Blob([allErrorsCsvCache], { type: 'text/csv' }); const url = window.URL.createObjectURL(blob); const a = document.createElement('a'); a.setAttribute('hidden', ''); a.setAttribute('href', url); a.setAttribute('download', 'validation_errors.csv'); document.body.appendChild(a); a.click(); document.body.removeChild(a); });
+
+  importBtn.addEventListener('click', async () => {
+    if (!validDataCache || validDataCache.length === 0) return;
+    
+    const isConfirmed = await window.showConfirmModal({
+      title: 'Confirm Import',
+      message: `Are you sure you want to import ${validDataCache.length} ${currentRole}s?`,
+      confirmText: 'Import Users',
+      type: 'info'
+    });
+    
+    if (!isConfirmed) return;
+    
+    importBtn.disabled = true; importBtn.textContent = 'Importing...';
+    try {
+      console.log('[IMPORT] Starting request');
+      const response = await fetch('/admin/students/import/execute', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role: currentRole, students: validDataCache }) });
+      
+      console.log('[IMPORT] Response Status:', response.status);
+      console.log('[IMPORT] Response OK:', response.ok);
+      console.log('[IMPORT] Content-Type:', response.headers.get('content-type'));
+      
+      const rawText = await response.text();
+      console.log('[IMPORT] Raw Response:', rawText);
+      
+      const data = JSON.parse(rawText);
+      console.log('[IMPORT] Parsed Data:', data);
+      
+      if (data.success) { 
+        console.log('[IMPORT] Redirecting to students page');
+        window.location.href = '/admin/students?success=' + encodeURIComponent(data.message); 
+      } else { 
+        await window.showAlertModal({ title: 'Import Failed', message: data.error || 'Unknown error', type: 'error' });
+        importBtn.disabled = false; importBtn.textContent = 'Import Users'; 
+      }
+    } catch (err) { 
+      console.error('[IMPORT ERROR]', err);
+      console.error('[IMPORT ERROR MESSAGE]', err.message);
+      console.error('[IMPORT ERROR STACK]', err.stack);
+      await window.showAlertModal({ title: 'Error', message: 'An error occurred during import.', type: 'error' });
+      importBtn.disabled = false; importBtn.textContent = 'Import Users'; 
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

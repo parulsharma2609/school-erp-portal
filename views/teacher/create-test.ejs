@@ -1,0 +1,734 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Create Test' }) %>
+
+<link rel="stylesheet" href="/css/test-creator.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">TEACHER PORTAL</span>
+    <h1 class="hero-title">Create Online Test</h1>
+    <p class="hero-desc">Tests are attached to the current academic session: <strong><%= currentSession ? currentSession.session_name : 'Not Configured' %></strong>. Start and end time define when the test is available to students.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <form action="/teacher/test" method="POST" id="createTestForm">
+      <!-- Hidden timezone offset for accurate date processing in controller -->
+      <input type="hidden" id="tz_offset" name="tz_offset" value="0">
+
+      <!-- Restore Banner -->
+      <div id="draftBanner" style="display: none; background: rgba(59, 130, 246, 0.1); border-left: 4px solid #3b82f6; padding: 16px 20px; border-radius: 8px; margin-bottom: 24px; align-items: center; justify-content: space-between;">
+        <div>
+          <h4 style="margin: 0 0 4px 0; color: #93c5fd; font-family: 'DM Sans', sans-serif;">Unsaved draft found</h4>
+          <p style="margin: 0; color: var(--slate-300); font-size: 0.9rem;">We found an unsaved draft from your last session. Would you like to restore it?</p>
+        </div>
+        <div style="display: flex; gap: 12px;">
+          <button type="button" onclick="discardDraft()" style="background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Discard</button>
+          <button type="button" onclick="restoreDraft()" style="background: #3b82f6; color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;">Restore Draft</button>
+        </div>
+      </div>
+
+      <!-- Test Details Section -->
+      <div class="premium-glass">
+        <h2 class="form-section-title">Test Details</h2>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="title">Test Title *</label>
+            <input type="text" id="title" name="title" required placeholder="e.g. Mid-Term Physics Exam">
+          </div>
+          <div class="form-group">
+            <label for="assessment_type_id">Assessment Type *</label>
+            <select id="assessment_type_id" name="assessment_type_id" required>
+              <option value="">Select Assessment Type</option>
+              <% (assessmentTypes || []).forEach(type => { %>
+                <option value="<%= type.id %>"><%= type.name %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subject_id">Subject *</label>
+            <select id="subject_id" name="subject_id" required>
+              <option value="">Select Subject</option>
+              <% (subjects || []).forEach(subject => { %>
+                <option value="<%= subject.id %>"><%= subject.subject_name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Assigned Classes *</label>
+            <div class="custom-multiselect" id="classMultiSelect">
+              <div class="custom-multiselect-header <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %>" onclick="toggleClassDropdown(this)">
+                <span class="multiselect-selected-text">Select Classes</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </div>
+              <div class="custom-multiselect-dropdown">
+                <% (classes || []).forEach(cls => { %>
+                  <% const isChecked = (typeof selectedClassIds !== 'undefined' && selectedClassIds.includes(cls.id)); %>
+                  <label class="multiselect-option">
+                    <input type="checkbox" name="class_ids[]" value="<%= cls.id %>" <%= isChecked ? 'checked' : '' %> <%= typeof isLocked !== 'undefined' && isLocked ? 'disabled' : '' %> onchange="updateMultiselectHeader()">
+                    <span class="multiselect-option-text" title="<%= cls.class_name %>"><%= cls.class_name %></span>
+                  </label>
+                <% }) %>
+              </div>
+            </div>
+            <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem; text-transform: none; letter-spacing: normal;">Select one or more classes.</small>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="duration">Duration (Minutes) *</label>
+            <input type="number" id="duration" name="duration" required min="1" placeholder="e.g. 60" value="30">
+          </div>
+          <div class="form-group">
+            <label for="start_time">Start Time *</label>
+            <input type="datetime-local" id="start_time" name="start_time" required>
+          </div>
+        </div>
+        
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="form-group">
+            <label for="end_time">End Time *</label>
+            <input type="datetime-local" id="end_time" name="end_time" required>
+          </div>
+        </div>
+      </div>
+
+      <!-- Questions Section -->
+      <h2 class="form-section-title" style="margin-top: 40px;">Questions Setup</h2>
+      
+      <div id="questionsContainer">
+        <!-- Initial Question Card -->
+        <div class="premium-glass question-card">
+          <input type="hidden" name="questions[0][id]" value="">
+          <input type="hidden" name="questions[0][question_id]" value="">
+          <div class="q-header">
+            <h3 class="q-title">Question <span class="q-num-label">1</span></h3>
+            <button type="button" class="btn-remove" onclick="removeQuestion(this)">Remove</button>
+          </div>
+          
+          <div class="form-group" style="margin-bottom: 15px;">
+            <label>Question Type *</label>
+            <select name="questions[0][question_type]" class="question-type-select" onchange="toggleQuestionType(this)" required>
+              <option value="mcq">Multiple Choice (MCQ)</option>
+              <option value="true_false">True / False</option>
+              <option value="fill_blank">Fill in the Blanks</option>
+              <option value="numerical">Numerical</option>
+              <option value="assertion_reason">Assertion & Reason</option>
+              <option value="match_following">Match the Following</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Question Text *</label>
+            <textarea name="questions[0][question]" rows="2" placeholder="Enter the question text here..."></textarea>
+            <div class="image-upload-wrapper" style="margin-top: 10px; margin-bottom: 15px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--emerald-400); transition: all 0.2s;">
+                <span>🖼️ Add Question Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[0][image_url]" value="">
+            </div>
+          </div>
+          
+          <div class="assertion-reason-fields form-row" style="display: none; margin-bottom: 15px;">
+            <div class="form-group">
+              <label>Assertion (A) *</label>
+              <textarea name="questions[0][assertion_text]" rows="2" placeholder="Enter assertion..."></textarea>
+            </div>
+            <div class="form-group">
+              <label>Reason (R) *</label>
+              <textarea name="questions[0][reason_text]" rows="2" placeholder="Enter reason..."></textarea>
+            </div>
+          </div>
+
+          <div class="match-following-fields form-row" style="display: none; margin-bottom: 15px;">
+            <div class="form-group">
+              <label>Column A (Items) *</label>
+              <input type="text" name="questions[0][match_left][]" placeholder="1. First item" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_left][]" placeholder="2. Second item" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_left][]" placeholder="3. Third item" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_left][]" placeholder="4. Fourth item">
+            </div>
+            <div class="form-group">
+              <label>Column B (Matches) *</label>
+              <input type="text" name="questions[0][match_right][]" placeholder="A. First match" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_right][]" placeholder="B. Second match" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_right][]" placeholder="C. Third match" style="margin-bottom: 8px;">
+              <input type="text" name="questions[0][match_right][]" placeholder="D. Fourth match">
+            </div>
+          </div>
+
+          <div class="mcq-options options-grid">
+            <div class="form-group">
+              <label>Option A *</label>
+              <input type="text" name="questions[0][option_a]" placeholder="Option A text">
+              <div class="image-upload-wrapper" style="margin-top: 8px;">
+                <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                  <span>🖼️ Add Option Image</span>
+                  <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                </label>
+                <input type="hidden" name="questions[0][option_a_image_url]" value="">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Option B *</label>
+              <input type="text" name="questions[0][option_b]" placeholder="Option B text">
+              <div class="image-upload-wrapper" style="margin-top: 8px;">
+                <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                  <span>🖼️ Add Option Image</span>
+                  <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                </label>
+                <input type="hidden" name="questions[0][option_b_image_url]" value="">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Option C *</label>
+              <input type="text" name="questions[0][option_c]" placeholder="Option C text">
+              <div class="image-upload-wrapper" style="margin-top: 8px;">
+                <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                  <span>🖼️ Add Option Image</span>
+                  <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                </label>
+                <input type="hidden" name="questions[0][option_c_image_url]" value="">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Option D *</label>
+              <input type="text" name="questions[0][option_d]" placeholder="Option D text">
+              <div class="image-upload-wrapper" style="margin-top: 8px;">
+                <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                  <span>🖼️ Add Option Image</span>
+                  <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+                </label>
+                <input type="hidden" name="questions[0][option_d_image_url]" value="">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-bottom: 0;">
+            <div class="form-group correct-answer-container" style="margin-bottom: 0;">
+              <label class="main-correct-answer-label">Correct Answer *</label>
+              <div class="correct-answer-wrapper">
+                <select name="questions[0][correct_answer]" class="correct-answer-field" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;">
+                  <option value="">Select correct option</option>
+                  <option value="A">Option A</option>
+                  <option value="B">Option B</option>
+                  <option value="C">Option C</option>
+                  <option value="D">Option D</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label>Explanation (Optional)</label>
+              <input type="text" name="questions[0][explanation]" placeholder="Explain the correct answer">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Add Question Action -->
+      <button type="button" class="btn-outline-custom" onclick="addQuestion()">
+        <span>+</span> Add Another Question
+      </button>
+
+      <!-- Submit Action -->
+      <div class="action-footer">
+        <button type="submit" class="btn-submit-custom" id="submitBtn">
+          Save & Create Test
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Fullscreen Image Lightbox -->
+  <div id="imageLightbox" class="lightbox-overlay" onclick="closeImagePreview()" style="position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; cursor: zoom-out; opacity: 0; transition: opacity 0.2s;">
+    <span class="lightbox-close" style="position: absolute; top: 20px; right: 30px; font-size: 40px; color: #fff; cursor: pointer; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.5);">&times;</span>
+    <img id="lightboxImg" src="" alt="Zoomed Image" style="max-width: 90%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); transform: scale(0.95); transition: transform 0.2s;">
+  </div>
+
+  <!-- Draft Indicator -->
+  <div id="draftIndicator" style="position: fixed; bottom: 24px; right: 24px; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(8px); border: 1px solid rgba(16, 185, 129, 0.3); padding: 8px 16px; border-radius: 50px; font-size: 0.85rem; color: #6ee7b7; display: none; align-items: center; gap: 8px; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">
+    <span style="width: 8px; height: 8px; background: #34d399; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px #34d399;"></span> Draft Saved
+  </div>
+</main>
+
+  <script>
+    // Multiselect Dropdown Logic
+    function toggleClassDropdown(headerEl) {
+      if (headerEl.classList.contains('disabled')) return;
+      const multiselect = headerEl.closest('.custom-multiselect');
+      multiselect.classList.toggle('open');
+      const icon = headerEl.querySelector('svg');
+      if (multiselect.classList.contains('open')) {
+        icon.style.transform = 'rotate(180deg)';
+      } else {
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function updateMultiselectHeader() {
+      const container = document.getElementById('classMultiSelect');
+      if (!container) return;
+      const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+      const headerText = container.querySelector('.multiselect-selected-text');
+      
+      if (checkboxes.length === 0) {
+        headerText.textContent = 'Select Classes';
+      } else if (checkboxes.length === 1) {
+        headerText.textContent = checkboxes[0].nextElementSibling.textContent;
+      } else if (checkboxes.length <= 3) {
+        const names = Array.from(checkboxes).map(cb => cb.nextElementSibling.textContent);
+        headerText.textContent = names.join(', ');
+      } else {
+        headerText.textContent = `${checkboxes.length} classes selected`;
+      }
+    }
+
+    document.addEventListener('click', function(event) {
+      const multiselect = document.getElementById('classMultiSelect');
+      if (multiselect && !multiselect.contains(event.target)) {
+        multiselect.classList.remove('open');
+        const icon = multiselect.querySelector('.custom-multiselect-header svg');
+        if(icon) icon.style.transform = 'rotate(0deg)';
+      }
+    });
+
+    // Automatically set the timezone offset for backend parsing
+    document.addEventListener('DOMContentLoaded', () => {
+      const tzOffsetInput = document.getElementById('tz_offset');
+      if (tzOffsetInput) {
+        tzOffsetInput.value = new Date().getTimezoneOffset();
+      }
+      updateMultiselectHeader();
+    });
+
+    // Question Management Logic
+    function getQuestionHTML(index, qNum) {
+      return `
+        <div class="q-header">
+          <h3 class="q-title">Question <span class="q-num-label">${qNum}</span></h3>
+          <button type="button" class="btn-remove" onclick="removeQuestion(this)">Remove</button>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 15px;">
+          <label>Question Type *</label>
+          <select name="questions[${index}][question_type]" class="question-type-select" onchange="toggleQuestionType(this)" required>
+            <option value="mcq">Multiple Choice (MCQ)</option>
+            <option value="true_false">True / False</option>
+            <option value="fill_blank">Fill in the Blanks</option>
+            <option value="numerical">Numerical</option>
+            <option value="assertion_reason">Assertion & Reason</option>
+            <option value="match_following">Match the Following</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Question Text *</label>
+          <textarea name="questions[${index}][question]" rows="2" placeholder="Enter the question text here..."></textarea>
+          <div class="image-upload-wrapper" style="margin-top: 10px; margin-bottom: 15px;">
+            <label class="file-upload-btn" style="display: inline-block; padding: 8px 16px; background: rgba(255,255,255,0.05); border: 1px dashed rgba(255,255,255,0.2); border-radius: 8px; cursor: pointer; font-size: 0.85rem; color: var(--emerald-400); transition: all 0.2s;">
+              <span>🖼️ Add Question Image</span>
+              <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+            </label>
+            <input type="hidden" name="questions[${index}][image_url]" value="">
+          </div>
+        </div>
+        
+        <div class="assertion-reason-fields form-row" style="display: none; margin-bottom: 15px;">
+          <div class="form-group">
+            <label>Assertion (A) *</label>
+            <textarea name="questions[${index}][assertion_text]" rows="2" placeholder="Enter assertion..."></textarea>
+          </div>
+          <div class="form-group">
+            <label>Reason (R) *</label>
+            <textarea name="questions[${index}][reason_text]" rows="2" placeholder="Enter reason..."></textarea>
+          </div>
+        </div>
+
+        <div class="match-following-fields form-row" style="display: none; margin-bottom: 15px;">
+          <div class="form-group">
+            <label>Column A (Items) *</label>
+            <input type="text" name="questions[${index}][match_left][]" placeholder="1. First item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="2. Second item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="3. Third item" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_left][]" placeholder="4. Fourth item">
+          </div>
+          <div class="form-group">
+            <label>Column B (Matches) *</label>
+            <input type="text" name="questions[${index}][match_right][]" placeholder="A. First match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="B. Second match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="C. Third match" style="margin-bottom: 8px;">
+            <input type="text" name="questions[${index}][match_right][]" placeholder="D. Fourth match">
+          </div>
+        </div>
+
+        <div class="mcq-options options-grid">
+          <div class="form-group">
+            <label>Option A *</label>
+            <input type="text" name="questions[${index}][option_a]" placeholder="Option A text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_a_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option B *</label>
+            <input type="text" name="questions[${index}][option_b]" placeholder="Option B text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_b_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option C *</label>
+            <input type="text" name="questions[${index}][option_c]" placeholder="Option C text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_c_image_url]" value="">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Option D *</label>
+            <input type="text" name="questions[${index}][option_d]" placeholder="Option D text">
+            <div class="image-upload-wrapper" style="margin-top: 8px;">
+              <label class="file-upload-btn" style="display: inline-block; padding: 6px 12px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 6px; cursor: pointer; font-size: 0.75rem; color: var(--slate-300); transition: all 0.2s;">
+                <span>🖼️ Add Option Image</span>
+                <input type="file" accept="image/*" style="display: none;" onchange="uploadQuestionImage(event, this)">
+              </label>
+              <input type="hidden" name="questions[${index}][option_d_image_url]" value="">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom: 0;">
+          <div class="form-group correct-answer-container" style="margin-bottom: 0;">
+            <label class="main-correct-answer-label">Correct Answer *</label>
+            <div class="correct-answer-wrapper">
+              <select name="questions[${index}][correct_answer]" class="correct-answer-field" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;">
+                <option value="">Select correct option</option>
+                <option value="A">Option A</option>
+                <option value="B">Option B</option>
+                <option value="C">Option C</option>
+                <option value="D">Option D</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label>Explanation (Optional)</label>
+            <input type="text" name="questions[${index}][explanation]" placeholder="Explain the correct answer">
+          </div>
+        </div>
+      `;
+    }
+
+    function addQuestion() {
+      const container = document.getElementById('questionsContainer');
+      const qDiv = document.createElement('div');
+      const index = Date.now(); // Unique index to prevent payload collisions on removal
+      const qNum = container.children.length + 1;
+
+      qDiv.className = 'premium-glass question-card';
+      qDiv.innerHTML = `<input type="hidden" name="questions[${index}][id]" value=""><input type="hidden" name="questions[${index}][question_id]" value="">` + getQuestionHTML(index, qNum);
+      
+      container.appendChild(qDiv);
+      updateQuestionNumbers();
+      
+      // Scroll to the newly added question slightly offset for top navigation
+      window.scrollTo({
+        top: qDiv.getBoundingClientRect().top + window.scrollY - 100,
+        behavior: 'smooth'
+      });
+    }
+
+    function removeQuestion(btn) {
+      const container = document.getElementById('questionsContainer');
+      if (container.children.length <= 1) {
+        if (window.showAlertModal) window.showAlertModal({ title: 'Action Denied', message: 'A test must contain at least one question.', type: 'warning' });
+        else alert("A test must contain at least one question.");
+        return;
+      }
+      btn.closest('.question-card').remove();
+      updateQuestionNumbers();
+    }
+
+    function updateQuestionNumbers() {
+      const labels = document.querySelectorAll('.q-num-label');
+      labels.forEach((lbl, i) => {
+        lbl.textContent = i + 1;
+      });
+    }
+
+    async function uploadQuestionImage(event, inputElement) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const wrapper = inputElement.closest('.image-upload-wrapper');
+      const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+      const labelSpan = wrapper.querySelector('.file-upload-btn span');
+      
+      const originalText = labelSpan.textContent;
+      labelSpan.textContent = '⏳ Uploading...';
+      inputElement.disabled = true;
+
+      const formData = new FormData();
+      formData.append('image', file);
+
+      const endpoint = window.location.pathname.startsWith('/teacher') 
+        ? '/teacher/upload-question-image' 
+        : '/admin/upload-question-image';
+
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: formData });
+        const data = await res.json();
+        
+        if (data.success) {
+          hiddenInput.value = data.url; 
+          
+          let previewImg = wrapper.querySelector('.img-preview');
+          let removeBtn = wrapper.querySelector('.remove-img-btn');
+
+          if (!previewImg) {
+            previewImg = document.createElement('img');
+            previewImg.className = 'img-preview zoomable-img';
+            const isOption = hiddenInput.name.includes('option');
+            const maxHeight = isOption ? '100px' : '140px';
+            
+            previewImg.style.cssText = `max-height: ${maxHeight}; max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;`;
+            previewImg.onclick = function() { openImagePreview(this.src); };
+            
+            removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'remove-img-btn';
+            removeBtn.innerHTML = '🗑️ Remove' + (isOption ? '' : ' Image');
+            removeBtn.style.cssText = `display: inline-block; margin-top: 8px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;`;
+            
+            removeBtn.onclick = function() { removeImage(this); };
+
+            wrapper.appendChild(previewImg);
+            wrapper.appendChild(removeBtn);
+          }
+
+          previewImg.src = data.url;
+          labelSpan.textContent = hiddenInput.name.includes('option') ? '🔄 Change Option Image' : '🔄 Change Question Image';
+        } else {
+          if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: data.error || 'Upload failed', type: 'error' });
+          else alert(data.error || 'Upload failed');
+          labelSpan.textContent = originalText;
+        }
+      } catch (err) {
+        console.error('Upload Error:', err);
+        if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: 'Upload failed. Try again.', type: 'error' });
+        else alert('Upload failed. Try again.');
+        labelSpan.textContent = originalText;
+      } finally {
+        inputElement.disabled = false;
+        inputElement.value = ''; 
+      }
+    }
+
+    function removeImage(btn) {
+      const wrapper = btn.closest('.image-upload-wrapper');
+      const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+      const previewImg = wrapper.querySelector('.img-preview');
+      const labelSpan = wrapper.querySelector('.file-upload-btn span');
+      
+      hiddenInput.value = '';
+      if (previewImg) previewImg.remove();
+      btn.remove();
+      labelSpan.textContent = hiddenInput.name.includes('option') ? '🖼️ Add Option Image' : '🖼️ Add Question Image';
+    }
+
+    function openImagePreview(src) {
+      const lb = document.getElementById('imageLightbox');
+      const img = document.getElementById('lightboxImg');
+      img.src = src;
+      lb.style.display = 'flex';
+      setTimeout(() => {
+        lb.style.opacity = '1';
+        img.style.transform = 'scale(1)';
+      }, 10);
+    }
+    
+    function closeImagePreview() {
+      const lb = document.getElementById('imageLightbox');
+      const img = document.getElementById('lightboxImg');
+      lb.style.opacity = '0';
+      img.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        lb.style.display = 'none';
+        img.src = '';
+      }, 200);
+    }
+
+    function toggleQuestionType(selectElement) {
+      const card = selectElement.closest('.question-card');
+      const mcqOptions = card.querySelector('.mcq-options');
+      const wrapper = card.querySelector('.correct-answer-wrapper');
+      const nameAttr = selectElement.name.replace('[question_type]', '[correct_answer]');
+      const formRow = card.querySelector('.correct-answer-container').closest('.form-row');
+      const mainLabel = card.querySelector('.main-correct-answer-label');
+      const arFields = card.querySelector('.assertion-reason-fields');
+      const mfFields = card.querySelector('.match-following-fields');
+      
+      if (selectElement.value === 'fill_blank') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <input type="text" name="${nameAttr}" class="correct-answer-field" placeholder="e.g. New Delhi, Delhi" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+          <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem;">Separate multiple acceptable answers with commas</small>
+        `;
+      } else if (selectElement.value === 'numerical') {
+        formRow.style.gridTemplateColumns = '1fr';
+        if(mainLabel) mainLabel.style.display = 'none';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Correct Answer *</label>
+              <input type="number" step="any" name="${nameAttr}" class="correct-answer-field" placeholder="Exact Answer (e.g. 9.8)" required style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Tolerance</label>
+              <input type="number" step="any" name="${nameAttr.replace('[correct_answer]', '[numerical_tolerance]')}" class="correct-answer-field" placeholder="Tolerance (e.g. 0.1)" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+              <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.75rem; line-height: 1.4;">Allows small variations.<br>Example: 9.8 &plusmn; 0.1 &rarr; accepted range: 9.7 to 9.9</small>
+            </div>
+            <div>
+              <label style="display: block; font-size: 0.85rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Unit (Optional)</label>
+              <input type="text" name="${nameAttr.replace('[correct_answer]', '[numerical_unit]')}" class="correct-answer-field" placeholder="e.g. m/s&sup2;" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: inherit;">
+            </div>
+          </div>
+        `;
+      } else if (selectElement.value === 'assertion_reason') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'grid';
+        if(mfFields) mfFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+            <option value="A">A. Both A and R are true and R is the correct explanation of A</option>
+            <option value="B">B. Both A and R are true but R is not the correct explanation of A</option>
+            <option value="C">C. A is true but R is false</option>
+            <option value="D">D. A is false but R is true</option>
+          </select>
+        `;
+      } else if (selectElement.value === 'match_following') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'grid';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">1 -> ?</option><option value="A">1 -> A</option><option value="B">1 -> B</option><option value="C">1 -> C</option><option value="D">1 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">2 -> ?</option><option value="A">2 -> A</option><option value="B">2 -> B</option><option value="C">2 -> C</option><option value="D">2 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">3 -> ?</option><option value="A">3 -> A</option><option value="B">3 -> B</option><option value="C">3 -> C</option><option value="D">3 -> D</option></select>
+            <select name="${nameAttr.replace('[correct_answer]', '[correct_match][]')}" class="correct-answer-field" required style="width: 100%; padding: 14px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;"><option value="">4 -> ?</option><option value="A">4 -> A</option><option value="B">4 -> B</option><option value="C">4 -> C</option><option value="D">4 -> D</option></select>
+          </div>
+        `;
+      } else if (selectElement.value === 'true_false') {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'none';
+        mcqOptions.style.display = 'none';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+            <option value="TRUE">True</option>
+            <option value="FALSE">False</option>
+          </select>
+        `;
+      } else {
+        formRow.style.gridTemplateColumns = '';
+        if(mainLabel) mainLabel.style.display = 'block';
+        if(arFields) arFields.style.display = 'none';
+        if(mfFields) mfFields.style.display = 'none';
+        mcqOptions.style.display = 'grid';
+        wrapper.innerHTML = `
+          <select name="${nameAttr}" class="correct-answer-field" style="width: 100%; padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff;" required>
+            <option value="">Select correct option</option>
+          <option value="A">Option A</option>
+          <option value="B">Option B</option>
+          <option value="C">Option C</option>
+          <option value="D">Option D</option>
+        `;
+      }
+    }
+
+    function addQuestionWithIndex(index) {
+      const container = document.getElementById('questionsContainer');
+      const qDiv = document.createElement('div');
+      const qNum = container.children.length + 1;
+      
+      qDiv.className = 'premium-glass question-card';
+      qDiv.innerHTML = 
+        `<input type="hidden" name="questions[${index}][id]" value="">
+         <input type="hidden" name="questions[${index}][question_id]" value="">` 
+        + getQuestionHTML(index, qNum);
+      container.appendChild(qDiv);
+    }
+
+    // Basic Submit State UX
+    document.getElementById('createTestForm').addEventListener('submit', function(e) {
+      this.setAttribute('data-submitting', 'true');
+      try { localStorage.removeItem('create_test_draft'); } catch(e) {}
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.innerHTML = 'Saving Test...';
+    });
+  </script>
+  <%- include('../partials/draft-manager') %>
+  <script>
+    initDraftManager({
+      formId: 'createTestForm',
+      storageKey: 'create_test_draft',
+      type: 'online_test',
+      onRestoreComplete: () => {
+        setTimeout(() => {
+          if (typeof window.restoreQuestionBankUI === 'function') {
+            window.restoreQuestionBankUI();
+          }
+          if (typeof window.syncAddedQuestionIds === 'function') {
+            window.syncAddedQuestionIds();
+          }
+          if (typeof window.applyQuestionLocks === 'function') {
+            window.applyQuestionLocks();
+          }
+          setTimeout(() => {
+            if (typeof window.syncAddedQuestionIds === 'function') {
+              window.syncAddedQuestionIds();
+            }
+            if (typeof window.applyQuestionLocks === 'function') {
+              window.applyQuestionLocks();
+            }
+          }, 250);
+        }, 300);
+      }
+    });
+  </script>
+<%- include('../partials/footer') %>

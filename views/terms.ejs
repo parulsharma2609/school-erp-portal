@@ -1,0 +1,51 @@
+<% const assetsObj = typeof assets !== 'undefined' ? assets : {}; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <meta name="description" content="Terms & Conditions for AcademyOS.">
+    <link rel="icon" href="<%= assetsObj.favicon || '/images/favicon.png' %>">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/landing.css">
+    <style>
+        .legal-content { max-width: 800px; margin: 160px auto 100px auto; padding: 40px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; backdrop-filter: blur(16px); }
+        .legal-content h1 { font-family: var(--font-heading); color: #fff; margin-bottom: 24px; font-size: 2.5rem; }
+        .legal-content h2 { font-family: var(--font-heading); color: #fff; margin: 32px 0 16px 0; font-size: 1.5rem; }
+        .legal-content p, .legal-content li { color: var(--text-muted); line-height: 1.7; margin-bottom: 16px; font-size: 1rem; }
+        .legal-content ul { padding-left: 20px; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <div class="bg-orbs-container">
+        <div class="bg-orb orb-1"></div><div class="bg-orb orb-2"></div>
+    </div>
+
+    <%- include('partials/landing-nav', { assetsObj }) %>
+
+    <div class="container">
+        <div class="legal-content">
+            <h1>Terms & Conditions</h1>
+            <p>Last updated: <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></p>
+            
+            <h2>1. Service Usage</h2>
+            <p>AcademyOS provides a multi-tenant cloud-based examination and learning management platform. By accessing and using our service, you agree to comply with and be bound by these terms. We reserve the right to modify or discontinue the service with notice.</p>
+
+            <h2>2. Account Responsibilities</h2>
+            <p>You are responsible for maintaining the confidentiality of your account credentials, limiting access to administrative accounts, and ensuring that all activities under your account comply with legal requirements. AcademyOS is not liable for unauthorized access stemming from negligent credential management.</p>
+            
+            <h2>3. Subscription Terms</h2>
+            <p>Access to premium features and limits is dictated by your selected subscription plan. Subscriptions are billed on a recurring basis as outlined at purchase. Exceeding your allotted student or teacher limits will restrict new user creation until the plan is upgraded.</p>
+            
+            <h2>4. Limitation of Liability</h2>
+            <p>AcademyOS provides the software "as is" and shall not be held liable for any direct, indirect, incidental, or consequential damages resulting from platform downtime, data loss, or other service interruptions.</p>
+            
+            <h2>5. Contact Information</h2>
+            <p>For questions or concerns regarding these terms, you can contact us at <a href="mailto:info@letsmakeit.in" style="color: var(--accent);">info@letsmakeit.in</a>.</p>
+        </div>
+    </div>
+
+    <%- include('partials/landing-footer') %>
+</body>
+</html>

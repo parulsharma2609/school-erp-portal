@@ -1,0 +1,269 @@
+<%- include('../../partials/head', { title: typeof title !== 'undefined' ? title : 'Report Card Terms' }) %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    margin-bottom: 32px;
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+    align-items: end;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    height: 48px;
+  }
+  .btn-submit-custom:hover { background: var(--emerald-400); }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+  .table-compact { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
+  .table-compact th { background: rgba(255,255,255,0.03); padding: 14px 16px; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-400); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table-compact td { padding: 14px 16px; font-size: 0.95rem; color: var(--slate-200); border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+  
+  .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+  .status-badge.active { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-badge.inactive { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .btn-outline-custom { background: transparent; color: var(--emerald-400); border: 1px dashed rgba(16, 185, 129, 0.4); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+  .btn-outline-custom:hover { background: rgba(16, 185, 129, 0.1); border-color: var(--emerald-500); }
+  .btn-remove { background: rgba(244, 63, 94, 0.1); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.25); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .btn-remove:hover { background: rgba(244, 63, 94, 0.2); }
+  
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;}
+  .modal-overlay.active { opacity: 1; display: flex; }
+
+</style>
+
+<main class="page">
+  <%- include('../../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <div style="margin-bottom: 16px;">
+      <a href="/admin/report-cards" style="display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease;">&larr; Back to Report Center</a>
+    </div>
+    <span class="hero-eyebrow">Setup & Configuration</span>
+    <h1 class="hero-title">Report Card Terms</h1>
+    <p class="hero-desc" style="color: var(--slate-300);">Define the academic terms or semesters for the current session: <strong><%= currentSession.session_name %></strong></p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="premium-glass">
+      <h2 class="form-section-title">Add Report Card Term</h2>
+      <form action="/admin/report-cards/terms" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Term Name *</label>
+            <input type="text" name="term_name" required placeholder="e.g. Term 1">
+          </div>
+          <div class="form-group">
+            <label>Display Order</label>
+            <input type="number" name="display_order" value="1" min="1">
+          </div>
+          <div class="form-group" style="align-self: end;">
+            <button type="submit" class="btn-submit-custom">+ Add Term</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="premium-glass">
+      <h2 class="form-section-title">Configured Terms</h2>
+      <div class="table-wrap">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Order</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (terms.length === 0) { %>
+              <tr><td colspan="4" style="text-align: center; padding: 24px; color: var(--slate-400);">No terms configured yet.</td></tr>
+            <% } else { %>
+              <% terms.forEach(term => { %>
+                <tr>
+                  <td style="font-weight: 600; color: <%= term.is_active ? '#fff' : 'var(--slate-400)' %>;"><%= term.term_name %></td>
+                  <td><%= term.display_order %></td>
+                  <td><span class="status-badge <%= term.is_active ? 'active' : 'inactive' %>"><%= term.is_active ? 'Active' : 'Inactive' %></span></td>
+                  <td style="text-align: right;">
+                    <div style="display: inline-flex; gap: 8px; justify-content: flex-end;">
+                      <button type="button" class="btn-outline-custom" onclick="openEditModal(<%= term.id %>, '<%= term.term_name.replace(/'/g, "\\'") %>', <%= term.display_order %>)">Edit</button>
+                      <form action="/admin/report-cards/terms/<%= term.id %>/toggle" method="POST" style="margin: 0;">
+                        <button type="submit" class="btn-outline-custom"><%= term.is_active ? 'Disable' : 'Enable' %></button>
+                      </form>
+                      <form action="/admin/report-cards/terms/<%= term.id %>/delete" method="POST" style="margin: 0;" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Confirm Deletion', message: 'Are you sure you want to delete this term?', type: 'error', confirmText: 'Delete' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to delete this term?'); }">
+                        <button type="submit" class="btn-remove">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="editModal" class="modal-overlay">
+  <div class="premium-glass" style="max-width: 500px; width: 90%; border-top: 4px solid var(--emerald-500); transform: scale(0.95); transition: transform 0.3s ease;">
+    <h2 class="form-section-title">Edit Term</h2>
+    <form id="editForm" method="POST">
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>Term Name *</label>
+        <input type="text" id="editName" name="term_name" required autocomplete="off">
+      </div>
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label>Display Order</label>
+        <input type="number" id="editOrder" name="display_order" min="1">
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;">
+        <button type="button" class="btn-outline-custom" style="padding: 12px 24px; margin: 0; width: auto;" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-submit-custom" style="width: auto; padding: 12px 24px; margin: 0;">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openEditModal(id, name, order) {
+    document.getElementById('editForm').action = '/admin/report-cards/terms/' + id + '/edit';
+    document.getElementById('editName').value = name;
+    document.getElementById('editOrder').value = order;
+    
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      modal.classList.add('active');
+      modal.querySelector('.premium-glass').style.transform = 'scale(1)';
+    }, 10);
+  }
+
+  function closeEditModal() {
+    const modal = document.getElementById('editModal');
+    modal.classList.remove('active');
+    modal.querySelector('.premium-glass').style.transform = 'scale(0.95)';
+    setTimeout(() => modal.style.display = 'none', 300);
+  }
+</script>
+
+<%- include('../../partials/footer') %>

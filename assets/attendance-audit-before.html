@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Before</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#0a1628;color:#fff;font-family:'DM Sans',sans-serif;padding:16px}
+.panel{margin-bottom:32px;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:16px}
+.tag{font-size:.7rem;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.hero-section{text-align:center;padding:24px 0}
+.hero-eyebrow{color:#10b981;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;font-size:.85rem;display:block;margin-bottom:8px}
+.hero-title{font-size:1.8rem;margin:0 0 8px}
+.hero-desc{color:#cbd5e1;font-size:.95rem;margin:0}
+.inline-actions{display:flex;justify-content:flex-end;margin-bottom:24px}
+.erp-actions-row{display:flex;justify-content:flex-end;margin-bottom:24px}
+.erp-actions-list{display:flex;gap:12px;flex-wrap:wrap}
+.btn-custom,.btn-outline-custom,.btn-primary-custom{padding:0 16px;height:42px;border-radius:10px;font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:#fff;text-decoration:none}
+.btn-primary-custom{background:#10b981;border-color:#10b981}
+.erp-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.erp-stat-card,.stat-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.05);border-radius:12px;padding:12px;text-align:center}
+.erp-stat-card.blue{border-top:3px solid #60a5fa}.erp-stat-card.green{border-top:3px solid #34d399}.stat-card.amber{border-top:3px solid #fbbf24}
+.stat-label{font-size:.75rem;color:#94a3b8;text-transform:uppercase}.stat-value{font-size:1.2rem;font-weight:700;margin-top:4px}
+.empty-state{text-align:center;padding:40px;border:1px dashed rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.02)}
+.inline-empty{text-align:center;padding:40px;color:#94a3b8;font-size:.9rem}
+</style></head><body>
+<h1 style="text-align:center;font-size:1rem;color:#94a3b8">BEFORE — Attendance Module Inconsistencies</h1>
+<div class="panel"><div class="tag">Edit — stat cards use stat-card + span</div><div class="erp-stats-grid">
+<div class="stat-card blue"><span class="stat-label">Class</span><span class="stat-value">10-A</span></div>
+<div class="stat-card green"><span class="stat-label">Date</span><span class="stat-value">Jun 24</span></div>
+<div class="stat-card amber"><span class="stat-label">Type</span><span class="stat-value">DAILY</span></div></div></div>
+<div class="panel"><div class="tag">Center/Reports — erp-stat-card + div</div><div class="erp-stats-grid">
+<div class="erp-stat-card green"><div class="stat-label">Present</div><div class="stat-value">29</div></div>
+<div class="erp-stat-card red"><div class="stat-label">Absent</div><div class="stat-value">0</div></div>
+<div class="erp-stat-card blue"><div class="stat-label">Attendance %</div><div class="stat-value">100</div></div></div></div>
+<div class="panel"><div class="tag">Import/Summary/Reports — inline action row</div><div class="inline-actions"><a class="btn-outline-custom">⬅️ Back to Register</a></div></div>
+<div class="panel"><div class="tag">Entry/Edit — erp-actions-row + erp-actions-list</div><div class="erp-actions-row"><div class="erp-actions-list"><a class="btn-outline-custom">Reports</a><a class="btn-primary-custom">Save</a></div></div></div>
+<div class="panel"><div class="tag">Entry — empty-state class</div><div class="empty-state"><div style="font-size:2rem">🏫</div><p>Select a class to load students.</p></div></div>
+<div class="panel"><div class="tag">Center/Reports — inline empty text</div><div class="inline-empty">No attendance records found matching the current filters.</div></div>
+</body></html>

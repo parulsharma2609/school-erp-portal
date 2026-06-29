@@ -1,0 +1,1127 @@
+<link rel="stylesheet" href="/css/erp.css?v=5">
+<style>
+  .erp-container {
+    display: flex;
+    gap: 24px;
+    max-width: 1150px;
+    margin: 40px auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+    align-items: start;
+  }
+
+  .erp-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 100px;
+    background: var(--glass-surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+
+  .erp-content {
+    flex-grow: 1;
+    min-width: 0;
+  }
+
+  .sidebar-header {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+
+  .sidebar-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--emerald-400);
+    letter-spacing: 0.5px;
+  }
+
+  .sidebar-section {
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    padding-bottom: 8px;
+  }
+
+  .sidebar-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    padding: 10px 16px;
+    margin: 8px 0;
+    user-select: none;
+    border-radius: 8px;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .sidebar-section-header:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .sidebar-section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--slate-400);
+    letter-spacing: 1px;
+    margin: 0;
+  }
+
+  .accordion-arrow {
+    font-size: 0.65rem;
+    color: var(--slate-400);
+    transition: transform 0.2s ease;
+  }
+
+  /* When collapsed, rotate arrow and hide content */
+  .sidebar-section.collapsed .accordion-arrow {
+    transform: rotate(-90deg);
+  }
+
+  .sidebar-section.collapsed .accordion-content {
+    display: none;
+  }
+
+  .sidebar-menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    color: var(--slate-300);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  .sidebar-link:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+  }
+
+  .sidebar-link.active {
+    background: rgba(16, 185, 129, 0.12) !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+    color: var(--emerald-400) !important;
+  }
+
+  .sidebar-link .icon {
+    font-size: 1.05rem;
+  }
+
+  .sidebar-link.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .sidebar-link.disabled:hover {
+    background: transparent;
+    color: var(--slate-400);
+  }
+
+  /* Sidebar Drawer Hamburger & Overlay */
+  .erp-hamburger-btn {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    background: rgba(16, 185, 129, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    border-radius: 8px;
+    color: var(--emerald-400);
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin: 0;
+    width: fit-content;
+    z-index: 99;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s ease;
+  }
+
+  .erp-hamburger-btn:hover {
+    background: rgba(16, 185, 129, 0.25);
+    color: #fff;
+  }
+
+  .erp-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 10001;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .erp-sidebar-overlay.active {
+    display: block;
+    opacity: 1;
+  }
+
+  .sidebar-close-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--slate-400);
+    font-size: 1.5rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+
+  .sidebar-close-btn:hover {
+    color: #fff;
+  }
+
+  /* Responsive styling */
+  @media (max-width: 1024px) {
+    .erp-hamburger-btn {
+      display: inline-flex;
+    }
+
+    .erp-sidebar {
+      position: fixed !important;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 260px;
+      height: 100vh !important;
+      height: 100dvh !important;
+      z-index: 10002 !important;
+      transform: translateX(-100%);
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+      overflow-y: auto !important;
+      border-radius: 0 !important;
+      border: none !important;
+      border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.5) !important;
+      margin: 0 !important;
+      padding: 24px 16px !important;
+      box-sizing: border-box !important;
+      background: linear-gradient(135deg, rgba(10, 22, 40, 0.98), rgba(15, 32, 39, 0.99)) !important;
+    }
+
+    .erp-sidebar.active {
+      transform: translateX(0) !important;
+    }
+
+    .sidebar-close-btn {
+      display: block;
+    }
+
+    .sidebar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .erp-container {
+      flex-direction: column;
+      gap: 20px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .erp-content {
+      width: 100% !important;
+      padding-bottom: 40px;
+    }
+  }
+
+  /* Table responsiveness containers rules */
+  .table-responsive, .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    border-radius: var(--radius-md);
+    border: var(--border);
+  }
+  
+  .table-responsive table, .table-wrap table {
+    min-width: max-content;
+  }
+
+  /* Grid/Layout responsive helpers */
+  .erp-grid-2col {
+    display: grid;
+    grid-template-columns: 1.8fr 1.2fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 1024px) {
+    .erp-grid-2col {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+
+  /* AcademyOS Hero Section Standardized */
+  .erp-container .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+    margin-bottom: 32px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+  
+  .erp-container .hero-eyebrow {
+    color: var(--emerald-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .erp-container .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  
+  .erp-container .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  @media (max-width: 640px) {
+    .erp-container .hero-section {
+      padding-top: 24px;
+      padding-bottom: 20px;
+    }
+    .erp-container .hero-title {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+    }
+    .erp-container .hero-desc {
+      font-size: 0.95rem;
+    }
+  }
+
+  /* Form controls & Dropdown styles */
+  .erp-container .form-group label, .erp-container .field label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  .erp-container .form-input,
+  .erp-container .form-group input,
+  .erp-container .field input,
+  .erp-container .dynamic-input {
+    width: 100%;
+    max-width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.06);
+    border: var(--border);
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .erp-container .form-input:focus,
+  .erp-container .form-group input:focus,
+  .erp-container .field input:focus,
+  .erp-container .dynamic-input:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.09);
+  }
+  
+
+  /* Standard Buttons */
+  .erp-container .btn-custom, 
+  .erp-container .btn-primary-custom, 
+  .erp-container .btn-outline-custom, 
+  .erp-container .btn-submit-custom {
+    padding: 0 24px;
+    height: 46px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    text-decoration: none;
+  }
+  
+  .erp-container .btn-primary-custom, 
+  .erp-container .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+  }
+  
+  .erp-container .btn-primary-custom:hover, 
+  .erp-container .btn-submit-custom:hover {
+    background: var(--emerald-400);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+  }
+  
+  .erp-container .btn-outline-custom {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
+  
+  .erp-container .btn-outline-custom:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .erp-container .btn-full-width { width: 100%; }
+
+  .erp-filter-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .erp-filter-actions .btn-primary-custom { flex: 1; }
+
+  .erp-filter-actions .btn-icon {
+    width: 46px;
+    flex-shrink: 0;
+    padding: 0;
+  }
+
+  .erp-btn-download { margin-top: 20px; }
+
+  .save-attendance-cta {
+    display: none;
+    padding: 8px 0 4px;
+  }
+
+  /* Stat & Metrics Cards */
+  .erp-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  
+  .erp-container .stat-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+    min-width: 0;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  
+  .erp-container .stat-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--slate-400);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: block;
+  }
+  
+  .erp-container .stat-value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin-top: 8px;
+    color: #fff;
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    white-space: normal;
+    word-break: break-word;
+    line-height: 1.2;
+  }
+  
+  @media (max-width: 1024px) {
+    .erp-stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  /* Table styles standard */
+  .erp-container .table-compact {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  
+  .erp-container .table-compact th {
+    background: rgba(255,255,255,0.03);
+    padding: 14px 16px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--slate-400);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  
+  .erp-container .table-compact td {
+    padding: 14px 16px;
+    font-size: 0.95rem;
+    color: var(--slate-200);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: middle;
+  }
+  
+  .erp-container .table-compact tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .erp-container .table-compact tr:hover td {
+    background: rgba(255,255,255,0.02);
+  }
+
+  /* Empty state */
+  .erp-container .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-color);
+    background: rgba(255,255,255,0.02);
+  }
+  
+  .erp-container .empty-state div {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  /* Card layouts */
+  .erp-container .premium-glass {
+    background: var(--glass-surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    box-sizing: border-box;
+  }
+
+  /* Mobile Stacked Student Cards for Daily Attendance */
+  @media (max-width: 768px) {
+    #studentGridPanel .table-responsive {
+      border: none;
+    }
+    
+    #studentGridPanel table, 
+    #studentGridPanel thead, 
+    #studentGridPanel tbody, 
+    #studentGridPanel tr, 
+    #studentGridPanel td {
+      display: block;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    
+    #studentGridPanel thead {
+      display: none;
+    }
+    
+    #studentTableBody tr {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    
+    #studentTableBody tr td {
+      padding: 6px 0;
+      border: none;
+      text-align: left;
+    }
+    
+    #studentTableBody tr td:first-child::before {
+      content: "Roll No: ";
+      font-weight: 700;
+      color: var(--slate-400);
+    }
+    
+    #studentTableBody tr td:last-child {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 8px;
+    }
+    
+    .segmented-control {
+      max-width: 100%;
+    }
+    
+    .segment-btn {
+      padding: 12px 0;
+      font-size: 0.8rem;
+    }
+  }
+
+  /* Actions helper layout */
+  .erp-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  
+  @media (max-width: 768px) {
+    .erp-actions-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .erp-actions-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .erp-dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    max-width: 600px;
+    margin: 0;
+  }
+  
+  @media (max-width: 1024px) {
+    .erp-dashboard-grid {
+      max-width: 100%;
+    }
+  }
+
+  .erp-actions-list {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  
+  @media (max-width: 768px) {
+    .erp-actions-list {
+      width: 100%;
+      gap: 8px;
+    }
+    .erp-actions-list a, .erp-actions-list button {
+      flex: 1 1 calc(50% - 8px);
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+      height: 42px;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+    }
+    .erp-actions-list button[type="submit"] {
+      flex: 1 1 100%;
+    }
+  }
+
+  /* Shared Unification Design System Classes */
+  .badge-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: var(--emerald-400);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.3px;
+    display: inline-block;
+  }
+  .badge-info {
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: var(--blue-400);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.3px;
+    display: inline-block;
+  }
+  .badge-warning {
+    background: rgba(251, 191, 36, 0.15);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    color: #fbbf24;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.3px;
+    display: inline-block;
+  }
+  .badge-danger {
+    background: rgba(244, 63, 94, 0.15);
+    border: 1px solid rgba(244, 63, 94, 0.3);
+    color: var(--danger);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.72rem;
+    letter-spacing: 0.3px;
+    display: inline-block;
+  }
+
+  .erp-card-module {
+    background: var(--glass-surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    box-sizing: border-box;
+    height: 100%;
+  }
+  .erp-card-module:hover {
+    transform: translateY(-4px);
+    border-color: rgba(16,185,129,.2);
+    box-shadow: 0 24px 72px rgba(0,0,0,.4), var(--glow-emerald);
+  }
+  
+  .erp-empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    border-radius: var(--radius);
+    border: 1px dashed var(--border-color);
+    background: rgba(255,255,255,0.02);
+    color: var(--slate-400);
+  }
+
+  .erp-stat-card {
+    background: var(--glass-surface);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 16px;
+    text-align: center;
+    box-sizing: border-box;
+  }
+  .erp-stat-card.green { border-top: 3px solid var(--emerald-400); }
+  .erp-stat-card.red { border-top: 3px solid var(--danger); }
+  .erp-stat-card.blue { border-top: 3px solid var(--blue-400); }
+  .erp-stat-card.amber { border-top: 3px solid var(--amber-400); }
+  .erp-stat-card.slate { border-top: 3px solid var(--slate-400); }
+
+  .erp-upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 28px 16px;
+    text-align: center;
+    background: rgba(0,0,0,0.12);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .erp-upload-zone:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--emerald-400);
+    box-shadow: var(--glow-emerald);
+  }
+
+  .erp-info-panel {
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+  .erp-info-panel.success { border-left: 4px solid var(--emerald-400); color: var(--emerald-300); }
+  .erp-info-panel.danger { border-left: 4px solid var(--danger); color: #ffa3b1; }
+  .erp-info-panel.info { border-left: 4px solid var(--blue-400); color: var(--blue-300); }
+
+  .erp-counter-strip {
+    background: var(--glass-surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: var(--border);
+    border-left: 4px solid var(--blue-400);
+    border-radius: var(--radius-md);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 16px;
+    font-size: 0.9rem;
+    box-sizing: border-box;
+  }
+
+  /* Accordion collapse */
+  .sidebar-section.collapsed .accordion-content {
+    display: none;
+  }
+  .sidebar-section.collapsed .accordion-arrow {
+    transform: rotate(-90deg);
+  }
+  
+  .sidebar-section-header {
+    cursor: pointer;
+  }
+  
+  .accordion-arrow {
+    transition: transform 0.2s;
+  }
+
+  /* Newly added central classes for pass */
+  .erp-card-title {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+    color: #fff;
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .erp-action-card {
+    background: var(--glass-surface);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 24px;
+    height: 100%;
+    box-sizing: border-box;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .erp-action-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(16,185,129,.2);
+    box-shadow: 0 24px 72px rgba(0,0,0,.4), var(--glow-emerald);
+  }
+
+  .erp-tab-btn {
+    padding: 10px 18px;
+    border: var(--border);
+    background: var(--glass-surface);
+    border-radius: var(--radius-sm);
+    color: var(--slate-400);
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.2s ease;
+  }
+  .erp-tab-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    color: #fff;
+  }
+  .erp-tab-btn.active {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: var(--emerald-soft);
+    color: var(--emerald-400);
+    box-shadow: var(--glow-emerald);
+  }
+  .erp-tab-btn:disabled {
+    border-color: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--slate-500);
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  .badge-upcoming {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    color: var(--blue-400);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0.7;
+  }
+
+  .mobile-status-label {
+    display: none;
+  }
+  @media (max-width: 768px) {
+    .mobile-status-label {
+      display: block;
+      font-weight: 700;
+      color: var(--slate-400);
+      font-size: 0.85rem;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .mobile-status-label .status-text {
+      font-weight: 800;
+    }
+    .mobile-status-label .status-text.text-present {
+      color: var(--emerald-400);
+    }
+    .mobile-status-label .status-text.text-absent {
+      color: var(--danger);
+    }
+    .mobile-status-label .status-text.text-leave {
+      color: #fbbf24;
+    }
+  }
+</style>
+
+<!-- Mobile Drawer Trigger Button -->
+<button class="erp-hamburger-btn" id="erpSidebarToggle" aria-label="Toggle ERP Navigation">
+  <span>☰</span> ERP Menu
+</button>
+
+<!-- Backdrop Overlay for Mobile Drawer -->
+<div class="erp-sidebar-overlay" id="erpSidebarOverlay"></div>
+
+<div class="erp-sidebar premium-glass" id="erpSidebarMenu">
+  <div class="sidebar-header">
+    <h3>ERP MODULES</h3>
+    <button class="sidebar-close-btn" id="erpSidebarClose" aria-label="Close ERP Menu">✕</button>
+  </div>
+  
+  <ul class="sidebar-menu" style="margin-bottom: 16px;">
+    <li>
+      <a href="<%= erpBasePath %>" class="sidebar-link <%= path === erpBasePath ? 'active' : '' %>">
+        <span class="icon">🏠</span> ERP Home
+      </a>
+    </li>
+  </ul>
+
+  <!-- Attendance Module section -->
+  <% if (typeof userActiveModules !== 'undefined' && userActiveModules.includes('attendance')) { %>
+  <div class="sidebar-section" data-section="attendance">
+    <div class="sidebar-section-header">
+      <span class="sidebar-section-title">Attendance</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <ul class="sidebar-menu accordion-content">
+      <li>
+        <a href="<%= erpBasePath %>/attendance" class="sidebar-link <%= path === `${erpBasePath}/attendance` ? 'active' : '' %>">
+          <span class="icon">📊</span> Attendance Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="<%= erpBasePath %>/attendance/entry" class="sidebar-link <%= path === `${erpBasePath}/attendance/entry` ? 'active' : '' %>">
+          <span class="icon">📅</span> Daily Attendance
+        </a>
+      </li>
+      <li>
+        <a href="<%= erpBasePath %>/attendance/reports" class="sidebar-link <%= path === `${erpBasePath}/attendance/reports` ? 'active' : '' %>">
+          <span class="icon">🗂️</span> Reports
+        </a>
+      </li>
+      <li>
+        <a href="<%= erpBasePath %>/attendance/summary-upload" class="sidebar-link <%= path === `${erpBasePath}/attendance/summary-upload` ? 'active' : '' %>">
+          <span class="icon">📥</span> Attendance Summary
+        </a>
+      </li>
+    </ul>
+  </div>
+  <% } %>
+
+  <!-- Certificates Module section -->
+  <% 
+    const hasAnyCert = typeof userActiveModules !== 'undefined' && userActiveModules.includes('certificates');
+    const hasCertSettings = typeof userPermissions !== 'undefined' && userPermissions.includes('manage_settings');
+  %>
+
+  <% if (hasAnyCert) { %>
+  <div class="sidebar-section" data-section="certificates">
+    <div class="sidebar-section-header">
+      <span class="sidebar-section-title">Certificates</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <ul class="sidebar-menu accordion-content">
+      <li>
+        <a href="<%= erpBasePath %>/certificates" class="sidebar-link <%= path === `${erpBasePath}/certificates` ? 'active' : '' %>">
+          <span class="icon">📜</span> Certificate Dashboard
+        </a>
+      </li>
+      <li>
+        <a href="<%= erpBasePath %>/certificates/issue" class="sidebar-link <%= path === `${erpBasePath}/certificates/issue` ? 'active' : '' %>">
+          <span class="icon">🖋️</span> Issue Certificate
+        </a>
+      </li>
+      <% if (hasCertSettings) { %>
+      <li>
+        <a href="<%= erpBasePath %>/certificates/settings" class="sidebar-link <%= path === `${erpBasePath}/certificates/settings` ? 'active' : '' %>">
+          <span class="icon">⚙️</span> Certificate Settings
+        </a>
+      </li>
+      <% } %>
+    </ul>
+  </div>
+  <% } %>
+
+  <!-- Future placeholders -->
+  <div class="sidebar-section" data-section="coming-soon">
+    <div class="sidebar-section-header">
+      <span class="sidebar-section-title">Coming Soon</span>
+      <span class="accordion-arrow">▼</span>
+    </div>
+    <ul class="sidebar-menu accordion-content">
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">💳</span> Fees
+        </a>
+      </li>
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">👥</span> Staff
+        </a>
+      </li>
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">🚌</span> Transport
+        </a>
+      </li>
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">📖</span> Library
+        </a>
+      </li>
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">📦</span> Inventory
+        </a>
+      </li>
+      <li>
+        <a href="#" class="sidebar-link disabled">
+          <span class="icon">🎓</span> Admissions
+        </a>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // Accordion expand/collapse behavior
+    const sections = document.querySelectorAll('.sidebar-section');
+    sections.forEach(section => {
+      const sectionName = section.getAttribute('data-section');
+      const header = section.querySelector('.sidebar-section-header');
+      const hasActiveChild = section.querySelector('.sidebar-link.active') !== null;
+      
+      let isExpanded = true;
+      if (hasActiveChild) {
+        isExpanded = true;
+        localStorage.setItem(`erp_sidebar_${sectionName}_expanded`, 'true');
+      } else {
+        const cached = localStorage.getItem(`erp_sidebar_${sectionName}_expanded`);
+        if (cached !== null) {
+          isExpanded = cached === 'true';
+        } else {
+          isExpanded = true;
+        }
+      }
+      
+      if (!isExpanded) {
+        section.classList.add('collapsed');
+      } else {
+        section.classList.remove('collapsed');
+      }
+      
+      if (header) {
+        header.addEventListener('click', () => {
+          const currentlyCollapsed = section.classList.toggle('collapsed');
+          localStorage.setItem(`erp_sidebar_${sectionName}_expanded`, (!currentlyCollapsed).toString());
+        });
+      }
+    });
+
+    // Sidebar Mobile Drawer handling
+    const sidebarToggle = document.getElementById('erpSidebarToggle');
+    const sidebarClose = document.getElementById('erpSidebarClose');
+    const sidebarOverlay = document.getElementById('erpSidebarOverlay');
+    const sidebarMenu = document.getElementById('erpSidebarMenu');
+
+    function openSidebar() {
+      sidebarMenu.classList.add('active');
+      sidebarOverlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeSidebar() {
+      sidebarMenu.classList.remove('active');
+      sidebarOverlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    if (sidebarToggle) sidebarToggle.addEventListener('click', openSidebar);
+    if (sidebarClose) sidebarClose.addEventListener('click', closeSidebar);
+    if (sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // Close sidebar on link click
+    const sidebarLinks = document.querySelectorAll('.sidebar-link');
+    sidebarLinks.forEach(link => {
+      link.addEventListener('click', closeSidebar);
+    });
+
+    // Safeguard for desktop window resizing
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 1024) {
+        closeSidebar();
+      }
+    });
+  });
+</script>

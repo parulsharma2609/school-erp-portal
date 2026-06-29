@@ -1,0 +1,1152 @@
+<%
+var safeCurrentTab =
+typeof currentTab !== 'undefined'
+? currentTab
+: 'top_performers';
+%>
+<%
+var allTests = typeof allTests !== 'undefined' ? allTests : [];
+var results = typeof results !== 'undefined' ? results : [];
+var students = typeof students !== 'undefined' ? students : [];
+var classes = typeof classes !== 'undefined' ? classes : [];
+var sessions = typeof sessions !== 'undefined' ? sessions : [];
+var subjects = typeof subjects !== 'undefined' ? subjects : [];
+var filters = typeof filters !== 'undefined' ? filters : {};
+var summaryStats = typeof summaryStats !== 'undefined' ? summaryStats : {};
+var attemptedStudents = typeof attemptedStudents !== 'undefined' ? attemptedStudents : [];
+var notAttemptedStudents = typeof notAttemptedStudents !== 'undefined' ? notAttemptedStudents : [];
+var currentQueryStr = Object.keys(filters).filter(k => filters[k]).map(k => `&${k}=${filters[k]}`).join('');
+var returnUrlClass = encodeURIComponent('/admin/performance?tab=class_records' + currentQueryStr);
+var returnUrlStudent = encodeURIComponent('/admin/performance?tab=student_records' + currentQueryStr);
+%>
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Performance Analytics' }) %>
+
+<style>
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+    overflow-x: hidden; /* Prevent horizontal scroll on mobile */
+  }
+
+  .dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+  .dashboard-grid { display: grid; grid-template-columns: 320px 1fr; gap: 32px; align-items: start; margin-bottom: 64px; }
+  .dashboard-grid > * { min-width: 0; } /* Prevent grid children from overflowing their container */
+
+  .hero-section { text-align: center; padding-top: 40px; padding-bottom: 32px; }
+  .hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+  .hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+  .hero-desc { color: var(--slate-300); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+  .premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 28px; box-sizing: border-box; }
+
+  .tabs-container { margin-bottom: 32px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 1px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .tab { padding: 10px 20px; border: none; background: transparent; color: var(--slate-300); font-size: 0.9rem; font-weight: 600; cursor: pointer; border-radius: 8px 8px 0 0; position: relative; bottom: -1px; text-decoration: none; transition: all 0.2s ease; }
+  .tab:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .tab.active { background: rgba(255,255,255,0.05); color: var(--emerald-400); border-bottom: 2px solid var(--emerald-400); }
+
+  .filter-card { padding: 24px; }
+  .form-grid { display: flex; flex-direction: column; gap: 18px; }
+  .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .field select, .field input { width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05) !important; border: 1px solid rgba(255, 255, 255, 0.1) !important; border-radius: 10px !important; color: #fff !important; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; }
+  .field select:focus, .field input:focus { border-color: var(--emerald-500) !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15) !important; }
+  .field select option { background: #0f172a; color: #fff; }
+  .btn-full { width: 100%; justify-content: center; padding: 14px; background: var(--emerald-500); color: #fff; border: none; border-radius: 10px; font-weight: 600; font-size: 1rem; cursor: pointer; transition: all 0.3s ease; font-family: 'DM Sans', sans-serif; }
+  .btn-full:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25); }
+
+  .content-area { display: flex; flex-direction: column; gap: 24px; }
+  .analytics-section { margin-bottom: 0; }
+  .summary-cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 12px; padding: 16px; text-align: center; min-width: 0; word-wrap: break-word; overflow-wrap: break-word; }
+  .stat-label { font-size: 0.75rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; }
+  .stat-value { font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #fff; display: block; font-family: 'DM Sans', sans-serif; white-space: normal !important; word-break: break-word !important; line-height: 1.2 !important; }
+  
+  /* --- STUDENT PERFORMANCE STATS GRID --- */
+  .student-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 24px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.05); text-align: center; }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+  .table-compact { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
+  .table-compact th { background: rgba(255,255,255,0.03); padding: 14px 16px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--slate-400); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table-compact td { padding: 14px 16px; font-size: 0.95rem; color: var(--slate-200); border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+  .table-compact tr:last-child td { border-bottom: none; }
+  .table-compact tr:hover td { background: rgba(255,255,255,0.02); }
+  
+  .empty-state { text-align: center; padding: 60px 20px; border-radius: 16px; border: 1px dashed rgba(255,255,255,0.1); background: rgba(255,255,255,0.02); }
+  .empty-state div { font-size: 3rem; margin-bottom: 16px; opacity: 0.8; }
+  
+  /* --- ANTI-FLASH & PRELOADER SUPPRESSION --- */
+  #preloader, .preloader, #loader, .loader-wrapper, #splash-screen, .splash-screen, .page-loader { display: none !important; opacity: 0 !important; visibility: hidden !important; z-index: -9999 !important; pointer-events: none !important; animation: none !important; transition: none !important; }
+  .brand-logo-img { max-width: 54px !important; max-height: 54px !important; }
+  .sidebar-logo { max-width: 38px !important; max-height: 38px !important; }
+  .login-logo { max-width: 72px !important; max-height: 72px !important; }
+  .dashboard-container { animation: none !important; transition: opacity 0.2s ease; }
+
+  @media (max-width: 1024px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 20px; }
+    .hero-title { font-size: 1.8rem; margin-bottom: 12px; }
+    .hero-desc { font-size: 0.95rem; }
+    .tabs-container { margin-bottom: 24px; }
+    .tabs { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab { padding: 8px 12px; font-size: 0.82rem; white-space: nowrap; }
+    .premium-glass { padding: 20px; }
+    .summary-cards-grid, .student-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-grid { gap: 14px; }
+    .field label { font-size: 0.75rem; margin-bottom: 6px; }
+    .field select, .field input { padding: 10px 14px; font-size: 0.9rem; }
+    .btn-full { padding: 12px; font-size: 0.95rem; }
+  }
+</style>
+
+<script>
+  // Intercept tab clicks to prevent full-page reload and stop the logo from flashing
+  document.addEventListener('DOMContentLoaded', () => {
+    document.body.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('tab')) {
+        e.preventDefault();
+        const url = e.target.href;
+        const dashboard = document.querySelector('.dashboard-grid');
+        const tabs = document.querySelector('.tabs-container');
+        if (dashboard) dashboard.style.opacity = '0.5';
+        if (tabs) tabs.style.opacity = '0.5';
+        window.history.pushState({}, '', url);
+        try {
+          const res = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+          const html = await res.text();
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          if (window.performanceChartInstance) {
+            window.performanceChartInstance.destroy();
+            window.performanceChartInstance = null;
+          }
+          if (dashboard && doc.querySelector('.dashboard-grid')) {
+            dashboard.innerHTML = doc.querySelector('.dashboard-grid').innerHTML;
+            dashboard.style.opacity = '1';
+          }
+          if (tabs && doc.querySelector('.tabs-container')) {
+            tabs.innerHTML = doc.querySelector('.tabs-container').innerHTML;
+            tabs.style.opacity = '1';
+          }
+          // Execute newly injected scripts
+          dashboard.querySelectorAll('script').forEach(s => { const newS = document.createElement('script'); newS.textContent = s.textContent; document.body.appendChild(newS); document.body.removeChild(newS); });
+          if (typeof initDashboardFilters === 'function') initDashboardFilters();
+        } catch (err) { window.location.href = url; }
+      }
+    });
+  });
+</script>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">Performance Analytics</h1>
+    <p class="hero-desc">Global analytics and performance tracking across all tests and students.</p>
+  </section>
+
+  <!-- Tab Navigation -->
+  <div class="dashboard-container tabs-container">
+    <div class="tabs">
+    <a href="?tab=top_performers<%= Object.keys(filters).filter(k => filters[k]).map(k => `&${k}=${filters[k]}`).join('') %>" 
+       class="tab <%= safeCurrentTab === 'top_performers' ? 'active' : '' %>">Top Performers</a>
+    <a href="?tab=student_records<%= Object.keys(filters).filter(k => filters[k]).map(k => `&${k}=${filters[k]}`).join('') %>" 
+       class="tab <%= safeCurrentTab === 'student_records' ? 'active' : '' %>">Student Records</a>
+    <a href="?tab=class_records<%= Object.keys(filters).filter(k => filters[k]).map(k => `&${k}=${filters[k]}`).join('') %>" 
+       class="tab <%= safeCurrentTab === 'class_records' ? 'active' : '' %>">Test Records</a>
+    </div>
+  </div>
+
+  <!-- Main Layout Grid -->
+  <div class="dashboard-container dashboard-grid">
+    <!-- Filters Sidebar -->
+    <aside class="filters-sidebar">
+      <script type="application/json" id="allTestsDataJson"><%- JSON.stringify(typeof allTests !== 'undefined' ? allTests : []).replace(/</g, '\\u003c') %></script>
+      <div class="premium-glass filter-card">
+        <form method="GET" id="filterForm">
+          <input type="hidden" name="tab" value="<%= safeCurrentTab %>">
+          
+          <div class="form-grid">
+            <div class="field">
+              <label for="session_name">Academic Session</label>
+              <select name="session_name" id="session_name">
+                <% (sessions || []).forEach(sess => { %>
+                  <option value="<%= sess.session_name %>" <%= filters.session_name === sess.session_name ? 'selected' : '' %>><%= sess.session_name %> <%= sess.is_current ? '(Current)' : '' %></option>
+                <% }) %>
+              </select>
+            </div>
+            
+            <div class="field">
+              <label for="class_id">Class <%= safeCurrentTab === 'class_records' ? '& Test' : '' %></label>
+              <select name="class_id" id="class_id">
+                <option value="">All Classes</option>
+                <% (classes || []).forEach(cls => { %>
+                  <option value="<%= cls.id %>" <%= filters.class_id == cls.id ? 'selected' : '' %>><%= cls.class_name %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <% if (safeCurrentTab === 'student_records') { %>
+            <div class="field">
+              <label for="student_id">Student</label>
+              <select name="student_id" id="student_id">
+                <option value="">All Students</option>
+                <% (students || []).forEach(student => { %>
+                  <option value="<%= student.id %>" <%= filters.student_id == student.id ? 'selected' : '' %>><%= student.name %><%= student.roll_number ? ` - Roll ${student.roll_number}` : '' %> - <%= student.Class ? student.Class.class_name : 'Alumni' %></option>
+                <% }) %>
+              </select>
+            </div>
+            <% } %>
+
+            <div class="field">
+              <label for="subject">Subject</label>
+              <select name="subject" id="subject">
+                <option value="">All Subjects</option>
+                <% (subjects || []).forEach(subject => { %>
+                  <option value="<%= subject %>" <%= filters.subject === subject ? 'selected' : '' %>><%= subject %></option>
+                <% }) %>
+              </select>
+            </div>
+
+            <% if (safeCurrentTab !== 'student_records') { %>
+            <div class="field">
+              <label for="test_search_input">Test <%= safeCurrentTab === 'top_performers' ? '(Optional)' : '' %></label>
+              <div class="searchable-select" style="position: relative;">
+                <input type="text" id="test_search_input" placeholder="<%= safeCurrentTab === 'class_records' ? 'Select Class + Subject, then search tests...' : 'Search All Tests...' %>" value="<%= typeof selectedTestTitle !== 'undefined' ? selectedTestTitle : '' %>" autocomplete="off" style="width: 100%; padding: 12px 16px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff; outline: none; font-family: 'DM Sans', sans-serif; box-sizing: border-box;">
+                <input type="hidden" name="test_id" id="test_id" value="<%= filters.test_id || '' %>">
+                <div id="test_dropdown" class="select-dropdown" style="display: none; position: absolute; top: 100%; left: 0; right: 0; background: #0f1423; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; max-height: 250px; overflow-y: auto; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.5);">
+                </div>
+              </div>
+            </div>
+            <% } %>
+
+            <% if (safeCurrentTab === 'student_records') { %>
+            <div class="field">
+              <label for="start_date">Start Date</label>
+              <input type="date" name="start_date" id="start_date" value="<%= filters.start_date %>">
+            </div>
+            <div class="field">
+              <label for="end_date">End Date</label>
+              <input type="date" name="end_date" id="end_date" value="<%= filters.end_date %>">
+            </div>
+            <% } %>
+          </div>
+          
+          <div class="filter-actions" style="margin-top: 18px;">
+            <button type="submit" class="btn-full">Filter</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="content-area">
+      <% if (safeCurrentTab === 'class_records') { %>
+        <!-- Test Records Tab -->
+        <% if (filters.test_id && typeof summaryStats !== 'undefined') { %>
+          <section class="analytics-section">
+            <div class="premium-glass">
+              <div class="summary-cards-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value"><%= summaryStats.totalStudents %></div>
+              </div>
+              <div class="stat-card" style="border: 2px solid var(--emerald); background: rgba(16, 185, 129, 0.05);">
+                <div class="stat-label">Attempted</div>
+                <div class="stat-value" style="color: var(--emerald);"><%= summaryStats.attempted %></div>
+              </div>
+              <div class="stat-card" style="border: 2px solid var(--danger); background: rgba(239, 68, 68, 0.05);">
+                <div class="stat-label">Not Attempted</div>
+                <div class="stat-value" style="color: var(--danger);"><%= summaryStats.notAttempted %></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Attempted Average</div>
+                <div class="stat-value" style="color: var(--emerald-400);"><%= summaryStats.attemptedAverage %>%</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Class Average</div>
+                <div class="stat-value"><%= summaryStats.overallPerformance %>%</div>
+                <small class="form-text text-muted" style="font-size: 0.75rem; display: block; margin-top: 4px; color: var(--slate-400);">Includes non-attempted students as 0 marks</small>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Highest Score</div>
+                <div class="stat-value"><%= summaryStats.highestScore %></div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Lowest Score</div>
+                <div class="stat-value"><%= summaryStats.lowestScore %></div>
+              </div>
+              <% if (summaryStats.classAttendance) { %>
+                <div class="stat-card">
+                  <div class="stat-label">Avg Attendance</div>
+                  <div class="stat-value" style="color: #34d399;"><%= summaryStats.classAttendance.averageAttendance %>%</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Highest Attendance</div>
+                  <div class="stat-value" style="color: #3b82f6;"><%= summaryStats.classAttendance.highestAttendance %>%</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Lowest Attendance</div>
+                  <div class="stat-value" style="color: #f59e0b;"><%= summaryStats.classAttendance.lowestAttendance %>%</div>
+                </div>
+                <div class="stat-card">
+                  <div class="stat-label">Attendance &lt; 75%</div>
+                  <div class="stat-value" style="color: <%= summaryStats.classAttendance.totalStudentsUnder75 > 0 ? '#ef4444' : '#fff' %>;"><%= summaryStats.classAttendance.totalStudentsUnder75 %></div>
+                </div>
+              <% } %>
+              </div>
+            </div>
+          </section>
+
+          <!-- Attempted Students List -->
+          <div class="analytics-section">
+            <div class="premium-glass">
+              <div class="table-summary">
+                <h2>Attempted Students</h2>
+                <p class="muted" id="classRecordsCountDisplay">Showing <%= Math.min(results.length, 10) %> of <%= results.length %> student<%= results.length === 1 ? '' : 's' %></p>
+              </div>
+
+              <% if (!attemptedStudents.length) { %>
+                <div class="empty-state">No students attempted this test.</div>
+              <% } else { %>
+                <div class="table-wrap">
+                  <table class="table-compact">
+                    <thead>
+                      <tr>
+                        <th>Student Name</th>
+                        <th>Roll No.</th>
+                        <th>Session</th>
+                        <th>Score</th>
+                        <th>Percentage</th>
+                        <th>Submission Date</th>
+                        <th style="text-align: center;">Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="classRecordsTableBody">
+                      <% (results || []).slice(0, 10).forEach(result => { %>
+                        <tr>
+                          <td><%= result.User.name %></td>
+                          <td><%= result.historical_roll_number || result.User.roll_number || '-' %></td>
+                          <td><span class="tag"><%= result.historical_session_name || '-' %></span></td>
+                          <td><%= result.score === null ? '-' : `${result.score}/${result.total_questions}` %></td>
+                          <td><%= result.score === null ? '-' : `${((result.score / result.total_questions) * 100).toFixed(1)}%` %></td>
+                          <td><%= result.end_time ? new Date(result.end_time).toLocaleDateString() : '-' %></td>
+                          <td style="text-align: center;">
+                            <% if (result.Test?.type !== 'class_test') { %>
+                              <a href="/admin/result/<%= result.id %>?returnTo=<%= returnUrlClass %>" class="btn" style="padding: 4px 12px; font-size: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: var(--emerald-400); text-decoration: none;">View Review</a>
+                            <% } else { %>
+                              <span style="color: var(--slate-400); font-size: 0.85rem;">-</span>
+                            <% } %>
+                          </td>
+                        </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </div>
+          </div>
+
+          <!-- Not Attempted Students List -->
+          <div class="analytics-section">
+            <div class="premium-glass">
+              <div class="table-summary">
+                <h2>Not Attempted Students</h2>
+                <p class="muted"><%= notAttemptedStudents.length %> student<%= notAttemptedStudents.length === 1 ? '' : 's' %> did not attempt this test.</p>
+              </div>
+
+              <% if (!notAttemptedStudents.length) { %>
+                <div class="empty-state">All students attempted this test.</div>
+              <% } else { %>
+                <div class="table-wrap">
+                  <table class="table-compact">
+                    <thead>
+                      <tr>
+                        <th>Student Name</th>
+                        <th>Roll No.</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <% (notAttemptedStudents || []).forEach(student => { %>
+                        <tr>
+                          <td><%= student.name %></td>
+                          <td><%= student.roll_number %></td>
+                        </tr>
+                      <% }) %>
+                    </tbody>
+                  </table>
+                </div>
+              <% } %>
+            </div>
+          </div>
+                <% if (results && results.length > 10) { %>
+                  <div class="load-more-wrap" style="text-align: center; margin-top: 20px;">
+                    <button id="loadMoreBtn" class="btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 6px; color: var(--emerald-400); cursor: pointer;">Load More</button>
+                  </div>
+                <% } %>
+        <% } else { %>
+          <div class="empty-state">
+            <div>📊</div>
+            <h3 style="color: #fff; font-family: 'DM Sans', sans-serif; margin: 0 0 8px; font-size: 1.25rem;">Select a Test</h3>
+            <p style="margin: 0; font-size: 0.95rem; color: var(--slate-400);">Select class, subject, and a test to view test-wise records.</p>
+          </div>
+        <% } %>
+      <% } else if (safeCurrentTab === 'student_records') { %>
+        <!-- Student Records Tab -->
+        <% if (!results || results.length === 0) { %>
+          <div class="empty-state" style="margin-top: 40px; padding: 48px 24px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 16px;">📊</div>
+            <% if (!filters.student_id && !filters.class_id && !filters.subject && !filters.start_date && !filters.end_date) { %>
+              Select filters to view student performance analytics.
+            <% } else { %>
+              No performance records found for the selected criteria.
+            <% } %>
+          </div>
+        <% } else { %>
+
+          <!-- Score Trend Chart -->
+          <section class="analytics-section">
+            <div class="premium-glass chart-card">
+              <div class="chart-header">
+                <h2>Score Trend</h2>
+                <p class="muted"><%= !filters.student_id ? 'Aggregated performance overview across all matching students.' : 'Performance overview across filtered results.' %></p>
+              </div>
+              <div class="chart-shell">
+                <% if (results && results.filter(r => r.score !== null && r.total_questions > 0).length >= 1) { %>
+                  <canvas id="performanceChart"></canvas>
+                <% } else { %>
+                  <div class="empty-state" style="height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: none; background: transparent; padding: 0;">
+                    <div style="font-size: 2rem; margin-bottom: 8px; opacity: 0.5;">📈</div>
+                    <p style="color: var(--slate-400); margin: 0; font-size: 0.95rem;">No assessment data available</p>
+                  </div>
+                <% } %>
+              </div>
+              <% var isOnlySubject = summaryStats.bestSubject === summaryStats.weakestSubject && summaryStats.bestSubject !== '-'; %>
+              <div class="student-stats-grid">
+                <% if (summaryStats.completedCount !== undefined && summaryStats.totalPerformanceTests !== undefined) { %>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Tests Completed</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #fff;"><%= summaryStats.completedCount %> / <%= summaryStats.totalPerformanceTests %></span>
+                  </div>
+                <% } else if (summaryStats.totalTaken !== undefined) { %>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Total Tests Taken</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #fff;"><%= summaryStats.totalTaken %></span>
+                  </div>
+                <% } %>
+                <div class="stat-card">
+                  <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Attempted Performance</span>
+                  <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #10b981;"><%= summaryStats.attemptedPerformance %>%</span>
+                  <small class="form-text text-muted" style="font-size: 0.75rem; display: block; margin-top: 4px; color: var(--slate-400); text-transform: none; font-weight: normal; letter-spacing: 0;">Based on attempted assessments only</small>
+                </div>
+                <div class="stat-card">
+                  <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Overall Performance</span>
+                  <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #fff;"><%= summaryStats.overallPerformance %>%</span>
+                  <small class="form-text text-muted" style="font-size: 0.75rem; display: block; margin-top: 4px; color: var(--slate-400); text-transform: none; font-weight: normal; letter-spacing: 0;">Includes missed expired assessments as 0 marks</small>
+                </div>
+                <% if (isOnlySubject) { %>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Selected Subject</span>
+                    <span class="stat-value" style="display: block; font-size: 1.2rem; font-weight: 600; margin-top: 12px; color: #f59e0b;"><%= summaryStats.bestSubject %></span>
+                  </div>
+                <% } else if (summaryStats.bestSubject !== '-') { %>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Best Subject</span>
+                    <span class="stat-value" style="display: block; font-size: 1.2rem; font-weight: 600; margin-top: 12px; color: #f59e0b;"><%= summaryStats.bestSubject %></span>
+                  </div>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Weak Subject</span>
+                    <span class="stat-value" style="display: block; font-size: 1.2rem; font-weight: 600; margin-top: 12px; color: #ef4444;"><%= summaryStats.weakestSubject %></span>
+                  </div>
+                <% } %>
+                <div class="stat-card">
+                  <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Last Attempt</span>
+                  <span class="stat-value" style="display: block; font-size: 1.2rem; font-weight: 600; margin-top: 12px; color: #8b5cf6;"><%= summaryStats.lastAttemptDate %></span>
+                </div>
+                <% if (summaryStats.studentAttendance) { %>
+                  <div class="stat-card" style="border: 1px solid rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.02);">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Attendance Rate</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #34d399;"><%= summaryStats.studentAttendance.attendancePercentage %>%</span>
+                    <small style="font-size: 0.75rem; display: block; margin-top: 4px; color: var(--slate-400);"><%= summaryStats.studentAttendance.presentDays %> / <%= summaryStats.studentAttendance.workingDays %> days</small>
+                  </div>
+                  <div class="stat-card">
+                    <% 
+                      let badgeColor = '#ef4444'; // default critical
+                      const badge = summaryStats.studentAttendance.attendanceStatus;
+                      if (badge === 'Excellent') badgeColor = '#34d399';
+                      else if (badge === 'Very Good') badgeColor = '#3b82f6';
+                      else if (badge === 'Good') badgeColor = '#a78bfa';
+                      else if (badge === 'Needs Attention') badgeColor = '#f59e0b';
+                    %>
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Attendance Status</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: <%= badgeColor %>;"><%= badge %></span>
+                  </div>
+                <% } else if (summaryStats.classAttendance) { %>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Avg Attendance</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #34d399;"><%= summaryStats.classAttendance.averageAttendance %>%</span>
+                  </div>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Highest Attendance</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #3b82f6;"><%= summaryStats.classAttendance.highestAttendance %>%</span>
+                  </div>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Lowest Attendance</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: #f59e0b;"><%= summaryStats.classAttendance.lowestAttendance %>%</span>
+                  </div>
+                  <div class="stat-card">
+                    <span class="stat-label" style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-400);">Attendance < 75%</span>
+                    <span class="stat-value" style="display: block; font-size: 1.8rem; font-weight: 700; margin-top: 8px; color: <%= summaryStats.classAttendance.totalStudentsUnder75 > 0 ? '#ef4444' : '#fff' %>;"><%= summaryStats.classAttendance.totalStudentsUnder75 %></span>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          </section>
+
+          <!-- Student Results Table -->
+          <section class="analytics-section">
+            <div class="premium-glass">
+              <div class="table-summary">
+                <h2>Test Results</h2>
+                <p class="muted" id="studentRecordsCountDisplay">Showing <%= Math.min(results.length, 10) %> of <%= results.length %> record<%= results.length === 1 ? '' : 's' %></p>
+              </div>
+
+              <div class="table-wrap">
+                <table class="table-compact">
+                  <thead>
+                    <tr>
+                      <% if (!filters.student_id) { %><th>Student</th><% } %>
+                        <th>Test Name</th>
+                        <th>Subject</th>
+                        <th>Session</th>
+                        <th class="sortable" data-sort="score" style="cursor: pointer; user-select: none; white-space: nowrap;">Score <span class="sort-icon" style="font-size: 0.75rem; opacity: 0.5; margin-left: 4px;">▲▼</span></th>
+                        <th class="sortable" data-sort="percentage" style="cursor: pointer; user-select: none; white-space: nowrap;">Percentage <span class="sort-icon" style="font-size: 0.75rem; opacity: 0.5; margin-left: 4px;">▲▼</span></th>
+                        <th class="sortable" data-sort="date" style="cursor: pointer; user-select: none; white-space: nowrap;">Submission Date <span class="sort-icon" style="font-size: 0.75rem; color: var(--emerald-400); opacity: 1; margin-left: 4px;">▼</span></th>
+                        <th style="text-align: center;">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="studentRecordsTableBody">
+                    <% (results || []).slice(0, 10).forEach(result => { %>
+                      <tr>
+                        <% if (!filters.student_id) { %>
+                          <td>
+                            <div style="font-weight: 600; color: #fff;"><%= result.User ? result.User.name : 'Unknown' %></div>
+                            <div style="font-size: 0.8rem; color: var(--slate-400);">Roll: <%= result.historical_roll_number || (result.User ? result.User.roll_number : '-') %></div>
+                          </td>
+                        <% } %>
+                        <td><%= result.Test.title %></td>
+                        <td><%= result.Test.subject %></td>
+                        <td><span class="tag"><%= result.historical_session_name || '-' %></span></td>
+                        <td><%= result.score === null ? '-' : `${result.score}/${result.total_questions}` %></td>
+                        <td>
+                          <% if (result.score !== null && result.total_questions > 0) { %>
+                            <% var pct = ((result.score / result.total_questions) * 100); %>
+                            <span style="color: <%= pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444' %>; font-weight: 600;">
+                              <%= pct.toFixed(1) %>%
+                            </span>
+                          <% } else { %>
+                            -
+                          <% } %>
+                        </td>
+                        <td><%= result.end_time ? new Date(result.end_time).toLocaleDateString() : '-' %></td>
+                        <td style="text-align: center;">
+                          <% if (result.Test?.type !== 'class_test') { %>
+                            <a href="/admin/result/<%= result.id %>?returnTo=<%= returnUrlStudent %>" class="btn" style="padding: 4px 12px; font-size: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: var(--emerald-400); text-decoration: none;">View Review</a>
+                          <% } else { %>
+                            <span style="color: var(--slate-400); font-size: 0.85rem;">-</span>
+                          <% } %>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+              <% if (results && results.length > 10) { %>
+                <div class="load-more-wrap" style="text-align: center; margin-top: 20px;">
+                  <button id="loadMoreBtn" class="btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 6px; color: var(--emerald-400); cursor: pointer;">Load More</button>
+                </div>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+      <% } else if (safeCurrentTab === 'top_performers') { %>
+        <!-- Top Performers Tab -->
+        <% const topPerformers = summaryStats.topPerformers || []; %>
+        <% const minAttemptsRequired = summaryStats.minAttemptsRequired || 1; %>
+        <% if (topPerformers.length === 0) { %>
+          <div class="empty-state" style="margin-top: 40px; padding: 48px 24px; text-align: center;">
+            <div style="font-size: 3rem; margin-bottom: 16px;">🏆</div>
+            <% if (!filters.class_id && !filters.subject && !filters.start_date && !filters.end_date) { %>
+              Select filters to view top performers.
+            <% } else { %>
+              No students found with at least <%= minAttemptsRequired %> test attempt<%= minAttemptsRequired === 1 ? '' : 's' %> matching the criteria.
+            <% } %>
+          </div>
+        <% } else { %>
+          <section class="analytics-section">
+            <div class="premium-glass">
+              <div class="table-summary">
+                <h2>Top Performers</h2>
+                <p class="muted">Ranked by overall performance percentage (minimum <%= minAttemptsRequired %> attempt<%= minAttemptsRequired === 1 ? '' : 's' %> required). Missed assessments reduce overall performance.</p>
+              </div>
+              <div class="table-wrap">
+                <table class="table-compact">
+                  <thead>
+                    <tr>
+                      <th style="width: 80px; text-align: center;">Rank</th>
+                      <th>Student</th>
+                      <th>Avg Percentage</th>
+                      <th>Tests Attempted</th>
+                      <th>Best Subject</th>
+                      <th>Latest Score</th>
+                    </tr>
+                  </thead>
+                  <tbody id="topPerformersTableBody">
+                    <% topPerformers.slice(0, 50).forEach((student, index) => { %>
+                      <tr>
+                        <td style="text-align: center; font-size: 1.4rem;">
+                          <% if (index === 0) { %>🥇<% } else if (index === 1) { %>🥈<% } else if (index === 2) { %>🥉<% } else { %><span style="color: var(--slate-400); font-size: 0.95rem; font-weight: 600;">#<%= index + 1 %></span><% } %>
+                        </td>
+                        <td>
+                          <div style="font-weight: 600; color: #fff;"><%= student.name %></div>
+                          <div style="font-size: 0.8rem; color: var(--slate-400);"><%= student.className %> | Roll: <%= student.roll %></div>
+                        </td>
+                        <td>
+                          <% const pct = student.averagePercentage; %>
+                          <span style="color: <%= pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444' %>; font-weight: 700; font-size: 1.05rem;">
+                            <%= pct.toFixed(1) %>%
+                          </span>
+                        </td>
+                        <td style="color: var(--slate-300); font-weight: 500;"><%= student.testsAttempted %></td>
+                        <td><span class="tag" style="background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.2);"><%= student.bestSubject %></span></td>
+                        <td>
+                          <% const lpct = student.latestScorePct; %>
+                          <span style="color: <%= lpct >= 75 ? '#10b981' : lpct >= 50 ? '#f59e0b' : '#ef4444' %>; font-weight: 600;">
+                            <%= lpct.toFixed(1) %>%
+                          </span>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+              <% if (topPerformers.length > 50) { %>
+                <div class="load-more-wrap" style="text-align: center; margin-top: 20px;">
+                  <button id="loadMoreTpBtn" class="btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 20px; border-radius: 6px; color: var(--emerald-400); cursor: pointer;">Load More</button>
+                </div>
+                <script>
+                  (function() {
+                    const allTopPerformersData = <%- JSON.stringify(topPerformers).replace(/</g, '\\u003c') %>;
+                    let tpRenderedCount = 50;
+                    const loadMoreTpBtn = document.getElementById('loadMoreTpBtn');
+                    if (loadMoreTpBtn) {
+                      loadMoreTpBtn.addEventListener('click', () => {
+                        const tbody = document.getElementById('topPerformersTableBody');
+                        if (!tbody) return;
+                        const nextBatch = allTopPerformersData.slice(tpRenderedCount, tpRenderedCount + 50);
+                        nextBatch.forEach((student, batchIdx) => {
+                          const index = tpRenderedCount + batchIdx;
+                          const tr = document.createElement('tr');
+                          
+                          let rankHtml = `<span style="color: var(--slate-400); font-size: 0.95rem; font-weight: 600;">#${index + 1}</span>`;
+                          const pct = student.averagePercentage;
+                          const color = pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444';
+                          const pctHtml = `<span style="color: ${color}; font-weight: 700; font-size: 1.05rem;">${pct.toFixed(1)}%</span>`;
+                          const lpct = student.latestScorePct;
+                          const lcolor = lpct >= 75 ? '#10b981' : lpct >= 50 ? '#f59e0b' : '#ef4444';
+                          const lpctHtml = `<span style="color: ${lcolor}; font-weight: 600;">${lpct.toFixed(1)}%</span>`;
+                
+                          tr.innerHTML = `
+                            <td style="text-align: center; font-size: 1.4rem;">${rankHtml}</td>
+                            <td>
+                              <div style="font-weight: 600; color: #fff;">${student.name}</div>
+                              <div style="font-size: 0.8rem; color: var(--slate-400);">${student.className} | Roll: ${student.roll}</div>
+                            </td>
+                            <td>${pctHtml}</td>
+                            <td style="color: var(--slate-300); font-weight: 500;">${student.testsAttempted}</td>
+                            <td><span class="tag" style="background: rgba(139,92,246,0.1); color: #a78bfa; border: 1px solid rgba(139,92,246,0.2);">${student.bestSubject}</span></td>
+                            <td>${lpctHtml}</td>
+                          `;
+                          tbody.appendChild(tr);
+                        });
+                        tpRenderedCount += 50;
+                        if (tpRenderedCount >= allTopPerformersData.length) loadMoreTpBtn.parentElement.style.display = 'none';
+                      });
+                    }
+                  })();
+                </script>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+      <% } %>
+
+  <script>
+<% if (safeCurrentTab === 'student_records' && results && results.length > 0) { %>
+(function() {
+  const canvas = document.getElementById('performanceChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+<% 
+  var graphResults = (results || []).filter(r => r.score !== null && r.total_questions > 0).slice().reverse(); 
+  var isAllStudents = !filters.student_id;
+  
+  var chartLabels = [];
+  var chartDataPoints = [];
+  
+  if (isAllStudents) {
+    var testAggregates = {};
+    var testOrder = [];
+    graphResults.forEach(r => {
+      var tId = r.test_id || (r.Test ? r.Test.id : 'unknown');
+      if (!testAggregates[tId]) {
+        testAggregates[tId] = {
+          title: r.Test ? r.Test.title : 'Unknown Test',
+          totalObtained: 0,
+          totalPossible: 0
+        };
+        testOrder.push(tId);
+      }
+      testAggregates[tId].totalObtained += r.score;
+      testAggregates[tId].totalPossible += r.total_questions;
+    });
+    
+    testOrder.forEach(tId => {
+      var agg = testAggregates[tId];
+      chartLabels.push(JSON.stringify(agg.title));
+      var avgPct = agg.totalPossible > 0 ? ((agg.totalObtained / agg.totalPossible) * 100).toFixed(1) : "0.0";
+      chartDataPoints.push(avgPct);
+    });
+  } else {
+    graphResults.forEach(r => {
+      chartLabels.push(JSON.stringify(r.Test ? r.Test.title : 'Unknown Test'));
+      chartDataPoints.push(((r.score / r.total_questions) * 100).toFixed(1));
+    });
+  }
+%>
+const chartData = {
+  labels: [<%- chartLabels.join(',') %>],
+  datasets: [{
+    label: '<%= isAllStudents ? 'Average Percentage (%)' : 'Percentage (%)' %>',
+    data: [<%- chartDataPoints.join(',') %>],
+    borderColor: 'rgba(16, 185, 129, 0.95)',
+    backgroundColor: 'rgba(16, 185, 129, 0.18)',
+    pointBackgroundColor: 'rgba(16, 185, 129, 1)',
+    pointBorderColor: '#0d1723',
+    pointRadius: 4,
+    tension: 0.28,
+    fill: true
+  }]
+};
+  if (window.performanceChartInstance) {
+    window.performanceChartInstance.destroy();
+  }
+window.performanceChartInstance = new Chart(ctx, {
+  type: 'line',
+  data: chartData,
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        ticks: { color: '#cbd5e1', maxRotation: 45, autoSkip: true }
+      },
+      y: {
+        beginAtZero: true,
+        max: 100,
+        grid: { color: 'rgba(255,255,255,0.08)' },
+        ticks: { color: '#cbd5e1', callback: function(value) { return value + '%' } }
+      }
+    }
+  }
+});
+})();
+<% } %>
+
+<% if (results && results.length > 10) { %>
+(function() {
+const allTableResults = <%- JSON.stringify((results || []).map(r => ({
+  id: r.id,
+  userName: r.User ? r.User.name : 'Unknown',
+  userRoll: r.historical_roll_number || (r.User ? r.User.roll_number : '-'),
+  testTitle: r.Test?.title || '-',
+  testSubject: r.Test?.subject || '-',
+  testType: r.Test?.type || '',
+  score: r.score,
+  sessionName: r.historical_session_name || '-',
+  total_questions: r.total_questions,
+  end_time: r.end_time
+}))).replace(/</g, '\\u003c') %>;
+const isStudentFilterActive = <%= !!filters.student_id %>;
+const safeCurrentTabJS = '<%= safeCurrentTab %>';
+const returnUrlJS = safeCurrentTabJS === 'class_records' ? '<%= returnUrlClass %>' : '<%= returnUrlStudent %>';
+
+let currentRenderedCount = 10;
+let currentSortCol = 'date';
+let currentSortDir = 'desc';
+
+function sortData() {
+  allTableResults.sort((a, b) => {
+    let valA, valB;
+    if (currentSortCol === 'score' || currentSortCol === 'percentage') {
+      valA = (a.score !== null && a.total_questions > 0) ? (a.score / a.total_questions) : -1;
+      valB = (b.score !== null && b.total_questions > 0) ? (b.score / b.total_questions) : -1;
+    } else if (currentSortCol === 'date') {
+      valA = a.end_time ? new Date(a.end_time).getTime() : 0;
+      valB = b.end_time ? new Date(b.end_time).getTime() : 0;
+    }
+    
+    if (valA < valB) return currentSortDir === 'asc' ? -1 : 1;
+    if (valA > valB) return currentSortDir === 'asc' ? 1 : -1;
+    
+    const tieA = a.testTitle || '';
+    const tieB = b.testTitle || '';
+    return currentSortDir === 'asc' ? tieA.localeCompare(tieB) : tieB.localeCompare(tieA);
+  });
+}
+
+function renderTableData(startIndex, endIndex, append = false) {
+  const tbodyId = safeCurrentTabJS === 'class_records' ? 'classRecordsTableBody' : 'studentRecordsTableBody';
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return;
+  
+  if (!append) tbody.innerHTML = '';
+  
+  const batch = allTableResults.slice(startIndex, endIndex);
+  batch.forEach(result => {
+    const tr = document.createElement('tr');
+    let html = '';
+    let scoreCell = result.score === null ? '-' : `${result.score}/${result.total_questions}`;
+    let pctCell = '-';
+    if (result.score !== null && result.total_questions > 0) {
+      const pct = ((result.score / result.total_questions) * 100);
+      const color = pct >= 75 ? '#10b981' : pct >= 50 ? '#f59e0b' : '#ef4444';
+      pctCell = `<span style="color: ${color}; font-weight: 600;">${pct.toFixed(1)}%</span>`;
+    }
+    const sessionCell = `<span class="tag">${result.sessionName}</span>`;
+    const dateCell = result.end_time ? new Date(result.end_time).toLocaleDateString() : '-';
+    let actionCell = '<span style="color: var(--slate-400); font-size: 0.85rem;">-</span>';
+    if (result.testType !== 'class_test') actionCell = `<a href="/admin/result/${result.id}?returnTo=${returnUrlJS}" class="btn" style="padding: 4px 12px; font-size: 0.75rem; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: var(--emerald-400); text-decoration: none;">View Review</a>`;
+    
+    if (safeCurrentTabJS === 'class_records') {
+      html = `<td>${result.userName}</td><td>${result.userRoll}</td><td>${sessionCell}</td><td>${scoreCell}</td><td>${pctCell}</td><td>${dateCell}</td><td style="text-align: center;">${actionCell}</td>`;
+    } else {
+      let studentCell = '';
+      if (!isStudentFilterActive) studentCell = `<td><div style="font-weight: 600; color: #fff;">${result.userName}</div><div style="font-size: 0.8rem; color: var(--slate-400);">Roll: ${result.userRoll}</div></td>`;
+      html = `${studentCell}<td>${result.testTitle}</td><td>${result.testSubject}</td><td>${sessionCell}</td><td>${scoreCell}</td><td>${pctCell}</td><td>${dateCell}</td><td style="text-align: center;">${actionCell}</td>`;
+    }
+    tr.innerHTML = html;
+    tbody.appendChild(tr);
+  });
+  
+  const countDisplay = document.getElementById(safeCurrentTabJS === 'class_records' ? 'classRecordsCountDisplay' : 'studentRecordsCountDisplay');
+  if (countDisplay) {
+    countDisplay.innerText = `Showing ${Math.min(endIndex, allTableResults.length)} of ${allTableResults.length} ${safeCurrentTabJS === 'class_records' ? 'students' : 'records'}`;
+  }
+}
+
+const loadMoreBtn = document.getElementById('loadMoreBtn');
+if (loadMoreBtn) {
+  const newBtn = loadMoreBtn.cloneNode(true);
+  loadMoreBtn.parentNode.replaceChild(newBtn, loadMoreBtn);
+  newBtn.addEventListener('click', () => {
+    const nextCount = currentRenderedCount + 10;
+    renderTableData(currentRenderedCount, nextCount, true);
+    currentRenderedCount = nextCount;
+    if (currentRenderedCount >= allTableResults.length) newBtn.parentElement.style.display = 'none';
+  });
+}
+
+// Attach Sorting Listeners
+if (safeCurrentTabJS === 'student_records') {
+  const sortableHeaders = document.querySelectorAll('#studentRecordsTableBody').length ? document.getElementById('studentRecordsTableBody').parentElement.querySelectorAll('th.sortable') : [];
+  sortableHeaders.forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (currentSortCol === col) {
+        currentSortDir = currentSortDir === 'asc' ? 'desc' : 'asc';
+      } else {
+        currentSortCol = col;
+        currentSortDir = 'desc';
+      }
+      
+      sortableHeaders.forEach(h => {
+        const icon = h.querySelector('.sort-icon');
+        if (h === th) {
+          icon.textContent = currentSortDir === 'asc' ? '▲' : '▼';
+          icon.style.opacity = '1';
+          icon.style.color = 'var(--emerald-400)';
+        } else {
+          icon.textContent = '▲▼';
+          icon.style.opacity = '0.5';
+          icon.style.color = 'inherit';
+        }
+      });
+      
+      sortData();
+      renderTableData(0, currentRenderedCount, false);
+    });
+  });
+}
+})();
+<% } %>
+  </script>
+    </main>
+  </div>
+
+<script>
+function initDashboardFilters() {
+  const form = document.getElementById('filterForm');
+  const classSelect = document.getElementById('class_id');
+  const testSelect = document.getElementById('test_id');
+  const studentSelect = document.getElementById('student_id');
+  const subjectSelect = document.getElementById('subject');
+  const sessionSelect = document.getElementById('session_name');
+  const startDateInput = document.getElementById('start_date');
+  const endDateInput = document.getElementById('end_date');
+
+  const handleFilterSubmit = async function(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!form) return;
+    
+    const dashboard = document.querySelector('.dashboard-grid');
+    if (dashboard) dashboard.style.opacity = '0.5';
+    
+    const url = new URL(window.location.href);
+    const formData = new FormData(form);
+    Array.from(url.searchParams.keys()).forEach(key => url.searchParams.delete(key));
+    for (const [key, value] of formData.entries()) {
+      if (value) url.searchParams.set(key, value);
+    }
+    
+    window.history.pushState({}, '', url);
+    
+    try {
+      const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      const html = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      
+      const newDashboard = doc.querySelector('.dashboard-grid');
+      if (newDashboard && dashboard) {
+        if (window.performanceChartInstance) {
+          window.performanceChartInstance.destroy();
+          window.performanceChartInstance = null;
+        }
+        dashboard.innerHTML = newDashboard.innerHTML;
+        dashboard.style.opacity = '1';
+        const scripts = dashboard.querySelectorAll('script');
+        scripts.forEach(oldScript => {
+          if (oldScript.type === 'application/json') return;
+          const newScript = document.createElement('script');
+          newScript.textContent = oldScript.textContent;
+          document.body.appendChild(newScript);
+          document.body.removeChild(newScript);
+        });
+        if (typeof initDashboardFilters === 'function') initDashboardFilters();
+      } else {
+        form.submit();
+      }
+    } catch (err) {
+      form.submit();
+    }
+  };
+
+  if (form) {
+    form.onsubmit = handleFilterSubmit;
+  }
+
+  const fetchDependentOptions = async function() {
+    if (!form) return;
+    const url = new URL(window.location.href);
+    const formData = new FormData(form);
+    Array.from(url.searchParams.keys()).forEach(key => url.searchParams.delete(key));
+    for (const [key, value] of formData.entries()) {
+      if (value) url.searchParams.set(key, value);
+    }
+    
+    const filterCard = document.querySelector('.filter-card');
+    if (filterCard) {
+      filterCard.style.opacity = '0.6';
+      filterCard.style.pointerEvents = 'none';
+    }
+
+    try {
+      const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+      const html = await response.text();
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(html, 'text/html');
+      
+      const newSubject = doc.getElementById('subject');
+      if (subjectSelect && newSubject) {
+        const currentVal = subjectSelect.value;
+        subjectSelect.innerHTML = newSubject.innerHTML;
+        if (Array.from(subjectSelect.options).some(o => o.value === currentVal)) {
+          subjectSelect.value = currentVal;
+        } else {
+          subjectSelect.value = '';
+        }
+      }
+      
+      const newStudent = doc.getElementById('student_id');
+      if (studentSelect && newStudent) {
+        const currentVal = studentSelect.value;
+        studentSelect.innerHTML = newStudent.innerHTML;
+        if (Array.from(studentSelect.options).some(o => o.value === currentVal)) {
+          studentSelect.value = currentVal;
+        } else {
+          studentSelect.value = '';
+        }
+      }
+
+      const newTestsJson = doc.getElementById('allTestsDataJson');
+      if (newTestsJson) {
+        const oldTestsJson = document.getElementById('allTestsDataJson');
+        if (oldTestsJson) oldTestsJson.textContent = newTestsJson.textContent;
+        try { 
+          allTestsData = JSON.parse(newTestsJson.textContent); 
+          renderDropdown(searchInput ? searchInput.value : '');
+        } catch(e) {}
+      }
+    } catch (err) {
+      console.error('Failed to fetch dependent options', err);
+    } finally {
+      if (filterCard) {
+        filterCard.style.opacity = '1';
+        filterCard.style.pointerEvents = 'auto';
+      }
+    }
+  };
+
+  if (classSelect) {
+    classSelect.addEventListener('change', function() {
+      // Clear dependent selections when class changes to prevent invalid filters
+      if (testSelect) testSelect.value = '';
+      if (searchInput) searchInput.value = '';
+      if (studentSelect) studentSelect.value = '';
+      fetchDependentOptions();
+    });
+  }
+
+  if (subjectSelect) {
+    subjectSelect.addEventListener('change', () => {
+      if (hiddenInput) hiddenInput.value = '';
+      if (searchInput) searchInput.value = '';
+      fetchDependentOptions();
+    });
+  }
+  if (sessionSelect) {
+    sessionSelect.addEventListener('change', () => {
+      if (hiddenInput) hiddenInput.value = '';
+      if (searchInput) searchInput.value = '';
+      fetchDependentOptions();
+    });
+  }
+  if (startDateInput) startDateInput.addEventListener('change', handleFilterSubmit);
+  if (endDateInput) endDateInput.addEventListener('change', handleFilterSubmit);
+  if (studentSelect) studentSelect.addEventListener('change', handleFilterSubmit);
+
+  let allTestsData = [];
+  const allTestsDataEl = document.getElementById('allTestsDataJson');
+  if (allTestsDataEl) {
+    try { allTestsData = JSON.parse(allTestsDataEl.textContent); } catch(e) {}
+  }
+  const searchInput = document.getElementById('test_search_input');
+  const dropdown = document.getElementById('test_dropdown');
+  const hiddenInput = document.getElementById('test_id');
+
+  function renderDropdown(searchTerm = '') {
+    if (!dropdown) return;
+    let html = '<div class="select-option" data-value="" style="padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--slate-300);">All Tests (Clear)</div>';
+    
+    let filtered = allTestsData;
+
+    if (searchTerm) {
+      const lowerSearch = searchTerm.toLowerCase();
+      filtered = filtered.filter(t => t.title && t.title.toLowerCase().includes(lowerSearch));
+    }
+    
+    filtered.slice(0, 10).forEach(test => {
+      html += `<div class="select-option" data-value="${test.id}" style="padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); color: #fff;">${test.title}</div>`;
+    });
+    
+    if (filtered.length > 10) {
+      html += `<div style="padding: 8px 14px; font-size: 0.8rem; color: var(--slate-500); text-align: center;">+ ${filtered.length - 10} more (keep typing to search)</div>`;
+    } else if (filtered.length === 0) {
+      html += `<div style="padding: 10px 14px; color: var(--slate-500);">No tests found</div>`;
+    }
+    dropdown.innerHTML = html;
+    dropdown.querySelectorAll('.select-option').forEach(opt => {
+      opt.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (hiddenInput) hiddenInput.value = this.dataset.value;
+        if (searchInput) searchInput.value = this.dataset.value ? this.textContent : '';
+        dropdown.style.display = 'none';
+        handleFilterSubmit();
+      });
+    });
+  }
+
+  if (searchInput && dropdown) {
+    searchInput.addEventListener('focus', () => { renderDropdown(''); dropdown.style.display = 'block'; searchInput.select(); });
+    searchInput.addEventListener('input', (e) => {
+      renderDropdown(e.target.value);
+      dropdown.style.display = 'block';
+      if (!e.target.value && hiddenInput) {
+        hiddenInput.value = '';
+      }
+    });
+    
+    if (window.testDropdownClickHandler) {
+      document.removeEventListener('click', window.testDropdownClickHandler);
+    }
+    window.testDropdownClickHandler = (e) => {
+      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.style.display = 'none';
+        const currentTest = allTestsData.find(t => t.id == (hiddenInput ? hiddenInput.value : ''));
+        if (searchInput) searchInput.value = currentTest ? currentTest.title : '';
+      }
+    };
+    document.addEventListener('click', window.testDropdownClickHandler);
+
+    dropdown.addEventListener('mouseover', (e) => { if (e.target.classList.contains('select-option')) { e.target.style.background = 'rgba(16, 185, 129, 0.1)'; e.target.style.color = 'var(--emerald-400)'; } });
+    dropdown.addEventListener('mouseout', (e) => { if (e.target.classList.contains('select-option')) { e.target.style.background = 'transparent'; e.target.style.color = e.target.dataset.value ? '#fff' : 'var(--slate-300)'; } });
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initDashboardFilters);
+} else {
+  initDashboardFilters();
+}
+</script>
+
+<%- include('../partials/footer') %>

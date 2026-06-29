@@ -1,0 +1,388 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Certificate Dashboard' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+
+  <div class="erp-content">
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Certificates Home</span>
+      <h1 class="hero-title">Certificate Dashboard</h1>
+      <p class="hero-desc">
+        Overview of all issued credentials, dynamic issue console, settings management, and secure verification tracking.
+      </p>
+    </section>
+
+    <!-- Metrics Cards -->
+    <div class="erp-stats-grid">
+      <div class="erp-stat-card blue">
+        <div class="stat-label">Total Credentials Issued</div>
+        <div class="stat-value"><%= issues.length %></div>
+      </div>
+
+      <div class="erp-stat-card green">
+        <div class="stat-label">Student Certificates</div>
+        <div class="stat-value">
+          <%= issues.filter(i => i.student_id !== null).length %>
+        </div>
+      </div>
+
+      <div class="erp-stat-card amber">
+        <div class="stat-label">Teacher Certificates</div>
+        <div class="stat-value">
+          <%= issues.filter(i => i.teacher_id !== null).length %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="erp-actions-list" style="margin-bottom: 24px;">
+      <a href="/admin/erp/certificates/issue" class="btn-custom btn-primary-custom">
+        ➕ Issue New Certificate
+      </a>
+      <% if (user && (user.role === 'admin' || user.is_admin)) { %>
+      <a href="/admin/erp/certificates/settings" class="btn-custom btn-outline-custom">
+        ⚙️ Settings
+      </a>
+      <% } %>
+    </div>
+
+    <!-- Filters -->
+    <div class="premium-glass" style="margin-bottom: 24px;">
+      <form method="GET" action="/admin/erp/certificates" id="filterForm"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; align-items: end;">
+        <%
+          const typeLabels = {
+            BONAFIDE: 'Bonafide', TRANSFER_CERTIFICATE: 'Transfer Certificate (TC)',
+            CHARACTER: 'Character', STUDY: 'Study', MIGRATION: 'Migration',
+            ATTENDANCE: 'Attendance', CONDUCT: 'Conduct', FEE_PAID: 'Fee Paid',
+            EXPERIENCE: 'Teacher Experience', SERVICE: 'Teacher Service',
+            RELIEVING: 'Relieving Letter', NOC: 'NOC',
+            DETENTION: 'Detention Letter', SUSPENSION: 'Suspension Letter',
+            TERMINATION: 'Termination Letter',
+          };
+          const q = query || {};
+        %>
+
+        <!-- 1. Recipient Type -->
+        <div class="form-group">
+          <label>Recipient Type</label>
+          <select name="recipientType" id="recipientTypeFilter" onchange="applyRecipientTypeToggle(this.value)">
+            <option value="" <%= !q.recipientType ? 'selected' : '' %>>All Recipients</option>
+            <option value="student" <%= q.recipientType === 'student' ? 'selected' : '' %>>Student</option>
+            <option value="teacher" <%= q.recipientType === 'teacher' ? 'selected' : '' %>>Teacher</option>
+          </select>
+        </div>
+
+        <!-- 2. Certificate Type -->
+        <div class="form-group">
+          <label>Certificate Type</label>
+          <select name="certificateType">
+            <option value="">All Types</option>
+            <% (permittedTypes || []).forEach(t => { %>
+              <option value="<%= t %>" <%= q.certificateType === t ? 'selected' : '' %>><%= typeLabels[t] || t %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <!-- 3. Academic Session -->
+        <div class="form-group">
+          <label>Academic Session</label>
+          <select name="sessionId">
+            <option value="">All Sessions</option>
+            <% (sessions || []).forEach(s => { %>
+              <option value="<%= s.id %>" <%= q.sessionId == s.id ? 'selected' : '' %>><%= s.session_name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <!-- 4. Class (scopes the Student dropdown) -->
+        <div class="form-group" id="classFilterGroup">
+          <label>Class</label>
+          <select name="classId" id="classFilter" onchange="onClassChange(this.value)">
+            <option value="">All Classes</option>
+            <% (classes || []).forEach(c => { %>
+              <option value="<%= c.id %>" <%= q.classId == c.id ? 'selected' : '' %>><%= c.label %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <!-- 5. Student (searchable, scoped to selected class) -->
+        <div id="studentFilterGroup" class="form-group" style="position:relative;">
+          <label>Student</label>
+          <input type="text" id="studentSearch" placeholder="Type to search…" autocomplete="off"
+            value="<%= q.studentId ? ((students || []).find(s => s.id == q.studentId) || {}).name || '' : '' %>"
+            style="width:100%;" oninput="filterStudentList(this.value)" onfocus="openStudentDD(this.value)">
+          <input type="hidden" name="studentId" id="studentIdHidden" value="<%= q.studentId || '' %>">
+          <div id="studentDropdown" style="display:none;position:absolute;z-index:200;background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;width:100%;max-height:200px;overflow-y:auto;top:100%;left:0;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+            <% (students || []).forEach(s => { %>
+              <div class="student-opt"
+                data-id="<%= s.id %>"
+                data-name="<%= s.name %>"
+                data-class="<%= s.class_id || '' %>"
+                onclick="selectStudent('<%= s.id %>', '<%= s.name.replace(/'/g, "\\'") %>')"
+                style="padding:9px 14px;cursor:pointer;font-size:0.875rem;color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,0.05);"
+                onmouseover="this.style.background='rgba(255,255,255,0.07)'" onmouseout="this.style.background=''">
+                <%= s.name %><% if (s.admission_no) { %> <span style="color:#64748b;font-size:0.78rem;">(Adm: <%= s.admission_no %>)</span><% } %>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <!-- 6. Teacher (searchable) -->
+        <div id="teacherFilterGroup" class="form-group" style="position:relative;">
+          <label>Teacher</label>
+          <input type="text" id="teacherSearch" placeholder="Type to search…" autocomplete="off"
+            value="<%= q.teacherId ? ((teachers || []).find(t => t.id == q.teacherId) || {}).name || '' : '' %>"
+            style="width:100%;" oninput="filterTeacherList(this.value)" onfocus="openTeacherDD(this.value)">
+          <input type="hidden" name="teacherId" id="teacherIdHidden" value="<%= q.teacherId || '' %>">
+          <div id="teacherDropdown" style="display:none;position:absolute;z-index:200;background:#1e293b;border:1px solid rgba(255,255,255,0.1);border-radius:8px;width:100%;max-height:200px;overflow-y:auto;top:100%;left:0;margin-top:4px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+            <% (teachers || []).forEach(t => { %>
+              <div class="teacher-opt"
+                data-id="<%= t.id %>"
+                data-name="<%= t.name %>"
+                onclick="selectTeacher('<%= t.id %>', '<%= t.name.replace(/'/g, "\\'") %>')"
+                style="padding:9px 14px;cursor:pointer;font-size:0.875rem;color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,0.05);"
+                onmouseover="this.style.background='rgba(255,255,255,0.07)'" onmouseout="this.style.background=''">
+                <%= t.name %>
+              </div>
+            <% }); %>
+          </div>
+        </div>
+
+        <!-- 7. Issue Date range -->
+        <div class="form-group">
+          <label>Issue Date From</label>
+          <input type="date" name="issueDateFrom" value="<%= q.issueDateFrom || '' %>">
+        </div>
+        <div class="form-group">
+          <label>Issue Date To</label>
+          <input type="date" name="issueDateTo" value="<%= q.issueDateTo || '' %>">
+        </div>
+
+        <!-- 8. Filter + Clear -->
+        <div style="display:flex;gap:8px;align-items:flex-end;">
+          <button type="submit" class="btn-primary-custom" style="flex:1;">Filter</button>
+          <a href="/admin/erp/certificates" class="btn-outline-custom" style="flex:1;text-align:center;line-height:38px;height:38px;padding:0 10px;text-decoration:none;">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // ── Recipient Type toggle ────────────────────────────────────────────────
+      function applyRecipientTypeToggle(val) {
+        const classGroup   = document.getElementById('classFilterGroup');
+        const studentGroup = document.getElementById('studentFilterGroup');
+        const teacherGroup = document.getElementById('teacherFilterGroup');
+        if (val === 'teacher') {
+          classGroup.style.display   = 'none';
+          studentGroup.style.display = 'none';
+          teacherGroup.style.display = '';
+        } else if (val === 'student') {
+          classGroup.style.display   = '';
+          studentGroup.style.display = '';
+          teacherGroup.style.display = 'none';
+        } else {
+          classGroup.style.display   = '';
+          studentGroup.style.display = '';
+          teacherGroup.style.display = '';
+        }
+      }
+      // Apply on page load based on current URL query value
+      (function() {
+        const sel = document.getElementById('recipientTypeFilter');
+        applyRecipientTypeToggle(sel ? sel.value : '');
+      })();
+
+      // ── Student dropdown ─────────────────────────────────────────────────────
+      let _activeClassId = '<%= q.classId || "" %>';
+
+      function onClassChange(classId) {
+        _activeClassId = classId;
+        // Clear current student selection when class changes
+        document.getElementById('studentSearch').value = '';
+        document.getElementById('studentIdHidden').value = '';
+        document.getElementById('studentDropdown').style.display = 'none';
+      }
+
+      function _visibleStudentOpts() {
+        return Array.from(document.querySelectorAll('.student-opt')).filter(o =>
+          !_activeClassId || o.dataset.class === _activeClassId
+        );
+      }
+
+      function openStudentDD(val) {
+        if (val && val.trim()) filterStudentList(val);
+        else {
+          const dd = document.getElementById('studentDropdown');
+          const visible = _visibleStudentOpts();
+          visible.forEach(o => o.style.display = '');
+          document.querySelectorAll('.student-opt').forEach(o => {
+            if (!_activeClassId || o.dataset.class === _activeClassId) o.style.display = '';
+            else o.style.display = 'none';
+          });
+          dd.style.display = visible.length ? 'block' : 'none';
+        }
+      }
+
+      function filterStudentList(val) {
+        const dd = document.getElementById('studentDropdown');
+        const term = (val || '').trim().toLowerCase();
+        let any = false;
+        document.querySelectorAll('.student-opt').forEach(o => {
+          const classMatch = !_activeClassId || o.dataset.class === _activeClassId;
+          const textMatch  = !term || o.dataset.name.toLowerCase().includes(term);
+          const show = classMatch && textMatch;
+          o.style.display = show ? '' : 'none';
+          if (show) any = true;
+        });
+        dd.style.display = any ? 'block' : 'none';
+        if (!val || !val.trim()) document.getElementById('studentIdHidden').value = '';
+      }
+
+      function selectStudent(id, name) {
+        document.getElementById('studentSearch').value = name;
+        document.getElementById('studentIdHidden').value = id;
+        document.getElementById('studentDropdown').style.display = 'none';
+      }
+
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('#studentDropdown') && e.target.id !== 'studentSearch')
+          document.getElementById('studentDropdown').style.display = 'none';
+      });
+
+      // ── Teacher dropdown ─────────────────────────────────────────────────────
+      function openTeacherDD(val) { if (val && val.trim()) filterTeacherList(val); }
+
+      function filterTeacherList(val) {
+        const dd = document.getElementById('teacherDropdown');
+        const term = (val || '').trim().toLowerCase();
+        let any = false;
+        document.querySelectorAll('.teacher-opt').forEach(o => {
+          const show = !term || o.dataset.name.toLowerCase().includes(term);
+          o.style.display = show ? '' : 'none';
+          if (show) any = true;
+        });
+        dd.style.display = (term && any) ? 'block' : 'none';
+        if (!val || !val.trim()) document.getElementById('teacherIdHidden').value = '';
+      }
+
+      function selectTeacher(id, name) {
+        document.getElementById('teacherSearch').value = name;
+        document.getElementById('teacherIdHidden').value = id;
+        document.getElementById('teacherDropdown').style.display = 'none';
+      }
+
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('#teacherDropdown') && e.target.id !== 'teacherSearch')
+          document.getElementById('teacherDropdown').style.display = 'none';
+      });
+
+    </script>
+
+    <!-- History Logs Table -->
+    <div class="premium-glass">
+      <div style="margin-bottom: 16px;">
+        <h3 class="erp-card-title" style="margin-bottom: 0;">Issued Certificates Log</h3>
+      </div>
+
+      <% if (issues.length === 0) { %>
+        <div style="text-align: center; padding: 40px; color: var(--slate-400); font-size: 0.9rem;">
+          No certificates issued matching criteria. Click "Issue New" to get started.
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table-compact">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.08); color: var(--slate-300); font-size: 0.85rem;">
+                <th style="padding: 12px 8px;">Certificate Number</th>
+                <th style="padding: 12px 8px;">Type</th>
+                <th style="padding: 12px 8px;">Recipient</th>
+                <th style="padding: 12px 8px;">Issue Date</th>
+                <th style="padding: 12px 8px; text-align: center;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% issues.forEach(issue => { %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.04); transition: background-color 0.2s;">
+                  <td style="padding: 14px 8px; font-weight: 600; color: #fff;"><%= issue.certificate_number %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-200);"><%= issue.certificate_type %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-300);">
+                    <% const sd = issue.serialized_data || {}; %>
+                    <% if (issue.student_id) { %>
+                      <span style="color: var(--emerald-400); font-weight: 600;">Student</span>
+                      <%= sd.recipientName ? ' — ' + sd.recipientName : '' %>
+                      <% if (sd.className) { %><span style="color:#64748b;font-size:0.8rem;"> (<%= sd.className %>)</span><% } %>
+                    <% } else if (issue.teacher_id) { %>
+                      <span style="color: #fbbf24; font-weight: 600;">Teacher</span>
+                      <%= sd.recipientName ? ' — ' + sd.recipientName : '' %>
+                      <% if (sd.designation) { %><span style="color:#64748b;font-size:0.8rem;"> (<%= sd.designation %>)</span><% } %>
+                    <% } %>
+                  </td>
+                  <td style="padding: 14px 8px; color: var(--slate-300);"><%= new Date(issue.issue_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
+                  <td style="padding: 14px 8px; text-align: center;" id="actions-<%= issue.id %>">
+                    <% if (issue.revoked_at) { %>
+                      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+                        <span style="display:inline-block;padding:3px 10px;border-radius:20px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fb7185;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Revoked</span>
+                        <span style="font-size:0.72rem;color:var(--slate-400);">on <%= new Date(issue.revoked_at).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) %></span>
+                      </div>
+                    <% } else { %>
+                      <div class="erp-cert-actions">
+                        <a href="/admin/erp/certificates/issues/<%= issue.id %>/download" class="btn-custom btn-primary-custom btn-compact">Download PDF</a>
+                        <% if (user && (user.role === 'admin' || user.is_admin)) { %>
+                        <button onclick="revokeCert(<%= issue.id %>, '<%= issue.certificate_number.replace(/'/g, "\\'") %>')" class="btn-custom btn-revoke-custom btn-compact">
+                          <svg class="btn-revoke-icon" xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                          Revoke
+                        </button>
+                        <% } %>
+                      </div>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+  function revokeCert(id, certNumber) {
+    openConfirmationModal({
+      title: 'Revoke Certificate',
+      text: 'You are about to revoke certificate <strong>' + certNumber + '</strong>.<br><br>'
+          + 'The certificate will be permanently invalidated and the QR verification will fail. '
+          + 'A new certificate can be re-issued for the same recipient after revocation.',
+      buttonText: 'Revoke Certificate',
+      theme: 'danger',
+      callback: async function() {
+        try {
+          const res = await fetch('/admin/erp/certificates/issues/' + id + '/revoke', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const data = await res.json();
+          if (data.success) {
+            const cell = document.getElementById('actions-' + id);
+            if (cell) {
+              const dateStr = new Date(data.revokedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+              cell.innerHTML = '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+                + '<span style="display:inline-block;padding:3px 10px;border-radius:20px;background:rgba(244,63,94,0.1);border:1px solid rgba(244,63,94,0.3);color:#fb7185;font-size:0.72rem;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;">Revoked</span>'
+                + '<span style="font-size:0.72rem;color:var(--slate-400);">on ' + dateStr + '</span>'
+                + '</div>';
+            }
+          } else {
+            if (window.showAlertModal) window.showAlertModal({ title: 'Revocation Failed', message: data.error || 'Revocation failed. Please try again.', type: 'error' });
+          }
+        } catch (err) {
+          if (window.showAlertModal) window.showAlertModal({ title: 'Server Error', message: err.message, type: 'error' });
+        }
+      }
+    });
+  }
+</script>
+
+<%- include('../../../partials/footer') %>

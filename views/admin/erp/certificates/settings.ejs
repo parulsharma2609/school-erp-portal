@@ -1,0 +1,75 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Certificate Settings' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+
+  <div class="erp-content">
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Settings Configuration</span>
+      <h1 class="hero-title">Certificate Settings</h1>
+      <p class="hero-desc">
+        Configure naming conventions, numbering formats, and digital signature titles for your issued certificates.
+      </p>
+    </section>
+
+    <!-- Alert status -->
+    <% if (success) { %>
+      <div class="erp-info-panel success">
+        <span>✅</span> <div>Certificate settings updated successfully.</div>
+      </div>
+    <% } %>
+
+    <!-- Configuration form -->
+    <form method="POST" action="/admin/erp/certificates/settings" style="display: flex; flex-direction: column; gap: 24px;">
+      
+      <!-- Card 1: General Settings -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">General Settings</h3>
+        <div class="form-group">
+          <label>School Short Code Prefix</label>
+          <input type="text" name="schoolShortCode" value="<%= settings ? settings.school_short_code : '' %>" placeholder="e.g. JKA" required class="form-input">
+          <span style="display: block; font-size: 0.72rem; color: var(--slate-400); margin-top: 6px;">Used to identify your school in certificate sequences (usually 3 letters).</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Certificate Numbering -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">Certificate Numbering</h3>
+        <div class="form-group">
+          <label>Certificate Numbering Format</label>
+          <input type="text" name="certificateNumberFormat" value="<%= settings ? settings.certificate_number_format : '{SCHOOL}/{SESSION}/{TYPE}/{SEQ}' %>" placeholder="{SCHOOL}/{SESSION}/{TYPE}/{SEQ}" required class="form-input">
+          <span style="display: block; font-size: 0.72rem; color: var(--slate-400); margin-top: 6px;">Placeholders: {SCHOOL} = Short Code, {SESSION} = Term, {TYPE} = Type Code, {SEQ} = Serial number.</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Signatories -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title">Signatories</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+          <div class="form-group">
+            <label>Signatory 1 Title</label>
+            <input type="text" name="signatory1Title" value="<%= settings ? settings.signatory1_title : 'Principal' %>" placeholder="e.g. Principal" class="form-input">
+          </div>
+          <div class="form-group">
+            <label>Signatory 2 Title (Optional)</label>
+            <input type="text" name="signatory2Title" value="<%= settings ? settings.signatory2_title : '' %>" placeholder="e.g. Director / Examiner" class="form-input">
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="erp-actions-list">
+        <button type="submit" class="btn-primary-custom" style="padding: 0 30px !important;">
+          Save Configurations
+        </button>
+        <a href="/admin/erp/certificates" class="btn-outline-custom" style="padding: 0 30px !important;">
+          Cancel
+        </a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../../../partials/footer') %>

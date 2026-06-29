@@ -1,0 +1,9 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+of Class <span class="hl"><%= data.className || '—' %></span>,
+attended <span class="hl"><%= data.presentDays %></span> days out of
+<span class="hl"><%= data.workingDays %></span> total working days during the academic term<% if (data.sessionName) { %> of session <span class="hl"><%= data.sessionName %></span><% } %>,
+resulting in an attendance percentage of
+<span class="hl"><%= (data.workingDays && data.presentDays) ? Math.round((Number(data.presentDays)/Number(data.workingDays))*100) + '%' : '—' %></span>.
+This certificate is issued as per the school records and is true to the best of our knowledge.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

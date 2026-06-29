@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Bonafide Certificate</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Cinzel:wght@500;600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    @page { size: A4 landscape; margin: 0; }
+    @media print { .no-print { display: none !important; } }
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0; padding: 0;
+      background: #d6d0c8;
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh;
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    /* ── Page canvas ── */
+    .page {
+      width: 275mm; height: 190mm;
+      background: #fdfcf9;
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+
+    /* Two thin outer rules */
+    .page::before {
+      content: '';
+      position: absolute; inset: 7px;
+      border: 0.75px solid #c0b090;
+      z-index: 1; pointer-events: none;
+    }
+    .page::after {
+      content: '';
+      position: absolute; inset: 10px;
+      border: 0.35px solid #c0b090;
+      z-index: 1; pointer-events: none;
+    }
+
+    /* Watermark */
+    .wm {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) rotate(-25deg);
+      font-family: 'Cinzel', serif; font-size: 100px; font-weight: 700;
+      color: rgba(20, 40, 80, 0.025);
+      white-space: nowrap; z-index: 0; pointer-events: none;
+      letter-spacing: 12px; text-transform: uppercase; user-select: none;
+    }
+
+    /* ── Letterhead ── */
+    .letterhead {
+      position: relative; z-index: 2;
+      padding: 14px 30px 10px;
+      display: flex; align-items: center; gap: 18px;
+    }
+
+    .lh-logo { width: 84px; height: 84px; object-fit: contain; flex-shrink: 0; margin-top: 0; }
+    .lh-logo-init {
+      width: 84px; height: 84px; border-radius: 4px; flex-shrink: 0; margin-top: 0;
+      background: #0f1f40;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Cinzel', serif; font-size: 32px; color: #c8a84a; font-weight: 700;
+    }
+
+    .lh-center { flex: 1; text-align: center; }
+    .lh-name {
+      font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700;
+      color: #0f1f3e; letter-spacing: 2px; margin: 0 0 4px;
+      text-transform: uppercase;
+    }
+    .lh-tagline {
+      font-family: 'Source Sans 3', sans-serif; font-size: 8.5px; font-weight: 500;
+      color: #6a7a9a; letter-spacing: 2.2px; text-transform: uppercase; margin: 0 0 3px;
+    }
+    .lh-addr {
+      font-family: 'Source Sans 3', sans-serif; font-size: 8px;
+      color: #8a96aa; margin: 0; line-height: 1.65;
+    }
+
+    .lh-right {
+      text-align: right; flex-shrink: 0;
+      font-family: 'Source Sans 3', sans-serif; min-width: 112px;
+      align-self: center;
+    }
+    .lh-meta-lbl { font-size: 7px; font-weight: 500; color: #9aa5ba; text-transform: uppercase; letter-spacing: 0.8px; }
+    .lh-meta-val { font-size: 9px; font-weight: 600; color: #1a2a4a; margin-bottom: 8px; }
+
+    /* ── Separator ── */
+    .sep {
+      margin: 0 22px;
+      height: 0;
+      border: none;
+      border-top: 1px solid #c8ba9a;
+      position: relative; z-index: 2;
+    }
+
+    /* ── Certificate title ── */
+    .cert-title-block {
+      position: relative; z-index: 2;
+      text-align: center; padding: 9px 30px 7px;
+    }
+    .ct-sub {
+      font-family: 'Source Sans 3', sans-serif; font-size: 8px; font-weight: 600;
+      color: #9a8a5a; letter-spacing: 3.5px; text-transform: uppercase; margin: 0 0 5px;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .ct-sub::before, .ct-sub::after {
+      content: ''; display: block; width: 48px; height: 0.75px; background: #c8a84a;
+    }
+    .ct-main {
+      font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700;
+      color: #0f1f3e; letter-spacing: 5px; text-transform: uppercase; margin: 0;
+    }
+
+    /* ── Body ── */
+    .cert-body {
+      position: relative; z-index: 2;
+      padding: 8px 44px 8px; flex: 1;
+      display: flex; align-items: center;
+    }
+    .cert-paras { width: 100%; }
+    .cert-para {
+      font-family: 'EB Garamond', Georgia, serif;
+      font-size: 15.5px; line-height: 1.95;
+      color: #1e2840; text-align: justify; margin: 0 0 10px;
+    }
+    .cert-para:last-child { margin-bottom: 0; }
+    /* Student name — slightly more prominent than other fields */
+    .f-name {
+      font-weight: 700; color: #0a1428; font-size: 16.5px;
+      border-bottom: 1px solid #9a7838;
+      padding-bottom: 0.5px; letter-spacing: 0.2px;
+    }
+    .f {
+      font-weight: 600; color: #0f1a30;
+      border-bottom: 0.85px solid #b09050;
+      padding-bottom: 0.5px;
+    }
+
+    /* ── Footer ── */
+    .cert-footer {
+      position: relative; z-index: 2;
+      display: flex; align-items: flex-end; justify-content: space-between;
+      padding: 5px 30px 14px;
+      border-top: 0.75px solid #ddd4ba;
+      margin: 0 22px;
+    }
+
+    /* Left: QR + cert metadata */
+    .cf-left { display: flex; align-items: flex-end; gap: 12px; }
+    .cf-qr img { width: 46px; height: 46px; display: block; }
+    .cf-qr-lbl {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 6.5px; font-weight: 500; color: #b0bac8;
+      text-align: center; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .cf-ids {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 7.5px; color: #9aa5ba; line-height: 1.85;
+    }
+    .cf-ids strong { font-weight: 600; color: #5a6878; }
+
+    /* Right: signature(s) + stamp */
+    .cf-right { display: flex; align-items: flex-end; gap: 28px; }
+    .cf-sig { text-align: center; }
+    .cf-sig-img {
+      height: 28px; max-width: 110px; object-fit: contain;
+      display: block; margin: 0 auto 4px;
+    }
+    .cf-sig-line {
+      border-top: 0.85px solid #8a96aa; padding-top: 5px; min-width: 110px;
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 8.5px; font-weight: 600; color: #1a2a4a; letter-spacing: 0.2px;
+    }
+    .cf-sig-line.gap { margin-top: 30px; }
+    .cf-sig-sub {
+      font-family: 'Source Sans 3', sans-serif;
+      font-size: 7.5px; color: #7a8aaa; margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="no-print" style="position:fixed;top:14px;right:14px;z-index:9999;">
+  <button onclick="window.print()" style="padding:7px 16px;background:#0f1f3e;color:#fff;border:none;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;font-family:sans-serif;letter-spacing:.3px;">Print / Save PDF</button>
+</div>
+
+<%
+  const profile = tenantProfile || {};
+  const tagline = profile.school_motto
+    ? profile.school_motto
+    : profile.board_name
+      ? (profile.board_name + (profile.affiliation_no ? ' · Affil. No. ' + profile.affiliation_no : ''))
+      : null;
+  const addrParts = [profile.school_address, profile.city, profile.state, profile.pincode].filter(Boolean);
+  const addrLine  = addrParts.join(', ');
+  const contactParts = [
+    profile.school_office_phone ? 'Ph: ' + profile.school_office_phone : (profile.contact_phone ? 'Ph: ' + profile.contact_phone : null),
+    profile.school_website_url  ? profile.school_website_url : null
+  ].filter(Boolean);
+  const contactLine = contactParts.join('  ·  ');
+  const sessionName = data.sessionName || '';
+  const issuedYear  = new Date(issue.issue_date).getFullYear();
+%>
+
+<div class="page">
+  <div class="wm">BONAFIDE</div>
+
+  <!-- Letterhead -->
+  <div class="letterhead">
+    <% if (logoUrl) { %>
+      <img class="lh-logo" src="<%= logoUrl %>" alt="School Logo">
+    <% } else { %>
+      <div class="lh-logo-init"><%= schoolDisplayName.charAt(0).toUpperCase() %></div>
+    <% } %>
+
+    <div class="lh-center">
+      <h1 class="lh-name"><%= schoolDisplayName %></h1>
+      <% if (tagline) { %><p class="lh-tagline"><%= tagline %></p><% } %>
+      <% if (addrLine || contactLine) { %>
+        <p class="lh-addr">
+          <% if (addrLine) { %><%= addrLine %><% } %>
+          <% if (addrLine && contactLine) { %>&ensp;&middot;&ensp;<% } %>
+          <% if (contactLine) { %><%= contactLine %><% } %>
+        </p>
+      <% } %>
+    </div>
+
+    <div class="lh-right">
+      <div class="lh-meta-lbl">Certificate No.</div>
+      <div class="lh-meta-val"><%= issue.certificate_number %></div>
+      <div class="lh-meta-lbl">Date of Issue</div>
+      <div class="lh-meta-val"><%= issueDate %></div>
+    </div>
+  </div>
+
+  <div class="sep"></div>
+
+  <!-- Title -->
+  <div class="cert-title-block">
+    <p class="ct-sub"><%= issuedYear %></p>
+    <h2 class="ct-main">Bonafide Certificate</h2>
+  </div>
+
+  <!-- Body — all student details embedded naturally in two paragraphs -->
+  <div class="cert-body">
+    <div class="cert-paras">
+      <p class="cert-para">
+        This is to certify that <span class="f-name"><%= data.recipientName || '—' %></span><% if (data.fatherName) { %>,
+        son/daughter of <span class="f"><%= data.fatherName %></span>,<% } %>
+        bearing Admission No.&thinsp;<span class="f"><%= data.admissionNo || '—' %></span><% if (data.recipientRoll) { %>
+        and Roll No.&thinsp;<span class="f"><%= data.recipientRoll %></span><% } %>,
+        is a <em>bonafide</em> student of this institution and is presently studying in
+        Class&nbsp;<span class="f"><%= data.className || '—' %></span><% if (sessionName) { %>
+        for the Academic Session&nbsp;<span class="f"><%= sessionName %></span><% } %><% if (data.dob) { %>.
+        His/Her date of birth as per school records is&nbsp;<span class="f"><%= data.dob %></span><% } %>.
+      </p>
+      <p class="cert-para">
+        His/Her conduct and character have been found to be satisfactory throughout the period of study.
+        This certificate is issued on his/her request for the purpose for which it has been applied.
+      </p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="cert-footer">
+    <!-- QR + school codes -->
+    <div class="cf-left">
+      <div class="cf-qr">
+        <img src="<%= qrDataUri %>" alt="Scan to verify">
+        <div class="cf-qr-lbl">Scan to Verify Authenticity</div>
+      </div>
+      <div class="cf-ids">
+        <% if (profile.affiliation_no) { %><strong>Affil. No.:</strong> <%= profile.affiliation_no %><br><% } %>
+        <% if (profile.school_code)    { %><strong>School Code:</strong> <%= profile.school_code %><br><% } %>
+        <% if (profile.udise_code)     { %><strong>UDISE:</strong> <%= profile.udise_code %><% } %>
+      </div>
+    </div>
+
+    <!-- Signatures + stamp -->
+    <div class="cf-right">
+      <div class="cf-sig">
+        <% if (sign1Url) { %><img class="cf-sig-img" src="<%= sign1Url %>" alt="Signature"><% } %>
+        <div class="cf-sig-line<%= sign1Url ? '' : ' gap' %>"><%= sign1Title %></div>
+        <% if (profile.principal_name && sign1Title.toLowerCase().includes('principal')) { %>
+          <div class="cf-sig-sub"><%= profile.principal_name %></div>
+        <% } %>
+        <div class="cf-sig-sub"><%= schoolDisplayName %></div>
+      </div>
+
+      <% if (sign2Title) { %>
+        <div class="cf-sig">
+          <% if (sign2Url) { %><img class="cf-sig-img" src="<%= sign2Url %>" alt="Signature"><% } %>
+          <div class="cf-sig-line<%= sign2Url ? '' : ' gap' %>"><%= sign2Title %></div>
+        </div>
+      <% } %>
+
+      <% if (stampUrl) { %>
+        <img src="<%= stampUrl %>" alt="School Stamp" style="width:54px;height:54px;object-fit:contain;opacity:0.85;margin-bottom:4px;">
+      <% } %>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

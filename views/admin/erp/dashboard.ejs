@@ -1,0 +1,77 @@
+<%- include('../../partials/head', { title: typeof title !== 'undefined' ? title : 'ERP Module Home' }) %>
+<%- include('../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('./partials/sidebar') %>
+
+  <div class="erp-content">
+    <section class="hero-section">
+      <span class="hero-eyebrow">AcademyOS ERP</span>
+      <h1 class="hero-title">ERP Module Home</h1>
+      <p class="hero-desc">
+        Welcome to AcademyOS School Management System. Access and manage school operations, daily attendance, class records, and administrative resources from a single console.
+      </p>
+    </section>
+
+    <!-- Modules Layout -->
+    <div class="erp-dashboard-grid">
+      <%
+        const hasAttendance = typeof userActiveModules !== 'undefined' && userActiveModules.includes('attendance');
+        const hasCertificates = typeof userActiveModules !== 'undefined' && userActiveModules.includes('certificates');
+      %>
+
+      <% if (hasAttendance) { %>
+      <!-- Attendance Card (Active) -->
+      <a href="/admin/erp/attendance" class="erp-module-link">
+        <div class="erp-card-module erp-card-module--green">
+          <div>
+            <div class="erp-card-icon">📊</div>
+            <h3 class="erp-card-heading erp-card-heading--green">Student Attendance</h3>
+            <p class="erp-card-desc">
+              Record daily class attendance, manage CSV file uploads, override summaries, and analyze student presence.
+            </p>
+          </div>
+          <div class="erp-card-cta erp-card-cta--green">
+            OPEN MODULE ➡️
+          </div>
+        </div>
+      </a>
+      <% } %>
+
+      <% if (hasCertificates) { %>
+      <!-- Certificates Card (Active) -->
+      <a href="/admin/erp/certificates" class="erp-module-link">
+        <div class="erp-card-module erp-card-module--blue">
+          <div>
+            <div class="erp-card-icon">📜</div>
+            <h3 class="erp-card-heading erp-card-heading--blue">Certificates Module</h3>
+            <p class="erp-card-desc">
+              Issue Bonafide, Study, Migration, Transfer Certificates, and Teacher Relieving or Experience letters, and configure parameters.
+            </p>
+          </div>
+          <div class="erp-card-cta erp-card-cta--blue">
+            OPEN MODULE ➡️
+          </div>
+        </div>
+      </a>
+      <% } %>
+
+      <!-- Upcoming Modules Badges -->
+      <div style="margin-top: 24px;">
+        <h4 style="margin: 0 0 12px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--slate-400);">Upcoming Modules</h4>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <div class="badge-upcoming">
+            <span>💳</span> Fees (Soon)
+          </div>
+          <div class="badge-upcoming">
+            <span>🚌</span> Transport (Soon)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+  </div>
+</div>
+
+<%- include('../../partials/footer') %>

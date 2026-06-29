@@ -1,0 +1,421 @@
+<%- include('../../partials/head', { title: typeof title !== 'undefined' ? title : 'Assessment Mapping' }) %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    margin-bottom: 32px;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  .btn-submit-custom:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25); }
+  .btn-outline-custom { background: transparent; color: #fff; border: 1px dashed rgba(255, 255, 255, 0.3); padding: 12px 24px; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-decoration: none; }
+  .btn-outline-custom:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--emerald-400); color: var(--emerald-300); }
+
+  @media (max-width: 640px) {
+    .term-chevron, .category-chevron {
+      display: inline-block !important;
+      font-size: 0.8rem;
+      transition: transform 0.3s ease;
+    }
+    .term-collapsed .term-chevron, .category-collapsed .category-chevron {
+      transform: rotate(-90deg);
+    }
+    .term-collapsed .term-content-wrapper {
+      display: none !important;
+    }
+    .category-collapsed .form-row, .category-collapsed .mapped-assessments-section {
+      display: none !important;
+    }
+    .category-collapsed .category-summary-line {
+      display: block !important;
+    }
+    .term-header, .category-header {
+      cursor: pointer;
+    }
+    .term-header {
+      flex-direction: column !important;
+      gap: 12px !important;
+      text-align: center !important;
+      align-items: center !important;
+    }
+    .term-header h3 {
+      justify-content: center !important;
+    }
+    .term-header .add-category-btn {
+      width: 100% !important;
+      max-width: 320px !important;
+      box-sizing: border-box !important;
+      margin: 0 auto !important;
+    }
+    .assessments-grid-wrapper {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+    }
+    .assessments-grid-wrapper label {
+      padding: 6px 8px !important;
+      font-size: 0.85rem !important;
+      margin: 0 !important;
+    }
+    .save-btn-container {
+      text-align: center !important;
+      padding: 0 16px !important;
+    }
+    .save-btn-container .btn-submit-custom {
+      display: block !important;
+      width: 100% !important;
+      max-width: 320px !important;
+      margin: 0 auto !important;
+      padding: 14px 24px !important;
+    }
+  }
+</style>
+
+<main class="page">
+  <%- include('../../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <div style="margin-bottom: 16px;">
+      <a href="/admin/report-cards" style="display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease;">&larr; Back to Report Center</a>
+    </div>
+    <span class="hero-eyebrow">Setup & Configuration</span>
+    <h1 class="hero-title">Assessment Mapping</h1>
+    <p class="hero-desc" style="color: var(--slate-300);">Link existing assessment types to report card terms.</p>
+  </section>
+
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    <form action="/admin/report-cards/mapping" method="POST">
+      <% if (terms.length === 0) { %>
+        <div class="premium-glass" style="text-align: center;">
+          <div style="font-size: 3rem; margin-bottom: 16px; opacity: 0.9;">📅</div>
+          <p style="color: var(--slate-200); font-size: 1.1rem;">Please create active Report Card Terms first.</p>
+          <a href="/admin/report-cards/terms" class="btn-outline-custom" style="display: inline-block; width: auto; margin-top: 16px;">Manage Terms</a>
+        </div>
+      <% } else { %>
+        <div class="features-grid">
+          <% terms.forEach(term => { %>
+            <div class="premium-glass term-container" style="padding: 24px; margin-bottom: 0; grid-column: 1 / -1;">
+              <div class="term-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 12px; margin-bottom: 16px;">
+                <h3 style="margin: 0; color: var(--emerald-400); font-family: 'DM Sans', sans-serif; display: flex; align-items: center; gap: 8px;">
+                  <span class="term-chevron" style="display: none;">▼</span>
+                  <%= term.term_name %>
+                </h3>
+                <button type="button" class="btn-outline-custom btn-sm add-category-btn" onclick="addCategory(<%= term.id %>); event.stopPropagation();" style="padding: 6px 12px; font-size: 0.85rem;">+ Add Category</button>
+              </div>
+              
+              <div class="term-content-wrapper">
+                <div id="categories-container-<%= term.id %>" class="categories-list">
+                  <% if (categoriesByTerm[term.id] && categoriesByTerm[term.id].length > 0) { %>
+                    <% categoriesByTerm[term.id].forEach((cat, idx) => { 
+                         const uniqueId = cat.id || `ext_${idx}`;
+                    %>
+                      <div class="category-card" id="cat-<%= term.id %>-<%= uniqueId %>" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+                        <div class="category-header" style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                          <div style="display: flex; flex-direction: column; gap: 4px;">
+                            <h4 style="margin: 0; font-size: 1rem; color: var(--slate-200); display: flex; align-items: center; gap: 8px;">
+                              <span class="category-chevron" style="display: none;">▼</span>
+                              Category Setup
+                            </h4>
+                            <div class="category-summary-line" style="display: none; font-size: 0.85rem; color: var(--emerald-300);"></div>
+                          </div>
+                          <button type="button" onclick="removeCategory('cat-<%= term.id %>-<%= uniqueId %>'); event.stopPropagation();" style="background: transparent; color: var(--danger); border: none; cursor: pointer; font-weight: bold; padding: 0;">✕ Remove</button>
+                        </div>
+                        
+                        <input type="hidden" name="category[<%= uniqueId %>][term_id]" value="<%= term.id %>">
+                        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+                          <div class="form-group" style="margin-bottom: 0;">
+                            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Category Name *</label>
+                            <input type="text" name="category[<%= uniqueId %>][name]" value="<%= cat.category_name %>" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                          </div>
+                          <div class="form-group" style="margin-bottom: 0;">
+                            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Rule *</label>
+                            <select name="category[<%= uniqueId %>][rule]" onchange="toggleRuleValue(this)" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; appearance: auto;">
+                              <option value="DIRECT" <%= cat.calculation_rule === 'DIRECT' ? 'selected' : '' %>>DIRECT</option>
+                              <option value="BEST_OF" <%= cat.calculation_rule === 'BEST_OF' ? 'selected' : '' %>>BEST_OF</option>
+                              <option value="RAW_SUM" <%= cat.calculation_rule === 'RAW_SUM' ? 'selected' : '' %>>RAW_SUM</option>
+                              <option value="AVERAGE" <%= cat.calculation_rule === 'AVERAGE' ? 'selected' : '' %>>AVERAGE</option>
+                            </select>
+                          </div>
+                          <div class="form-group rule-value-group" style="margin-bottom: 0; <%= cat.calculation_rule === 'BEST_OF' ? '' : 'display: none;' %>">
+                            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Rule Value (N)</label>
+                            <input type="number" name="category[<%= uniqueId %>][rule_value]" value="<%= cat.rule_value || '' %>" min="1" <%= cat.calculation_rule === 'BEST_OF' ? 'required' : '' %> style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                          </div>
+                          <div class="form-group" style="margin-bottom: 0;">
+                            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Weightage Max *</label>
+                            <input type="number" step="0.01" name="category[<%= uniqueId %>][weightage_max]" value="<%= cat.weightage_max || '' %>" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+                          </div>
+                        </div>
+
+                        <div class="mapped-assessments-section">
+                          <div class="form-group" style="margin-bottom: 0;">
+                            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Mapped Assessments</label>
+                            <div class="assessments-grid-wrapper" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                              <% assessmentTypes.forEach(type => { %>
+                                <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--slate-300); font-size: 0.9rem; background: rgba(255,255,255,0.02); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+                                  <input type="checkbox" name="category[<%= uniqueId %>][assessments][]" value="<%= type.id %>" <%= cat.mapped_assessment_ids && cat.mapped_assessment_ids.includes(type.id) ? 'checked' : '' %> style="accent-color: var(--emerald-500); margin: 0;">
+                                  <%= type.name %>
+                                </label>
+                              <% }) %>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    <% }) %>
+                  <% } else { %>
+                    <p class="empty-state" style="color: var(--slate-400); font-size: 0.9rem; text-align: center;">No categories configured. Click "+ Add Category" to start.</p>
+                  <% } %>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        
+        <div class="save-btn-container" style="margin-top: 32px; text-align: center;">
+          <button type="submit" class="btn-submit-custom" style="width: auto; padding: 16px 48px;">Save Mapping Configuration</button>
+        </div>
+      <% } %>
+    </form>
+  </div>
+</main>
+
+<style>
+  .features-grid label:hover { background: rgba(255,255,255,0.05) !important; }
+</style>
+
+<script>
+  const assessmentTypes = <%- JSON.stringify(assessmentTypes) %>;
+  let catCounter = 10000;
+  
+  function addCategory(termId) {
+    const container = document.getElementById('categories-container-' + termId);
+    const emptyState = container.querySelector('.empty-state');
+    if (emptyState) emptyState.remove();
+    
+    catCounter++;
+    const uniqueId = 'new_' + catCounter;
+    
+    let assessmentsHtml = '';
+    assessmentTypes.forEach(type => {
+      assessmentsHtml += `
+        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--slate-300); font-size: 0.9rem; background: rgba(255,255,255,0.02); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05);">
+          <input type="checkbox" name="category[${uniqueId}][assessments][]" value="${type.id}" style="accent-color: var(--emerald-500); margin: 0;">
+          ${type.name}
+        </label>
+      `;
+    });
+
+    const isMobile = window.innerWidth < 640;
+    const collapsedClass = isMobile ? ' category-collapsed' : '';
+
+    const html = `
+      <div class="category-card${collapsedClass}" id="cat-${termId}-${uniqueId}" style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 8px; padding: 16px; margin-bottom: 16px;">
+        <div class="category-header" style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+          <div style="display: flex; flex-direction: column; gap: 4px;">
+            <h4 style="margin: 0; font-size: 1rem; color: var(--slate-200); display: flex; align-items: center; gap: 8px;">
+              <span class="category-chevron" style="display: none;">▼</span>
+              New Category
+            </h4>
+            <div class="category-summary-line" style="display: none; font-size: 0.85rem; color: var(--emerald-300);"></div>
+          </div>
+          <button type="button" onclick="removeCategory('cat-${termId}-${uniqueId}'); event.stopPropagation();" style="background: transparent; color: var(--danger); border: none; cursor: pointer; font-weight: bold; padding: 0;">✕ Remove</button>
+        </div>
+        
+        <input type="hidden" name="category[${uniqueId}][term_id]" value="${termId}">
+        <div class="form-row" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px;">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Category Name *</label>
+            <input type="text" name="category[${uniqueId}][name]" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Rule *</label>
+            <select name="category[${uniqueId}][rule]" onchange="toggleRuleValue(this)" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff; appearance: auto;">
+              <option value="DIRECT">DIRECT</option>
+              <option value="BEST_OF">BEST_OF</option>
+              <option value="RAW_SUM" selected>RAW_SUM</option>
+              <option value="AVERAGE">AVERAGE</option>
+            </select>
+          </div>
+          <div class="form-group rule-value-group" style="margin-bottom: 0; display: none;">
+            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Rule Value (N)</label>
+            <input type="number" name="category[${uniqueId}][rule_value]" min="1" style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+          </div>
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Weightage Max *</label>
+            <input type="number" step="0.01" name="category[${uniqueId}][weightage_max]" required style="width: 100%; box-sizing: border-box; padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 6px; color: #fff;">
+          </div>
+        </div>
+        
+        <div class="mapped-assessments-section">
+          <div class="form-group" style="margin-bottom: 0;">
+            <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px; text-transform: uppercase; font-weight: 700;">Mapped Assessments</label>
+            <div class="assessments-grid-wrapper">
+              ${assessmentsHtml}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+    const newCard = document.getElementById(`cat-${termId}-${uniqueId}`);
+    updateCategorySummary(newCard);
+  }
+
+  function removeCategory(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function toggleRuleValue(selectEl) {
+    const group = selectEl.closest('.form-row').querySelector('.rule-value-group');
+    const input = group.querySelector('input');
+    if (selectEl.value === 'BEST_OF') {
+      group.style.display = 'block';
+      input.required = true;
+    } else {
+      group.style.display = 'none';
+      input.required = false;
+      input.value = '';
+    }
+  }
+
+  function updateCategorySummary(card) {
+    if (!card) return;
+    const summaryLine = card.querySelector('.category-summary-line');
+    if (!summaryLine) return;
+    
+    const nameInput = card.querySelector('input[name*="[name]"]');
+    const ruleSelect = card.querySelector('select[name*="[rule]"]');
+    const ruleValInput = card.querySelector('input[name*="[rule_value]"]');
+    const weightInput = card.querySelector('input[name*="[weightage_max]"]');
+    
+    const name = (nameInput ? nameInput.value : '').trim() || 'New Category';
+    const rule = ruleSelect ? ruleSelect.value : 'DIRECT';
+    const ruleVal = (ruleSelect && ruleSelect.value === 'BEST_OF' && ruleValInput && ruleValInput.value) ? `(${ruleValInput.value})` : '';
+    const weightage = (weightInput ? weightInput.value : '') || '0';
+    
+    summaryLine.textContent = `${name} • ${rule}${ruleVal} • ${weightage} Marks`;
+  }
+
+  // Accordion click delegation for mobile
+  document.addEventListener('click', (e) => {
+    if (window.innerWidth >= 640) return;
+
+    // Term Header Click
+    const termHeader = e.target.closest('.term-header');
+    if (termHeader && !e.target.closest('button')) {
+      const container = termHeader.closest('.term-container');
+      container.classList.toggle('term-collapsed');
+    }
+
+    // Category Header Click
+    const catHeader = e.target.closest('.category-header');
+    if (catHeader && !e.target.closest('button')) {
+      const card = catHeader.closest('.category-card');
+      card.classList.toggle('category-collapsed');
+    }
+  });
+
+  // Dynamic updates of the summary line
+  document.addEventListener('input', (e) => {
+    const card = e.target.closest('.category-card');
+    if (card) updateCategorySummary(card);
+  });
+  document.addEventListener('change', (e) => {
+    const card = e.target.closest('.category-card');
+    if (card) updateCategorySummary(card);
+  });
+
+  // Default closed state on mobile
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.category-card').forEach(card => {
+      updateCategorySummary(card);
+    });
+    if (window.innerWidth < 640) {
+      document.querySelectorAll('.term-container').forEach(container => {
+        container.classList.add('term-collapsed');
+      });
+      document.querySelectorAll('.category-card').forEach(card => {
+        card.classList.add('category-collapsed');
+      });
+    }
+  });
+</script>
+
+<%- include('../../partials/footer') %>

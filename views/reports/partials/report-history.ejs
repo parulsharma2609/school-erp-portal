@@ -1,0 +1,92 @@
+<div class="report-section">
+  <div class="section-title">Recent Assessment History</div>
+  <div style="display: flex; gap: 24px; margin-bottom: 16px; padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;">
+    <div style="font-size: 0.85rem; color: #475569;"><strong>Total Assessments:</strong> <%= reportData.summaryStats.totalPerformanceTests %></div>
+    <div style="font-size: 0.85rem; color: #475569;"><strong>Attempted:</strong> <%= reportData.summaryStats.completedCount %></div>
+    <div style="font-size: 0.85rem; color: #475569;"><strong>Missed:</strong> <%= missedCount %></div>
+    <div style="font-size: 0.85rem; color: #475569;"><strong>Participation Rate:</strong> <%= participationRate %>%</div>
+  </div>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 40px; text-align: center;">#</th>
+        <th>Date</th>
+        <th>Assessment</th>
+        <th>Subject</th>
+        <th>Score</th>
+        <th>Percentage</th>
+        <th>Status</th>
+        <th style="text-align: center;">Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (allHistory.length === 0) { %>
+        <tr><td colspan="8" style="text-align: center; color: #64748b;">No assessments found in the selected criteria.</td></tr>
+      <% } else { %>
+        <% allHistory.slice(0, 10).forEach((item, index) => { %>
+          <tr>
+            <td style="text-align: center; color: #64748b; font-weight: 500;"><%= index + 1 %></td>
+            <td><%= item.date ? new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-' %></td>
+            <td style="font-weight: 600;"><%= item.title %></td>
+            <td><%= item.subject %></td>
+            <td><%= item.status === 'Missed' ? '-' : `${item.score}/${item.total}` %></td>
+            <td style="font-weight: 600; color: <%= item.pct >= 75 ? '#166534' : item.pct >= 50 ? '#9a3412' : (item.status === 'Missed' ? '#991b1b' : '#991b1b') %>;">
+              <%= item.status === 'Missed' ? '0.0%' : `${item.pct.toFixed(1)}%` %>
+            </td>
+            <td><span class="status-badge <%= item.status === 'Attempted' ? 'status-attempted' : 'status-missed' %>"><%= item.status %></span></td>
+            <td style="text-align: center;">
+              <% const hGrade = helpers.getAcademicGrade(item.pct); %>
+              <span class="grade-badge" style="background: <%= hGrade.color %>;"><%= hGrade.grade %></span>
+            </td>
+          </tr>
+        <% }) %>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<% if (allHistory.length > 10) { %>
+<% const breakBeforeArchive = allHistory.length > 25 ? 'page-break-before' : ''; %>
+<div class="report-section allow-page-break <%= breakBeforeArchive %>">
+  <div class="section-title" style="margin-bottom: 8px;">Complete Assessment Archive</div>
+  <div class="print-continuation-header" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px;">
+     <div style="font-weight: 700; font-size: 1.1rem; color: #0f172a;"><%= reportData.student.name %> &bull; <%= reportData.student.Class ? reportData.student.Class.class_name : '-' %> &bull; <%= filters.period || 'All Sessions' %></div>
+     <div style="font-size: 0.85rem; color: #64748b;">Assessment Archive (Continued)</div>
+  </div>
+  <p style="font-size: 0.85rem; color: #64748b; margin-top: 0; margin-bottom: 16px;">Showing complete historical record. Recent 10 assessments are displayed in the report summary section.</p>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 40px; text-align: center;">#</th>
+        <th>Date</th>
+        <th>Assessment</th>
+        <th>Subject</th>
+        <th>Score</th>
+        <th>Percentage</th>
+        <th>Status</th>
+        <th style="text-align: center;">Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% allHistory.slice(10).forEach((item, index) => { %>
+        <tr>
+          <td style="text-align: center; color: #64748b; font-weight: 500;"><%= index + 11 %></td>
+          <td><%= item.date ? new Date(item.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '-' %></td>
+          <td style="font-weight: 600;"><%= item.title %></td>
+          <td><%= item.subject %></td>
+          <td><%= item.status === 'Missed' ? '-' : `${item.score}/${item.total}` %></td>
+          <td style="font-weight: 600; color: <%= item.pct >= 75 ? '#166534' : item.pct >= 50 ? '#9a3412' : (item.status === 'Missed' ? '#991b1b' : '#991b1b') %>;">
+            <%= item.status === 'Missed' ? '0.0%' : `${item.pct.toFixed(1)}%` %>
+          </td>
+          <td><span class="status-badge <%= item.status === 'Attempted' ? 'status-attempted' : 'status-missed' %>"><%= item.status %></span></td>
+          <td style="text-align: center;">
+            <% const hGrade = helpers.getAcademicGrade(item.pct); %>
+            <span class="grade-badge" style="background: <%= hGrade.color %>;"><%= hGrade.grade %></span>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

@@ -1,0 +1,208 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/reports.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container" style="margin-top: 20px; margin-bottom: 64px;">
+    <div class="page-header">
+      <h2>Class Performance Report</h2>
+      <a href="<%= basePath %>/reports" class="back-link">&larr; Back to Reports</a>
+    </div>
+
+    <form class="filter-panel" method="GET">
+      <div class="form-grid">
+        <div class="field">
+          <label>Academic Session</label>
+          <select name="period">
+            <option value="">All Time</option>
+            <% sessions.forEach(s => { %><option value="<%= s.session_name %>" <%= filters.period === s.session_name ? 'selected' : '' %>><%= s.session_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Class</label>
+          <select name="class_id" required>
+            <option value="">Select Class</option>
+            <% classes.forEach(c => { %><option value="<%= c.id %>" <%= filters.class_id == c.id ? 'selected' : '' %>><%= c.class_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Subjects</label>
+          <% const selSubs = filters.subject ? (Array.isArray(filters.subject) ? filters.subject : [filters.subject]) : []; %>
+          <select name="subject" multiple data-placeholder="All Subjects">
+            <% subjects.forEach(s => { %><option value="<%= s.subject_name %>" <%= selSubs.includes(s.subject_name) ? 'selected' : '' %>><%= s.subject_name %></option><% }) %>
+          </select>
+        </div>
+        <div class="field">
+          <label>Start Date</label>
+          <input type="date" name="start_date" value="<%= filters.start_date || '' %>">
+        </div>
+        <div class="field">
+          <label>End Date</label>
+          <input type="date" name="end_date" value="<%= filters.end_date || '' %>">
+        </div>
+      </div>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+        <div class="report-action-buttons">
+          <button type="submit" class="btn-filter">Generate Preview</button>
+          <% if (reportData) { %>
+            <button type="button" class="btn-filter" style="background: #3b82f6;" onclick="window.print()">Download PDF</button>
+          <% } %>
+        </div>
+      </div>
+    </form>
+
+    <% if (reportData) { %>
+      <%
+        let subScopeStr = 'All Subjects';
+        if (filters.subject) {
+          if (Array.isArray(filters.subject)) {
+            if (filters.subject.length > 2) {
+              subScopeStr = `${filters.subject.length} Subjects Selected <span style="font-size: 0.75rem; color: #64748b; display: block; font-weight: 400; margin-top: 2px;">${filters.subject.join(', ')}</span>`;
+            } else {
+              subScopeStr = filters.subject.join(', ');
+            }
+          } else {
+            subScopeStr = filters.subject;
+          }
+        }
+
+        let dateRangeStr = 'Full Available Range';
+        if (filters.start_date && filters.end_date) {
+          dateRangeStr = `${new Date(filters.start_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})} - ${new Date(filters.end_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        } else if (filters.start_date) {
+          dateRangeStr = `From ${new Date(filters.start_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        } else if (filters.end_date) {
+          dateRangeStr = `Up to ${new Date(filters.end_date).toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric'})}`;
+        }
+      %>
+      <div class="report-preview-wrapper">
+        <div class="report-document class-report-document">
+          <%- include('partials/class-report-header', { reportData, filters, classes, subScopeStr, dateRangeStr }) %>
+          <%- include('partials/class-report-summary', { reportData, helpers }) %>
+          <%- include('partials/class-report-subjects', { reportData, helpers }) %>
+          <div class="class-report-compact-grid">
+            <%- include('partials/class-report-insights', { reportData }) %>
+            <%- include('partials/class-report-recommendations', { reportData }) %>
+          </div>
+          <%- include('partials/class-report-charts', { reportData }) %>
+          <%- include('partials/class-report-rankings', { reportData, classes, filters }) %>
+          <%- include('partials/report-footer', { reportData: { student: { name: classes.find(c => c.id == filters.class_id)?.class_name + ' Class Report' } } }) %>
+        </div>
+      </div>
+
+      <script>
+        (function() {
+          const wrapper = document.querySelector('.report-preview-wrapper');
+          const documentEl = wrapper ? wrapper.querySelector('.report-document') : null;
+          const mobileQuery = window.matchMedia('screen and (max-width: 768px)');
+          const printQuery = window.matchMedia('print');
+          let resizeObserver = null;
+          let resizeFrame = null;
+
+          function scheduleScaleUpdate() {
+            if (resizeFrame) window.cancelAnimationFrame(resizeFrame);
+            resizeFrame = window.requestAnimationFrame(updateScale);
+          }
+
+          function resetScale() {
+            if (!wrapper || !documentEl) return;
+            wrapper.classList.remove('is-scaled-preview');
+            wrapper.style.removeProperty('--report-mobile-scale');
+            wrapper.style.removeProperty('--report-scaled-height');
+          }
+
+          function updateScale() {
+            if (!wrapper || !documentEl) return;
+
+            if (!mobileQuery.matches || printQuery.matches) {
+              resetScale();
+              return;
+            }
+
+            wrapper.classList.add('is-scaled-preview');
+
+            const availableWidth = wrapper.clientWidth;
+            const reportWidth = documentEl.offsetWidth || 800;
+            const scale = Math.min(1, availableWidth / reportWidth);
+            const scaledHeight = documentEl.offsetHeight * scale;
+
+            wrapper.style.setProperty('--report-mobile-scale', scale.toString());
+            wrapper.style.setProperty('--report-scaled-height', `${scaledHeight}px`);
+          }
+
+          scheduleScaleUpdate();
+          window.addEventListener('load', scheduleScaleUpdate, { once: true });
+          window.addEventListener('resize', scheduleScaleUpdate, { passive: true });
+          window.addEventListener('orientationchange', scheduleScaleUpdate);
+          window.addEventListener('beforeprint', resetScale);
+          window.addEventListener('afterprint', scheduleScaleUpdate);
+
+          if ('ResizeObserver' in window && documentEl) {
+            resizeObserver = new ResizeObserver(scheduleScaleUpdate);
+            resizeObserver.observe(documentEl);
+          }
+        })();
+      </script>
+
+      <% if (reportData.rankings.length > 0) { %>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          const gradeCtx = document.getElementById('gradeDistributionChart');
+          const subjCtx = document.getElementById('subjectAverageChart');
+          
+          if (gradeCtx) {
+            new Chart(gradeCtx.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: ['Outstanding', 'Excellent', 'Very Good', 'Good', 'Average', 'Needs Work', 'At Risk'],
+                datasets: [{
+                  label: 'Students per Grade',
+                  data: [<%= reportData.summaryStats.gradeCounts['Outstanding'] || 0 %>, <%= reportData.summaryStats.gradeCounts['Excellent'] || 0 %>, <%= reportData.summaryStats.gradeCounts['Very Good'] || 0 %>, <%= reportData.summaryStats.gradeCounts['Good'] || 0 %>, <%= reportData.summaryStats.gradeCounts['Average'] || 0 %>, <%= reportData.summaryStats.gradeCounts['Needs Work'] || 0 %>, <%= reportData.summaryStats.gradeCounts['At Risk'] || 0 %>],
+                  backgroundColor: ['#10b981', '#3b82f6', '#6366f1', '#06b6d4', '#f59e0b', '#f97316', '#ef4444'],
+                  borderRadius: 4
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+            });
+          }
+          
+          if (subjCtx && <%= reportData.subjects.length > 0 %>) {
+            const subjData = <%- JSON.stringify(reportData.subjects.map(s => ({ name: s.subject.length > 12 ? s.subject.substring(0,12)+'...' : s.subject, avg: s.avg.toFixed(1) }))) %>;
+            new Chart(subjCtx.getContext('2d'), {
+              type: 'bar',
+              data: {
+                labels: subjData.map(d => d.name),
+                datasets: [{
+                  label: 'Participant Average %',
+                  data: subjData.map(d => d.avg),
+                  backgroundColor: '#8b5cf6',
+                  borderRadius: 4
+                }]
+              },
+              options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 100 } } }
+            });
+          }
+
+          window.addEventListener('beforeprint', function() {
+            ['gradeDistributionChart', 'subjectAverageChart'].forEach(function(canvasId) {
+              const canvas = document.getElementById(canvasId);
+              if (!canvas || typeof Chart === 'undefined') return;
+
+              const chart = typeof Chart.getChart === 'function'
+                ? Chart.getChart(canvas)
+                : Object.values(Chart.instances || {}).find(instance => instance.canvas === canvas);
+
+              if (chart && typeof chart.resize === 'function') {
+                chart.resize();
+              }
+            });
+          });
+        });
+      </script>
+      <% } %>
+    <% } %>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

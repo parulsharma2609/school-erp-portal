@@ -1,0 +1,592 @@
+<%- include('../partials/head', { title: typeof title !== 'undefined' ? title : 'Online Test Records' }) %>
+
+<script>
+    // Ensure proper favicon support dynamically
+    (function() {
+        var link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+        }
+        link.type = 'image/x-icon';
+        link.href = '/images/favicon.png';
+    })();
+</script>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  /* Layout & Responsive Spacing */
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Premium Glassmorphism UI */
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  /* Header Actions */
+  .header-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 24px;
+  }
+  
+  .btn-primary-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-primary-custom:hover {
+    background: var(--emerald-400);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+  }
+
+  /* Table Styles */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .table-compact {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    min-width: 800px;
+  }
+  .table-compact th {
+    background: rgba(255,255,255,0.03);
+    padding: 16px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--slate-400);
+    font-weight: 700;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .table-compact td {
+    padding: 16px;
+    font-size: 0.95rem;
+    color: var(--slate-200);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: middle;
+  }
+  .table-compact tr:last-child td { border-bottom: none; }
+  .table-compact tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Mobile Stacked Cards */
+  .mobile-cards-grid {
+    display: none;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .stacked-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.018));
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.18);
+  }
+
+  .stacked-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .stacked-card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    margin: 0 0 4px 0;
+    line-height: 1.35;
+    min-width: 0;
+  }
+
+  .stacked-card-meta {
+    font-size: 0.85rem;
+    color: var(--slate-400);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin-bottom: 14px;
+  }
+
+  .stacked-card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.045);
+    border-radius: 8px;
+    padding: 5px 8px;
+  }
+
+  .stacked-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 14px;
+  }
+
+  /* Badges & Actions */
+  .status-badge {
+    padding: 4px 9px;
+    border-radius: 50px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    line-height: 1;
+    min-height: 24px;
+  }
+  .status-badge.editable { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-badge.locked { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .action-btn-custom {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    border-radius: 8px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .action-btn-edit { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.25); color: var(--emerald-400); }
+  .action-btn-edit:hover { background: rgba(16, 185, 129, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15); }
+  
+  .action-btn-view { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--slate-300); }
+  .action-btn-view:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(255, 255, 255, 0.05); }
+
+  .action-btn-results { background: rgba(59, 130, 246, 0.1); border: 1px solid rgba(59, 130, 246, 0.25); color: #93c5fd; }
+  .action-btn-results:hover { background: rgba(59, 130, 246, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15); }
+  
+  .action-btn-delete { background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.25); color: #fda4af; }
+  .action-btn-delete:hover { background: rgba(244, 63, 94, 0.2); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244, 63, 94, 0.15); }
+
+  /* Modal & Captcha Styles */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 9999; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease; }
+  .modal-overlay.active { display: flex; opacity: 1; }
+  .modal-content { max-width: 480px; width: 90%; padding: 32px; transform: scale(0.95); transition: transform 0.3s ease; border-top: 4px solid var(--danger); text-align: center; }
+  .modal-overlay.active .modal-content { transform: scale(1); }
+  .modal-content h3 { font-family: 'DM Sans', sans-serif; font-size: 1.4rem; color: #fff; margin: 0 0 12px 0; }
+  .modal-content p { color: var(--slate-300); font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; }
+  .captcha-container { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+  .captcha-question { font-size: 1.6rem; font-weight: 700; color: #fff; font-family: 'DM Sans', sans-serif; letter-spacing: 2px; }
+  .captcha-input { width: 80px; padding: 10px; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: border-color 0.3s; font-family: 'DM Sans', sans-serif; }
+  .captcha-input:focus { border-color: var(--danger); }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 20px;
+    background: rgba(255,255,255,0.02);
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .filter-grid label { font-size: 0.75rem; font-weight: 600; color: var(--slate-400); margin-bottom: 6px; display: block; text-transform: uppercase; }
+  .filter-grid select { width: 100%; padding: 10px; background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+  .filter-grid select:focus { border-color: var(--emerald-500); }
+  .filter-grid .btn-submit-custom { height: 38px; padding: 0 16px; font-size: 0.85rem; border-radius: 8px; margin: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
+
+  @media (max-width: 900px) {
+    .table-wrap { display: none; }
+    .mobile-cards-grid { display: grid; }
+  }
+
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .premium-glass { padding: 20px; }
+    .header-actions { justify-content: stretch; }
+    .btn-primary-custom { width: 100%; justify-content: center; }
+    .mobile-cards-grid { gap: 14px; }
+    .stacked-card { padding: 16px; }
+    .stacked-card-actions .action-btn-custom { flex: 1 1 calc(50% - 4px); min-height: 38px; }
+    .status-badge { letter-spacing: 0.35px; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Teacher Portal</span>
+    <h1 class="hero-title">Online Test Records</h1>
+    <p class="hero-desc">Create new online tests and manage existing assessments.</p>
+  </section>
+
+  <div class="dashboard-container" style="margin-bottom: 64px;">
+    
+    <div class="header-actions">
+      <a href="/teacher/tests/new" class="btn-primary-custom">
+        <span>+</span> Create New Online Test
+      </a>
+    </div>
+
+    <form method="GET" class="filter-grid">
+      <div>
+        <label>Subject</label>
+        <select name="subject_id">
+          <option value="">All Subjects</option>
+          <% (subjects || []).forEach(sub => { %>
+            <option value="<%= sub.id %>" <%= typeof filters !== 'undefined' && filters.subject_id == sub.id ? 'selected' : '' %>><%= sub.subject_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Type</label>
+        <select name="assessment_type_id">
+          <option value="">All Types</option>
+          <% (assessmentTypes || []).forEach(type => { %>
+            <option value="<%= type.id %>" <%= typeof filters !== 'undefined' && filters.assessment_type_id == type.id ? 'selected' : '' %>><%= type.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Class</label>
+        <select name="class_id">
+          <option value="">All Classes</option>
+          <% (classes || []).forEach(cls => { %>
+            <option value="<%= cls.id %>" <%= typeof filters !== 'undefined' && filters.class_id == cls.id ? 'selected' : '' %>><%= cls.class_name %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div>
+        <label>Month</label>
+        <select name="month">
+          <option value="">All Months</option>
+          <option value="1" <%= typeof filters !== 'undefined' && filters.month == '1' ? 'selected' : '' %>>January</option>
+          <option value="2" <%= typeof filters !== 'undefined' && filters.month == '2' ? 'selected' : '' %>>February</option>
+          <option value="3" <%= typeof filters !== 'undefined' && filters.month == '3' ? 'selected' : '' %>>March</option>
+          <option value="4" <%= typeof filters !== 'undefined' && filters.month == '4' ? 'selected' : '' %>>April</option>
+          <option value="5" <%= typeof filters !== 'undefined' && filters.month == '5' ? 'selected' : '' %>>May</option>
+          <option value="6" <%= typeof filters !== 'undefined' && filters.month == '6' ? 'selected' : '' %>>June</option>
+          <option value="7" <%= typeof filters !== 'undefined' && filters.month == '7' ? 'selected' : '' %>>July</option>
+          <option value="8" <%= typeof filters !== 'undefined' && filters.month == '8' ? 'selected' : '' %>>August</option>
+          <option value="9" <%= typeof filters !== 'undefined' && filters.month == '9' ? 'selected' : '' %>>September</option>
+          <option value="10" <%= typeof filters !== 'undefined' && filters.month == '10' ? 'selected' : '' %>>October</option>
+          <option value="11" <%= typeof filters !== 'undefined' && filters.month == '11' ? 'selected' : '' %>>November</option>
+          <option value="12" <%= typeof filters !== 'undefined' && filters.month == '12' ? 'selected' : '' %>>December</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn-submit-custom">Apply</button>
+      </div>
+    </form>
+
+    <section class="premium-glass">
+      <% if (!tests || tests.length === 0) { %>
+        <div class="empty-state" style="text-align: center; padding: 48px 20px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.1);">
+          <div style="font-size: 3rem; margin-bottom: 16px; opacity: 0.9;">📝</div>
+          <h2 style="margin: 0 0 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 1.25rem;">No online tests found.</h2>
+          <p class="muted" style="margin: 0; color: var(--slate-400); font-size: 0.95rem;">Click the button above to create your first online test.</p>
+        </div>
+      <% } else { %>
+        
+        <!-- Desktop Table -->
+        <div class="table-wrap">
+          <table class="table-compact">
+              <thead>
+                <tr>
+                  <th>Status</th>
+                  <th>Test Title</th>
+                  <th>Class & Subject</th>
+                  <th>Questions</th>
+                  <th>Attempts</th>
+                  <th>Created</th>
+                <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="testsTableBody">
+                <% tests.slice(0, 10).forEach(test => { %>
+                  <tr>
+                    <td>
+                      <% if (test.attemptCount > 0 || test.teacher_id !== currentUser.id) { %>
+                      <span class="status-badge locked">🔒 Locked</span>
+                      <% } else { %>
+                      <span class="status-badge editable">✏️ Editable</span>
+                      <% } %>
+                      <div style="margin-top: 6px;">
+                        <span class="status-badge <%= test.is_published ? 'editable' : 'locked' %>"><%= test.is_published ? 'Published' : 'Unpublished' %></span>
+                      </div>
+                    </td>
+                    <td style="font-weight: 500; color: #fff; font-size: 1.05rem;"><%= test.title %></td>
+                    <td>
+                      <div style="color: var(--slate-300); font-weight: 500;">🏫 <%= test.Class ? test.Class.class_name : 'All Classes' %></div>
+                      <div style="font-size: 0.8rem; color: var(--slate-400);">📚 <%= test.subject %></div>
+                    </td>
+                    <td>❓ <%= test.Questions ? test.Questions.length : 0 %></td>
+                  <td><span style="font-weight: 600; color: <%= test.attemptCount > 0 || test.teacher_id !== currentUser.id ? '#3b82f6' : 'var(--slate-400)' %>;">👤 <%= test.attemptCount %></span></td>
+                    <td><span style="color: var(--slate-400); font-size: 0.9rem;">📅 <%= new Date(test.createdAt || test.created_at).toLocaleDateString() %></span></td>
+                  <td style="text-align: right;">
+                    <div style="display: flex; gap: 8px; justify-content: flex-end;">
+                      <% if (test.attemptCount > 0 || test.teacher_id !== currentUser.id) { %>
+                        <a href="/teacher/tests/<%= test.id %>/edit" class="action-btn-custom action-btn-view">View</a>
+                        <a href="/teacher/performance?tab=class_records&test_id=<%= test.id %>" class="action-btn-custom action-btn-results">Results</a>
+                      <% } else { %>
+                        <a href="/teacher/tests/<%= test.id %>/edit" class="action-btn-custom action-btn-edit">Edit</a>
+                      <% } %>
+                      <% if (test.attemptCount === 0 && test.teacher_id === currentUser.id) { %>
+                        <form action="/teacher/tests/<%= test.id %>/publish" method="POST" style="display: inline;">
+                          <button type="submit" class="action-btn-custom action-btn-results"><%= test.is_published ? 'Unpublish' : 'Publish' %></button>
+                        </form>
+                      <% } %>
+                    </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+
+        <!-- Mobile Stacked Cards -->
+        <div class="mobile-cards-grid" id="mobileCardsGrid">
+          <% tests.slice(0, 10).forEach(test => { %>
+            <div class="stacked-card">
+              <div class="stacked-card-header">
+                <h3 class="stacked-card-title"><%= test.title %></h3>
+                <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0;">
+                  <% if (test.attemptCount > 0 || test.teacher_id !== currentUser.id) { %>
+                    <span class="status-badge locked" style="font-size: 0.65rem; padding: 4px 8px;">🔒 Locked</span>
+                  <% } else { %>
+                    <span class="status-badge editable" style="font-size: 0.65rem; padding: 4px 8px;">✏️ Editable</span>
+                  <% } %>
+                  <span class="status-badge <%= test.is_published ? 'editable' : 'locked' %>" style="font-size: 0.65rem; padding: 4px 8px;"><%= test.is_published ? 'Published' : 'Unpublished' %></span>
+                </div>
+              </div>
+              <div class="stacked-card-meta">
+                <span>📚 <%= test.subject %></span>
+                <span>🏫 <%= test.Class ? test.Class.class_name : 'All Classes' %></span>
+                <span>❓ <%= test.Questions ? test.Questions.length : 0 %> Qs</span>
+                <span>👤 <%= test.attemptCount || 0 %> Attempts</span>
+                <span>📅 <%= new Date(test.createdAt || test.created_at).toLocaleDateString() %></span>
+              </div>
+              <div class="stacked-card-actions">
+                <% if (test.attemptCount > 0 || test.teacher_id !== currentUser.id) { %>
+                  <a href="/teacher/tests/<%= test.id %>/edit" class="action-btn-custom action-btn-view">View Test</a>
+                  <a href="/teacher/performance?tab=class_records&test_id=<%= test.id %>" class="action-btn-custom action-btn-results">Results</a>
+                <% } else { %>
+                  <a href="/teacher/tests/<%= test.id %>/edit" class="action-btn-custom action-btn-edit">Edit Test</a>
+                <% } %>
+                <% if (test.attemptCount === 0 && test.teacher_id === currentUser.id) { %>
+                  <form action="/teacher/tests/<%= test.id %>/publish" method="POST" style="display: flex; flex: 1;">
+                    <button type="submit" class="action-btn-custom action-btn-results" style="width: 100%;"><%= test.is_published ? 'Unpublish' : 'Publish' %></button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+        
+        <% if (tests.length > 10) { %>
+          <div class="load-more-wrap" style="text-align: center; margin-top: 24px;">
+            <button id="loadMoreBtn" class="btn" style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 10px 24px; border-radius: 8px; color: var(--emerald-400); cursor: pointer; font-weight: 600; font-family: 'DM Sans', sans-serif;">Load More Tests</button>
+          </div>
+        <% } %>
+      <% } %>
+    </section>
+  </div>
+</main>
+
+<script>
+<% if (typeof tests !== 'undefined' && tests.length > 10) { %>
+  const allTests = <%- JSON.stringify(tests.map(t => ({
+    id: t.id,
+    title: t.title,
+    className: t.Class ? t.Class.class_name : 'All Classes',
+    subject: t.subject,
+    questionCount: t.Questions ? t.Questions.length : 0,
+    attemptCount: t.attemptCount,
+    teacher_id: t.teacher_id,
+    is_published: t.is_published,
+    created_at: t.createdAt || t.created_at
+  }))).replace(/</g, '\\u003c') %>;
+
+  let currentRenderedCount = 10;
+  const loadMoreBtn = document.getElementById('loadMoreBtn');
+  
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      const tbody = document.getElementById('testsTableBody');
+      const mobileGrid = document.getElementById('mobileCardsGrid');
+      
+      const nextBatch = allTests.slice(currentRenderedCount, currentRenderedCount + 10);
+      
+      nextBatch.forEach(test => {
+        
+        const isLocked = test.attemptCount > 0 || test.teacher_id !== <%= currentUser.id %>;
+        const statusBadge = isLocked 
+          ? '<span class="status-badge locked">🔒 Locked</span>'
+          : '<span class="status-badge editable">✏️ Editable</span>';
+          
+        const publishBtnHtml = (test.attemptCount === 0 && test.teacher_id === <%= currentUser.id %>)
+          ? `<form action="/teacher/tests/${test.id}/publish" method="POST" style="display: inline;"><button type="submit" class="action-btn-custom action-btn-results">${test.is_published ? 'Unpublish' : 'Publish'}</button></form>`
+          : '';
+        const publishBadge = `<div style="margin-top: 6px;"><span class="status-badge ${test.is_published ? 'editable' : 'locked'}">${test.is_published ? 'Published' : 'Unpublished'}</span></div>`;
+        const actionBtnsHtml = (isLocked
+          ? `<a href="/teacher/tests/${test.id}/edit" class="action-btn-custom action-btn-view">View</a>
+             <a href="/teacher/performance?tab=class_records&test_id=${test.id}" class="action-btn-custom action-btn-results">Results</a>`
+          : `<a href="/teacher/tests/${test.id}/edit" class="action-btn-custom action-btn-edit">Edit</a>`) + publishBtnHtml;
+          
+        const attemptColor = isLocked ? '#3b82f6' : 'var(--slate-400)';
+        const dateStr = new Date(test.created_at).toLocaleDateString();
+
+        if (tbody) {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${statusBadge}${publishBadge}</td>
+            <td style="font-weight: 500; color: #fff; font-size: 1.05rem;">${test.title}</td>
+            <td>
+              <div style="color: var(--slate-300); font-weight: 500;">🏫 ${test.className}</div>
+              <div style="font-size: 0.8rem; color: var(--slate-400);">📚 ${test.subject}</div>
+            </td>
+            <td>❓ ${test.questionCount}</td>
+            <td><span style="font-weight: 600; color: ${attemptColor};">👤 ${test.attemptCount}</span></td>
+            <td><span style="color: var(--slate-400); font-size: 0.9rem;">📅 ${dateStr}</span></td>
+            <td style="text-align: right;"><div style="display: flex; gap: 8px; justify-content: flex-end;">${actionBtnsHtml}</div></td>
+          `;
+          tbody.appendChild(tr);
+        }
+        
+        if (mobileGrid) {
+          const card = document.createElement('div');
+          card.className = 'stacked-card';
+          
+          const mobilePublishBtnHtml = (test.attemptCount === 0 && test.teacher_id === <%= currentUser.id %>)
+            ? `<form action="/teacher/tests/${test.id}/publish" method="POST" style="display: flex; flex: 1;"><button type="submit" class="action-btn-custom action-btn-results" style="width: 100%;">${test.is_published ? 'Unpublish' : 'Publish'}</button></form>`
+            : '';
+          const mobileActionBtns = (isLocked
+            ? `<a href="/teacher/tests/${test.id}/edit" class="action-btn-custom action-btn-view">View Test</a>
+               <a href="/teacher/performance?tab=class_records&test_id=${test.id}" class="action-btn-custom action-btn-results">Results</a>`
+            : `<a href="/teacher/tests/${test.id}/edit" class="action-btn-custom action-btn-edit">Edit Test</a>`) + mobilePublishBtnHtml;
+               
+          card.innerHTML = `
+            <div class="stacked-card-header">
+              <h3 class="stacked-card-title">${test.title}</h3>
+              <div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0;">
+                ${isLocked ? '<span class="status-badge locked" style="font-size: 0.65rem; padding: 4px 8px;">🔒 Locked</span>' : '<span class="status-badge editable" style="font-size: 0.65rem; padding: 4px 8px;">✏️ Editable</span>'}
+                <span class="status-badge ${test.is_published ? 'editable' : 'locked'}" style="font-size: 0.65rem; padding: 4px 8px;">${test.is_published ? 'Published' : 'Unpublished'}</span>
+              </div>
+            </div>
+            <div class="stacked-card-meta">
+              <span>📚 ${test.subject}</span>
+              <span>🏫 ${test.className}</span>
+              <span>❓ ${test.questionCount} Qs</span>
+              <span>👤 ${test.attemptCount} Attempts</span>
+              <span>📅 ${dateStr}</span>
+            </div>
+            <div class="stacked-card-actions">
+              ${mobileActionBtns}
+            </div>
+          `;
+          mobileGrid.appendChild(card);
+        }
+      });
+      
+      currentRenderedCount += 10;
+      if (currentRenderedCount >= allTests.length) {
+        loadMoreBtn.parentElement.style.display = 'none';
+      }
+    });
+  }
+<% } %>
+</script>
+<%- include('../partials/footer') %>

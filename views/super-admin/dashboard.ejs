@@ -1,0 +1,93 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: locals.success, error: locals.error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Super Admin</span>
+    <h1 class="hero-title">Platform Overview</h1>
+    <p class="hero-desc">Monitor tenant subscriptions and manage global academic catalogs.</p>
+  </section>
+
+  <!-- Summary Cards -->
+  <section class="dashboard-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 48px;">
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #3b82f6; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Total Tenants</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= totalTenants %></span>
+    </div>
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid var(--emerald-500); margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Active Plans</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= activePlans %></span>
+    </div>
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #8b5cf6; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Total Students</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= totalStudents %></span>
+    </div>
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #f59e0b; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Total Teachers</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= totalTeachers %></span>
+    </div>
+  </section>
+
+  <!-- Revenue Cards -->
+  <section class="dashboard-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-bottom: 48px;">
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #10b981; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Expected Revenue</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= expectedRevenue %></span>
+    </div>
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #3b82f6; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Collected Revenue</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= collectedRevenue %></span>
+    </div>
+    <div class="premium-glass" style="padding: 28px 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; border-top: 3px solid #8b5cf6; margin-bottom: 0;">
+      <span style="font-size: 0.85rem; text-transform: uppercase; color: var(--slate-400); font-weight: 600; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Total Discount Given</span>
+      <span style="font-size: 2.2rem; font-weight: 700; color: #fff;"><%= totalDiscountGiven %></span>
+    </div>
+  </section>
+
+  <!-- Quick Access / Platform Management -->
+  <section class="dashboard-container" style="margin-bottom: 64px;">
+    <div class="premium-glass">
+      <h3 style="margin: 0 0 24px 0; font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff;">Platform Management</h3>
+      
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 24px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🏢</div>
+          <span style="font-size: 0.95rem; color: #fff; font-weight: 600; display: block; margin-bottom: 4px;">Tenants</span>
+          <span style="font-size: 0.8rem; color: var(--slate-400); display: block; margin-bottom: 16px;">Manage schools & orgs</span>
+          <a href="/super-admin/tenants" class="btn-custom" style="display: flex; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 38px; align-items: center; justify-content: center; font-size: 0.85rem; border-radius: 8px;">View Tenants</a>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 24px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🏛️</div>
+          <span style="font-size: 0.95rem; color: #fff; font-weight: 600; display: block; margin-bottom: 4px;">Master Classes</span>
+          <span style="font-size: 0.8rem; color: var(--slate-400); display: block; margin-bottom: 16px;">Global class taxonomy</span>
+          <a href="/super-admin/master-classes" class="btn-custom" style="display: flex; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 38px; align-items: center; justify-content: center; font-size: 0.85rem; border-radius: 8px;">Manage Classes</a>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 24px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">🌿</div>
+          <span style="font-size: 0.95rem; color: #fff; font-weight: 600; display: block; margin-bottom: 4px;">Master Streams</span>
+          <span style="font-size: 0.8rem; color: var(--slate-400); display: block; margin-bottom: 16px;">Global stream branches</span>
+          <a href="/super-admin/master-streams" class="btn-custom" style="display: flex; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 38px; align-items: center; justify-content: center; font-size: 0.85rem; border-radius: 8px;">Manage Streams</a>
+        </div>
+
+        <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); padding: 24px; border-radius: 12px; text-align: center; width: 100%; box-sizing: border-box;">
+          <div style="font-size: 2.5rem; margin-bottom: 12px;">📚</div>
+          <span style="font-size: 0.95rem; color: #fff; font-weight: 600; display: block; margin-bottom: 4px;">Master Subjects</span>
+          <span style="font-size: 0.8rem; color: var(--slate-400); display: block; margin-bottom: 16px;">Global subject catalog</span>
+          <a href="/super-admin/master-subjects" class="btn-custom" style="display: flex; background: rgba(255,255,255,0.05); color: #fff; border: 1px solid rgba(255,255,255,0.1); width: 100%; text-decoration: none; height: 38px; align-items: center; justify-content: center; font-size: 0.85rem; border-radius: 8px;">Manage Subjects</a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include('../partials/footer') %>

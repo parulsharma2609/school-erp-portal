@@ -1,0 +1,8 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+<% if (data.admissionNo) { %>bearing Admission No. <span class="hl"><%= data.admissionNo %></span>, <% } %>
+has been a regular student of this institution and was enrolled in Class
+<span class="hl"><%= data.className || '—' %></span><% if (data.sessionName) { %> during the academic session <span class="hl"><%= data.sessionName %></span><% } %>.
+He/She has successfully completed the prescribed coursework for the said class.
+This certificate is issued for the purpose for which it is applied.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

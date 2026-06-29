@@ -1,0 +1,10 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName || 'Staff Member' %></span>
+(Employee Ref: <span class="hl"><%= data.recipientId || '—' %></span>),
+<% if (data.designation) { %>who served as <span class="hl"><%= data.designation %></span>, <% } %>
+has been duly relieved from the services of this institution effective
+<span class="hl"><%= data.lastWorkingDate ? new Date(data.lastWorkingDate).toLocaleDateString('en-IN') : '—' %></span>.
+<% if (data.reason) { %>Reason: <span class="hl"><%= data.reason %></span>.<% } %>
+All institutional dues and obligations have been settled. He/She is free to seek employment elsewhere.
+This letter is issued for the purpose of future employment or official record.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

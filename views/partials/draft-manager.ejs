@@ -1,0 +1,256 @@
+<script>
+function showDraftBanner() {
+  const banner = document.getElementById('draftBanner');
+  if (banner) banner.style.display = 'flex';
+}
+
+function hideDraftBanner() {
+  const banner = document.getElementById('draftBanner');
+  if (banner) banner.style.display = 'none';
+}
+
+window.initDraftManager = function(config) {
+  const { storageKey, formId, type, onRestoreComplete } = config;
+
+  window.getFormData = function() {
+    const form = document.getElementById(formId);
+    if (!form) return {};
+    const formData = new FormData(form);
+    const data = {};
+    for (let [key, value] of formData.entries()) {
+      if (!(key in data)) {
+        data[key] = value;
+      } else {
+        if (!Array.isArray(data[key])) {
+          data[key] = [data[key]];
+        }
+        data[key].push(value);
+      }
+    }
+    return data;
+  };
+
+  window.saveDraft = function() {
+    if (typeof IS_LOCKED_VIEW !== 'undefined' && IS_LOCKED_VIEW) return;
+    const form = document.getElementById(formId);
+    if (form && form.hasAttribute('data-submitting')) return;
+    
+    const data = window.getFormData();
+    localStorage.setItem(storageKey, JSON.stringify(data));
+    const indicator = document.getElementById('draftIndicator');
+    if (indicator) {
+      indicator.style.display = 'flex';
+      setTimeout(() => indicator.style.display = 'none', 3000);
+    }
+  };
+
+  window.discardDraft = function() {
+    localStorage.removeItem(storageKey);
+    hideDraftBanner();
+  };
+
+  window.restoreDraft = function() {
+    const saved = localStorage.getItem(storageKey);
+    if (!saved) return;
+    
+    let data;
+    try {
+      data = JSON.parse(saved);
+    } catch (e) {
+      localStorage.removeItem(storageKey);
+      return;
+    }
+
+    if (type === 'online_test') {
+      const questionIndices = new Set();
+      for (let key in data) {
+        const match = key.match(/^questions\[(\d+)\]/);
+        if (match) questionIndices.add(match[1]);
+      }
+      
+      const container = document.getElementById('questionsContainer');
+      if (container) container.innerHTML = '';
+      
+      const sortedIndices = Array.from(questionIndices).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      if (sortedIndices.length === 0) {
+        if (typeof addQuestionWithIndex === 'function') addQuestionWithIndex(0);
+      } else {
+        sortedIndices.forEach((index) => {
+          if (typeof addQuestionWithIndex === 'function') addQuestionWithIndex(index);
+        });
+      }
+      
+      for (let key in data) {
+        const value = data[key];
+        try {
+          const inputs = document.querySelectorAll(`[name="${key}"]`);
+          if (inputs.length > 0 && inputs[0].type === 'checkbox') {
+            const valArray = Array.isArray(value) ? value : [value];
+            inputs.forEach(input => {
+              input.checked = valArray.includes(input.value);
+            });
+            if (key === 'class_ids[]' && typeof updateMultiselectHeader === 'function') {
+              updateMultiselectHeader();
+            }
+          } else if (Array.isArray(value)) {
+            inputs.forEach((input, i) => {
+              if (value[i] !== undefined) {
+                input.value = value[i];
+                if (input.tagName === 'SELECT') {
+                  input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+              }
+            });
+          } else {
+            const input = document.querySelector(`[name="${key}"]`);
+            if (input) {
+              input.value = value;
+              if (input.tagName === 'SELECT') {
+                if (input.classList.contains('question-type-select') && typeof toggleQuestionType === 'function') {
+                  toggleQuestionType(input); 
+                }
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            }
+          }
+        } catch(e) {}
+      }
+      
+      for (let key in data) {
+        const value = data[key];
+        if (key.includes('[correct_answer]') || key.includes('[correct_match][]') || key.includes('[numerical_tolerance]') || key.includes('[numerical_unit]')) {
+          try {
+            if (Array.isArray(value)) {
+              const inputs = document.querySelectorAll(`[name="${key}"]`);
+              inputs.forEach((input, i) => {
+                if (value[i] !== undefined) input.value = value[i];
+              });
+            } else {
+              const input = document.querySelector(`[name="${key}"]`);
+              if (input) input.value = value;
+            }
+          } catch(e) {}
+        }
+      }
+      
+      document.querySelectorAll('.image-upload-wrapper').forEach(wrapper => {
+        const hiddenInput = wrapper.querySelector('input[type="hidden"]');
+        if (hiddenInput && hiddenInput.value) {
+          let previewImg = wrapper.querySelector('.img-preview');
+          let labelSpan = wrapper.querySelector('.file-upload-btn span');
+          if (!previewImg) {
+            previewImg = document.createElement('img');
+            previewImg.className = 'img-preview zoomable-img';
+            const isOption = hiddenInput.name.includes('option');
+            const maxHeight = isOption ? '100px' : '140px';
+            previewImg.style.cssText = `max-height: ${maxHeight}; max-width: 100%; border-radius: 8px; margin-top: 10px; display: block; border: 1px solid rgba(255,255,255,0.1); object-fit: contain; background: rgba(0,0,0,0.2); cursor: zoom-in;`;
+            previewImg.onclick = function() { if(typeof openImagePreview === 'function') openImagePreview(this.src); };
+            
+            wrapper.appendChild(previewImg);
+            
+            const isLockedView = typeof IS_LOCKED_VIEW !== 'undefined' && IS_LOCKED_VIEW;
+            if (!isLockedView) {
+              const removeBtn = document.createElement('button');
+              removeBtn.type = 'button';
+              removeBtn.className = 'remove-img-btn';
+              removeBtn.innerHTML = '🗑️ Remove' + (isOption ? '' : ' Image');
+              removeBtn.style.cssText = `display: inline-block; margin-top: 8px; background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.2); padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 0.75rem;`;
+              removeBtn.onclick = function() { if(typeof removeImage === 'function') removeImage(this); };
+              wrapper.appendChild(removeBtn);
+            }
+          }
+          previewImg.src = hiddenInput.value;
+          if (labelSpan) labelSpan.textContent = hiddenInput.name.includes('option') ? '🔄 Change Option Image' : '🔄 Change Question Image';
+        }
+      });
+
+      hideDraftBanner();
+      if (typeof updateQuestionNumbers === 'function') updateQuestionNumbers();
+
+      if (typeof onRestoreComplete === 'function') {
+        onRestoreComplete();
+      } else if (typeof window.restoreQuestionBankUI === 'function') {
+        window.restoreQuestionBankUI();
+      }
+    } else if (type === 'class_test') {
+      const studentIndices = new Set();
+      for (let key in data) {
+        const match = key.match(/^student_records\[(\d+)\]/);
+        if (match) studentIndices.add(match[1]);
+      }
+      
+      const container = document.getElementById('studentsContainer');
+      if (container) container.innerHTML = '';
+      
+      if (typeof studentRowCount !== 'undefined') {
+        window.studentRowCount = 0; 
+        try { studentRowCount = 0; } catch (e) {}
+      }
+      
+      const sortedIndices = Array.from(studentIndices).sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+      if (sortedIndices.length === 0) {
+        if (typeof addStudentRow === 'function') addStudentRow();
+      } else {
+        sortedIndices.forEach(() => { if (typeof addStudentRow === 'function') addStudentRow(); });
+      }
+      
+      if (data['class_id']) {
+        const classSelect = document.getElementById('class_id');
+        if (classSelect) {
+          classSelect.value = Array.isArray(data['class_id']) ? data['class_id'][0] : data['class_id'];
+          classSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+      
+      for (let key in data) {
+        try {
+          const value = data[key];
+          const inputs = document.querySelectorAll(`[name="${key}"]`);
+          if (Array.isArray(value)) {
+            inputs.forEach((input, i) => { 
+              if (value[i] !== undefined) {
+                input.value = value[i];
+                if (input.tagName === 'SELECT') input.dispatchEvent(new Event('change', { bubbles: true }));
+              }
+            });
+          } else {
+            if (inputs.length > 0) {
+              inputs[0].value = value;
+              if (inputs[0].tagName === 'SELECT') inputs[0].dispatchEvent(new Event('change', { bubbles: true }));
+            }
+          }
+        } catch(e) {}
+      }
+      
+      hideDraftBanner();
+      if (typeof onRestoreComplete === 'function') onRestoreComplete();
+    }
+  };
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const isLockedView = typeof IS_LOCKED_VIEW !== 'undefined' && IS_LOCKED_VIEW;
+    if (isLockedView) return;
+    
+    if (localStorage.getItem(config.storageKey)) {
+      showDraftBanner();
+    }
+
+    let draftDebounce;
+    const form = document.getElementById(config.formId);
+    
+    if (form) {
+      form.addEventListener('input', () => {
+        clearTimeout(draftDebounce);
+        draftDebounce = setTimeout(window.saveDraft, 1500);
+      });
+      
+      form.addEventListener('change', () => {
+        clearTimeout(draftDebounce);
+        draftDebounce = setTimeout(window.saveDraft, 1500);
+      });
+    }
+
+    setInterval(window.saveDraft, 10000);
+  });
+}
+</script>

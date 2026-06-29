@@ -1,0 +1,126 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Import CSV Attendance' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+  <link rel="stylesheet" href="/css/erp-attendance.css?v=6">
+
+  <div class="erp-content attendance-module">
+    <!-- Messages -->
+    <% if (success) { %>
+      <div class="erp-info-panel success" style="flex-direction: column; align-items: flex-start; gap: 4px;">
+        <div style="font-weight: 700;">✅ <%= success %></div>
+        <% if (imported !== null || skipped !== null || errors !== null) { %>
+          <div style="font-size: 0.9rem; display: flex; gap: 16px; margin-top: 4px; color: var(--slate-300);">
+            <span>Imported: <strong><%= imported %></strong></span>
+            <span>Omitted (Unchanged): <strong style="color: var(--amber-400);"><%= skipped %></strong></span>
+            <span>Errors: <strong style="color: var(--danger);"><%= errors %></strong></span>
+          </div>
+          <div style="font-size: 0.8rem; color: var(--slate-400); margin-top: 8px;">
+            * Note: Omitted class students were NOT marked or changed.
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+    <% if (error) { %>
+      <div class="erp-info-panel danger">
+        <span>⚠️</span> <div><%= error %></div>
+      </div>
+    <% } %>
+
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Data Operations</span>
+      <h1 class="hero-title">Import Attendance</h1>
+      <p class="hero-desc">Upload student attendance records in bulk.</p>
+    </section>
+
+    <div class="erp-grid-2col">
+      
+      <!-- Import Form Steps -->
+      <div class="premium-glass">
+        <form id="importForm" action="<%= erpBasePath %>/attendance/import" method="POST" enctype="multipart/form-data">
+          
+          <!-- Step 1: Class -->
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label>Step 1: Select Class *</label>
+            <select name="class_id" required>
+              <option value="">Select Class</option>
+              <% classes.forEach(cls => { %>
+                <option value="<%= cls.id %>"><%= cls.label %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <!-- Step 2: Date -->
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label>Step 2: Select Date *</label>
+            <input type="date" name="attendance_date" class="form-input" value="<%= new Date().toISOString().split('T')[0] %>" required>
+          </div>
+
+          <!-- Step 3: Type -->
+          <div class="form-group" style="margin-bottom: 20px;">
+            <label>Step 3: Select Attendance Type *</label>
+            <select name="attendance_type" required>
+              <option value="DAILY" selected>DAILY</option>
+              <option value="MORNING">MORNING</option>
+              <option value="AFTERNOON">AFTERNOON</option>
+            </select>
+          </div>
+
+          <!-- Step 4: Upload -->
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label>Step 4: Upload CSV *</label>
+            <div class="erp-upload-zone" onclick="document.getElementById('csvFileInput').click();">
+              <span style="font-size: 2rem; display: block; margin-bottom: 6px;">📄</span>
+              <span id="fileUploadName" style="color: var(--slate-300); font-weight: 500; font-size: 0.9rem;">Choose attendance CSV file</span>
+              <input type="file" id="csvFileInput" name="csv_file" accept=".csv" style="display: none;" required onchange="document.getElementById('fileUploadName').innerText = this.files[0] ? this.files[0].name : 'Choose attendance CSV file';">
+            </div>
+          </div>
+
+          <!-- Remarks -->
+          <div class="form-group" style="margin-bottom: 24px;">
+            <label>Remarks (Optional)</label>
+            <input type="text" name="remarks" placeholder="Notes for this upload..." class="form-input">
+          </div>
+
+          <!-- Step 5: Import -->
+          <button type="submit" class="btn-primary-custom btn-full-width">
+            Step 5: Import Attendance
+          </button>
+        </form>
+      </div>
+
+      <!-- CSV HELP TEXT Instructions Panel -->
+      <div class="premium-glass">
+        <h3 class="erp-card-title" style="margin-top: 0; font-size: 1.1rem; border-bottom: none; padding-bottom: 0; margin-bottom: 12px;">CSV Guidelines</h3>
+        
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight: 700; color: var(--slate-300); margin-bottom: 4px;">Valid Status Values:</div>
+          <code style="display: block; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 4px; font-family: monospace; color: var(--emerald-300);">PRESENT, ABSENT, LEAVE</code>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-weight: 700; color: var(--slate-300); margin-bottom: 4px;">Example Template:</div>
+          <pre style="background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; font-family: monospace; color: #fff; margin: 0; overflow-x: auto;">roll_number,status
+101,PRESENT
+102,ABSENT
+103,LEAVE</pre>
+        </div>
+
+        <div style="border-top: 1px solid rgba(255,255,255,0.08); padding-top: 12px; margin-top: 12px;">
+          <div style="color: var(--amber-400); font-weight: 700; margin-bottom: 4px;">⚠️ Important:</div>
+          <p style="margin: 0; color: var(--slate-300); font-size: 0.8rem;">
+            Only students included in the CSV will be processed. Students omitted from the file will NOT be automatically marked.
+          </p>
+        </div>
+
+        <a href="<%= erpBasePath %>/attendance/import/sample" class="btn-outline-custom erp-btn-download">
+          📥 Download Template
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../../../partials/footer') %>

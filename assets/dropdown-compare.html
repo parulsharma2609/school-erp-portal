@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dropdown Compare</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/css/custom-dropdown.css">
+  <style>
+    body { margin: 0; background: #0a1628; color: #fff; font-family: 'DM Sans', sans-serif; padding: 24px; }
+    .panel { max-width: 420px; margin-bottom: 32px; }
+    h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin: 0 0 16px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .erp-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+  </style>
+</head>
+<body>
+  <div class="panel" id="students-panel">
+    <h2>Students Module Pattern</h2>
+    <div class="form-group">
+      <label for="students-class">Class *</label>
+      <select id="students-class" required>
+        <option value="">Select Class</option>
+        <option value="1">Class 10 - A</option>
+        <option value="2">Class 9 - B</option>
+      </select>
+    </div>
+  </div>
+  <div class="panel" id="erp-panel">
+    <h2>ERP Attendance Pattern</h2>
+    <div class="erp-form-grid">
+      <div class="form-group">
+        <label for="erp-class">Class *</label>
+        <select name="class_id" id="erp-class" required>
+          <option value="">Select Class</option>
+          <option value="1">Class 10 - A</option>
+          <option value="2">Class 9 - B</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="erp-type">Attendance Type *</label>
+        <select name="attendance_type" id="erp-type" required>
+          <option value="DAILY" selected>DAILY</option>
+          <option value="MORNING">MORNING</option>
+          <option value="AFTERNOON">AFTERNOON</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <script src="/public/js/custom-dropdown.js"></script>
+</body>
+</html>

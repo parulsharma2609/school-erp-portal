@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Credential Verification | <%= tenantName %></title>
+  <meta name="description" content="Verify the authenticity of a certificate issued by <%= tenantName %>.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <%
+    // Resolve the logo using the exact same field priority as the Report Card module:
+    //   profile.report_card_logo_url || profile.logo_url
+    // where `profile` is the TenantSetting plain object (same as res.locals.tenantSettings).
+    // This ensures a single source of truth — a logo change in Settings applies to
+    // Report Cards, Certificate PDFs, and this Verification page simultaneously.
+    const profile = (typeof tenantSettings !== 'undefined' && tenantSettings) ? tenantSettings : {};
+    const logoUrl = profile.report_card_logo_url || profile.logo_url || '/images/logo.png';
+    const isRevoked = valid && issue && issue.revoked_at;
+    const isValid   = valid && !isRevoked;
+  %>
+  <link rel="icon" href="<%= logoUrl %>">
+  <style>
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.18);
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.18);
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-glow: rgba(244, 63, 94, 0.18);
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --surface-0: #080f1e;
+      --surface-1: rgba(255,255,255,0.035);
+      --surface-2: rgba(255,255,255,0.06);
+      --border-subtle: rgba(255,255,255,0.07);
+      --border-hover:  rgba(255,255,255,0.13);
+      --text-primary: #f1f5f9;
+      --text-muted: #94a3b8;
+      --radius-card: 24px;
+      --radius-badge: 20px;
+      --radius-table: 14px;
+    }
+
+    html, body {
+      min-height: 100%;
+      background: #080f1e;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, sans-serif;
+      color: var(--text-primary);
+      line-height: 1.6;
+      /* Multi-layer gradient: deep navy + subtle emerald tint at bottom */
+      background:
+        radial-gradient(ellipse 70% 50% at 50% -10%, rgba(16,185,129,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 110%, rgba(99,102,241,0.08) 0%, transparent 60%),
+        linear-gradient(160deg, #080f1e 0%, #0a1628 55%, #0b1f14 100%);
+      background-attachment: fixed;
+    }
+
+    /* ── Decorative noise texture overlay ─────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Shell ─────────────────────────────────────────────────────────────── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+    }
+
+    /* ── Card ──────────────────────────────────────────────────────────────── */
+    .card {
+      width: 100%;
+      max-width: 600px;
+      background: var(--surface-1);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      padding: clamp(24px, 5vw, 44px);
+      box-shadow:
+        0 32px 80px rgba(0,0,0,0.55),
+        0 0 0 1px rgba(255,255,255,0.04) inset,
+        0 1px 0 rgba(255,255,255,0.08) inset;
+      animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0)   scale(1); }
+    }
+
+    /* ── Institution Header ────────────────────────────────────────────────── */
+    .inst-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .logo-ring {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.5), rgba(99,102,241,0.4));
+      box-shadow: 0 0 24px rgba(16,185,129,0.15);
+      flex-shrink: 0;
+    }
+
+    .logo-ring img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: contain;
+      background: #0d1f1a;
+      display: block;
+    }
+
+    .inst-name {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: clamp(1.05rem, 3vw, 1.25rem);
+      font-weight: 400;
+      color: var(--text-primary);
+      letter-spacing: 0.01em;
+      text-align: center;
+    }
+
+    .inst-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--slate-500);
+      text-align: center;
+      margin-top: -8px;
+    }
+
+    /* ── Divider ───────────────────────────────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-hover), transparent);
+      margin-bottom: 28px;
+    }
+
+    /* ── Status Badge ──────────────────────────────────────────────────────── */
+    .status-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      border-radius: var(--radius-badge);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      animation: pulseBadge 2.6s ease-in-out infinite;
+    }
+
+    .status-badge .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulseBadge {
+      0%, 100% { box-shadow: 0 0 0 0 transparent; }
+      50%       { box-shadow: 0 0 12px 2px var(--_glow); }
+    }
+
+    .badge-valid {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald-400);
+      --_glow: var(--emerald-glow);
+    }
+    .badge-valid .dot { background: var(--emerald-500); }
+
+    .badge-revoked {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber-400);
+      --_glow: var(--amber-glow);
+    }
+    .badge-revoked .dot { background: var(--amber-500); }
+
+    .badge-invalid {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      color: var(--rose-400);
+      --_glow: var(--rose-glow);
+    }
+    .badge-invalid .dot { background: var(--rose-500); }
+
+    /* ── Headline & Sub ────────────────────────────────────────────────────── */
+    .headline {
+      font-family: 'DM Serif Display', Georgia, serif;
+      font-size: clamp(1.35rem, 4.5vw, 1.75rem);
+      font-weight: 400;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .headline.valid   { color: #e2faf3; }
+    .headline.revoked { color: #fefce8; }
+    .headline.invalid { color: #ffe4e6; }
+
+    .subheadline {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 420px;
+      margin: 0 auto 28px;
+      line-height: 1.65;
+    }
+
+    /* ── Data Table ────────────────────────────────────────────────────────── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: var(--radius-table);
+      overflow: hidden;
+      background: rgba(0,0,0,0.22);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 8px;
+    }
+
+    .data-table tr {
+      transition: background 0.15s ease;
+    }
+
+    .data-table tr:hover {
+      background: rgba(255,255,255,0.02);
+    }
+
+    .data-table tr:not(:last-child) td {
+      border-bottom: 1px solid rgba(255,255,255,0.045);
+    }
+
+    .data-table td {
+      padding: 13px 18px;
+      font-size: 0.9rem;
+      vertical-align: middle;
+    }
+
+    .data-table td.lbl {
+      width: 42%;
+      font-weight: 600;
+      color: var(--slate-400);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .data-table td.val {
+      color: var(--text-primary);
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    /* Responsive: stack cells on very small screens */
+    @media (max-width: 420px) {
+      .data-table, .data-table tbody, .data-table tr, .data-table td {
+        display: block;
+        width: 100%;
+      }
+      .data-table tr:not(:last-child) {
+        border-bottom: 1px solid rgba(255,255,255,0.045);
+      }
+      .data-table tr:not(:last-child) td { border-bottom: none; }
+      .data-table td.lbl {
+        padding-bottom: 2px;
+        white-space: normal;
+      }
+      .data-table td.val {
+        padding-top: 2px;
+        padding-bottom: 14px;
+      }
+    }
+
+    /* ── Alert Box (invalid / revoked extra info) ──────────────────────────── */
+    .alert-box {
+      padding: 16px 18px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+      color: var(--slate-300);
+      margin-bottom: 8px;
+    }
+    .alert-box.danger  { background: rgba(244,63,94,0.06);  border: 1px dashed rgba(244,63,94,0.22); }
+    .alert-box.warning { background: rgba(245,158,11,0.06); border: 1px dashed rgba(245,158,11,0.22); }
+
+    /* ── Actions ───────────────────────────────────────────────────────────── */
+    .actions {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 26px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-hover);
+      border-radius: 10px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .btn-back:hover {
+      background: rgba(255,255,255,0.09);
+      border-color: rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    .btn-back svg {
+      width: 15px;
+      height: 15px;
+      opacity: 0.7;
+    }
+
+    /* ── Footer ────────────────────────────────────────────────────────────── */
+    .page-footer {
+      margin-top: 28px;
+      font-size: 0.72rem;
+      color: var(--slate-600);
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .page-footer a {
+      color: var(--slate-500);
+      text-decoration: none;
+    }
+    .page-footer a:hover { color: var(--slate-300); }
+
+    /* ── Shimmer on status icon ────────────────────────────────────────────── */
+    .status-icon {
+      font-size: 2.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 0 10px currentColor);
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <div class="card">
+
+    <!-- Institution Branding -->
+    <div class="inst-header">
+      <div class="logo-ring">
+        <img src="<%= logoUrl %>" alt="<%= tenantName %> Logo" onerror="this.src='/images/logo.png'">
+      </div>
+      <div class="inst-name"><%= tenantName %></div>
+      <div class="inst-label">Official Credential Registry</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Status Block -->
+    <div class="status-wrap">
+      <% if (isValid) { %>
+        <div class="status-icon">✅</div>
+        <div class="status-badge badge-valid"><span class="dot"></span>Verified &amp; Valid</div>
+        <h1 class="headline valid">Credential Verified</h1>
+        <p class="subheadline">
+          This credential has been successfully verified as authentic and issued by
+          <strong><%= tenantName %></strong>.
+        </p>
+
+      <% } else if (isRevoked) { %>
+        <div class="status-icon">⊘</div>
+        <div class="status-badge badge-revoked"><span class="dot"></span>Revoked</div>
+        <h1 class="headline revoked">Credential Revoked</h1>
+        <p class="subheadline" style="color:#fde68a;">
+          This credential has been officially revoked by <strong><%= tenantName %></strong>
+          and is no longer considered valid.
+        </p>
+        <div class="alert-box warning">
+          If you believe this is an error, please contact the issuing institution directly
+          with the certificate number for clarification.
+        </div>
+
+      <% } else { %>
+        <div class="status-icon">✗</div>
+        <div class="status-badge badge-invalid"><span class="dot"></span>Not Found</div>
+        <h1 class="headline invalid">Credential Not Found</h1>
+        <p class="subheadline" style="color:#fda4af;">
+          The verification code does not match any active credential in the registry.
+        </p>
+        <div class="alert-box danger">
+          Please ensure you scanned the correct QR code from the original document.
+          If the certificate was recently issued, please try again in a few moments.
+          For further assistance, contact the issuing institution.
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Certificate Detail Table (valid and revoked states show details) -->
+    <% if (valid && viewModel && viewModel.length > 0) { %>
+      <table class="data-table" aria-label="Certificate Details">
+        <tbody>
+          <% viewModel.forEach(function(row) { %>
+            <tr>
+              <td class="lbl"><%= row.label %></td>
+              <td class="val"><%= row.value || '—' %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } %>
+
+    <!-- Back Button -->
+    <div class="actions">
+      <a href="/" class="btn-back" id="btn-back-portal">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z" clip-rule="evenodd"/>
+        </svg>
+        Back to Portal
+      </a>
+    </div>
+
+  </div><!-- /.card -->
+
+  <!-- Page Footer -->
+  <div class="page-footer">
+    <%= tenantName %> &bull; Powered by AcademyOS
+  </div>
+
+</div><!-- /.shell -->
+</body>
+</html>

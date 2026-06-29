@@ -1,0 +1,298 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <div style="margin-bottom: 16px;"><a href="/learning/teacher/chapters/<%= chapter.class_id %>/<%= chapter.subject_id %>" class="back-link">&larr; Back to Chapters</a></div>
+            <span class="hero-eyebrow">LEARNING PORTAL</span>
+            <h1 class="hero-title">Materials: <%= chapter.title %></h1>
+            <p class="hero-desc">Add, edit, and reorder learning materials for this chapter.</p>
+        </section>
+
+        <div class="layout-grid">
+            <div class="material-list-container">
+                <% if (materials.length === 0) { %>
+                    <div class="empty-state">
+                        <h3>No Materials Yet</h3>
+                        <p>Use the form to add the first learning material to this chapter.</p>
+                    </div>
+                <% } else { %>
+                    <ul class="material-list">
+                        <% materials.forEach((material, index) => { %>
+                            <li class="material-item">
+                                <div class="material-info">
+                                    <span class="material-type-badge"><%= material.material_type.replace('_', ' ') %></span>
+                                    <span class="material-title"><%= material.title %></span>
+                                </div>
+                                <div class="material-actions">
+                                    <div class="reorder-buttons">
+                                        <% if (index > 0) { %>
+                                            <form action="/learning/teacher/materials/<%= material.id %>/reorder" method="post" style="display: inline;">
+                                                <input type="hidden" name="direction" value="up">
+                                                <button type="submit" class="btn-icon" title="Move Up"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+                                            </form>
+                                        <% } %>
+                                        <% if (index < materials.length - 1) { %>
+                                            <form action="/learning/teacher/materials/<%= material.id %>/reorder" method="post" style="display: inline;">
+                                                <input type="hidden" name="direction" value="down">
+                                                <button type="submit" class="btn-icon" title="Move Down"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></button>
+                                            </form>
+                                        <% } %>
+                                    </div>
+                                    <button class="btn-secondary edit-material-btn" data-id="<%= material.id %>" data-title="<%= material.title %>" data-type="<%= material.material_type %>" data-content="<%- material.content_data?.content || '' %>">Edit</button>
+                                    <form id="delete-material-<%= material.id %>" action="/learning/teacher/materials/<%= material.id %>/delete" method="POST" style="display: inline;" onsubmit="return window.handleConfirmationSubmit(event, 'delete-material-<%= material.id %>', 'Confirm Deletion', 'Deleting this material is permanent.<br>Student progress linked to this material will also be removed.<br><br>Please solve the math problem below to confirm.', 'Delete Material')">
+                                        <button type="submit" class="btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </div>
+
+            <div class="form-container premium-glass">
+                <form action="/learning/teacher/chapters/<%= chapter.id %>/materials" method="post">
+                    <h3>Add New Material</h3>
+                    <div class="form-group">
+                        <label for="title">Material Title</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="material_type">Material Type</label>
+                        <select id="material_type" name="material_type" onchange="updateContentLabel(this.value)">
+                            <option value="notes">Notes (Text)</option>
+                            <option value="youtube">YouTube Video</option>
+                            <option value="pdf">PDF Link</option>
+                            <option value="drive_video">Google Drive Video</option>
+                            <option value="embed">Embed Code</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="pdf_upload_group" style="display: none;">
+                        <label>Upload PDF Document *</label>
+                        <label class="file-upload-btn" style="display: inline-block; padding: 12px 16px; background: rgba(59, 130, 246, 0.1); border: 1px dashed rgba(59, 130, 246, 0.4); border-radius: 8px; cursor: pointer; font-size: 0.95rem; color: #60a5fa; transition: all 0.2s; width: 100%; text-align: center; box-sizing: border-box;">
+                            <span id="pdf_upload_text">📄 Select PDF File</span>
+                            <input type="file" accept="application/pdf" style="display: none;" onchange="uploadPdfAjax(event, 'content', 'pdf_upload_text', '<%= chapter.id %>')">
+                        </label>
+                    </div>
+                    <div class="form-group" id="content_group">
+                        <label for="content" id="content_label">Content</label>
+                        <textarea id="content" name="content" rows="5" placeholder="Enter notes, a URL, or embed code here." required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Add Material</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Edit Material Modal -->
+<div id="editMaterialModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Material</h3>
+            <button class="modal-close" onclick="closeEditMaterialModal()">&times;</button>
+        </div>
+        <form id="editMaterialForm" method="post">
+            <div class="form-group">
+                <label for="edit_title">Material Title</label>
+                <input type="text" id="edit_title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label for="edit_material_type">Material Type</label>
+                <select id="edit_material_type" name="material_type" onchange="updateContentLabel(this.value, 'edit_')">
+                    <option value="notes">Notes (Text)</option>
+                    <option value="youtube">YouTube Video</option>
+                    <option value="pdf">PDF Link</option>
+                    <option value="drive_video">Google Drive Video</option>
+                    <option value="embed">Embed Code</option>
+                </select>
+            </div>
+            <div class="form-group" id="edit_pdf_upload_group" style="display: none;">
+                <label>Upload New PDF (Leave blank to keep existing)</label>
+                <label class="file-upload-btn" style="display: inline-block; padding: 12px 16px; background: rgba(59, 130, 246, 0.1); border: 1px dashed rgba(59, 130, 246, 0.4); border-radius: 8px; cursor: pointer; font-size: 0.95rem; color: #60a5fa; transition: all 0.2s; width: 100%; text-align: center; box-sizing: border-box;">
+                    <span id="edit_pdf_upload_text">📄 Select New PDF File</span>
+                    <input type="file" accept="application/pdf" style="display: none;" onchange="uploadPdfAjax(event, 'edit_content', 'edit_pdf_upload_text', '<%= chapter.id %>')">
+                </label>
+                <small id="current_pdf_link" style="display: block; margin-top: 8px; color: #60a5fa;"></small>
+            </div>
+            <div class="form-group" id="edit_content_group">
+                <label for="edit_content" id="edit_content_label">Content</label>
+                <textarea id="edit_content" name="content" rows="5" required></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditMaterialModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 28px; box-sizing: border-box; }
+
+.back-link { display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease; }
+.back-link:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.3); }
+
+.layout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; } .form-container h3 { font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); } .form-group { margin-bottom: 20px; } .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-300); } .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; } .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--emerald-500, #10b981); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); background: rgba(255, 255, 255, 0.08); } .material-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; } .material-item { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; background: rgba(255, 255, 255, 0.02); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 4px 16px rgba(0,0,0,0.1); transition: all 0.2s ease; } .material-item:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 24px rgba(0,0,0,0.15); } .material-info { flex: 1; display: flex; align-items: center; gap: 12px; } .material-title { font-weight: 600; font-size: 1.1rem; } .material-type-badge { background: #334155; color: #e2e8f0; padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; white-space: nowrap; } .material-actions { display: flex; align-items: center; gap: 12px; } .reorder-buttons { display: flex; gap: 4px; } .btn-icon { background: #334155; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; } .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 10000; display: none; align-items: center; justify-content: center; } #editMaterialModal { opacity: 1; } .modal-content { background: #0f172a; padding: 24px; border-radius: 12px; width: 90%; max-width: 600px; border-top: 4px solid #10b981; } .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; } .modal-header h3 { margin: 0; } .modal-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; } .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+
+.form-container .btn-primary { background: var(--emerald-500, #10b981); color: #fff; border: none; padding: 14px 32px; border-radius: 50px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2); width: 100%; display: block; margin-top: 24px; font-family: 'DM Sans', sans-serif; }
+.form-container .btn-primary:hover { background: var(--emerald-400, #34d399); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3); }
+
+#deleteModal { opacity: 0; transition: opacity 0.3s ease; }
+#deleteModal.active { opacity: 1; }
+#deleteModal .modal-content { transform: scale(0.95); transition: transform 0.3s ease; }
+#deleteModal.active .modal-content { transform: scale(1); }
+.captcha-container { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 24px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+.captcha-question { font-size: 1.6rem; font-weight: 700; color: #fff; letter-spacing: 2px; }
+.captcha-input { width: 80px; padding: 10px; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: border-color 0.3s; }
+.captcha-input:focus { border-color: #f43f5e; }
+
+.reorder-buttons form { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; height: 36px; }
+.btn-icon { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; padding: 0 !important; border-radius: 50% !important; cursor: pointer; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(255,255,255,0.12) !important; border: 1px solid rgba(255,255,255,0.3) !important; color: #ffffff !important; transition: all 0.2s ease; flex-shrink: 0 !important; box-sizing: border-box !important; overflow: hidden !important; aspect-ratio: 1/1 !important; }
+.btn-icon:hover { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.4); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.btn-icon svg { display: block !important; width: 18px !important; height: 18px !important; stroke: #ffffff !important; fill: none !important; margin: auto !important; }
+
+.material-actions { flex-wrap: wrap; }
+@media (max-width: 768px) { 
+    .layout-grid { grid-template-columns: 1fr; } 
+    .form-container { order: -1; margin-bottom: 32px; } 
+    .material-item { padding: 18px 14px; flex-direction: column; align-items: stretch !important; gap: 16px; } 
+    .material-info { width: 100%; flex-wrap: wrap; } 
+    .material-actions { width: 100%; flex-wrap: wrap; justify-content: flex-start; gap: 10px; } 
+    .reorder-buttons { width: 100%; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.05); margin-bottom: 4px; justify-content: flex-start; } 
+    .material-actions > button:not(.btn-icon), 
+    .material-actions > form { flex: 1 1 calc(50% - 10px); min-width: 130px; margin: 0; display: flex !important; } 
+    .material-actions > button:not(.btn-icon), 
+    .material-actions > form > button { width: 100%; justify-content: center; padding: 10px 8px; font-size: 0.85rem; text-align: center; } 
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.edit-material-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const modal = document.getElementById('editMaterialModal');
+            const form = document.getElementById('editMaterialForm');
+            
+            form.action = `/learning/teacher/materials/${this.dataset.id}/edit`;
+            document.getElementById('edit_title').value = this.dataset.title;
+            document.getElementById('edit_material_type').value = this.dataset.type;
+            document.getElementById('edit_content').value = this.dataset.content;
+            
+            const currentPdfLink = document.getElementById('current_pdf_link');
+            if (this.dataset.type === 'pdf') {
+                if (currentPdfLink) { currentPdfLink.innerHTML = `Current file: <a href="${this.dataset.content}" target="_blank">View PDF</a>`; currentPdfLink.style.display = 'block'; }
+                document.getElementById('edit_pdf_upload_text').textContent = '📄 Select New PDF File';
+                document.getElementById('edit_pdf_upload_text').style.color = '';
+            } else {
+                if (currentPdfLink) currentPdfLink.style.display = 'none';
+            }
+
+            updateContentLabel(this.dataset.type, 'edit_');
+            modal.style.display = 'flex';
+        });
+    });
+});
+
+function closeEditMaterialModal() {
+    document.getElementById('editMaterialModal').style.display = 'none';
+}
+
+function updateContentLabel(type, prefix = '') {
+    const label = document.getElementById(`${prefix}content_label`);
+    const textarea = document.getElementById(`${prefix}content`);
+    const pdfGroup = document.getElementById(`${prefix}pdf_upload_group`);
+    const contentGroup = document.getElementById(`${prefix}content_group`);
+
+    const typeLabels = {
+        notes: 'Notes Content',
+        youtube: 'YouTube Video URL',
+        pdf: 'PDF File URL',
+        drive_video: 'Google Drive URL',
+        embed: 'Embed Code (e.g., iframe)'
+    };
+    const typePlaceholders = {
+        notes: 'Enter your notes here...',
+        youtube: 'https://www.youtube.com/watch?v=...',
+        pdf: 'https://example.com/path/to/file.pdf',
+        drive_video: 'https://drive.google.com/file/d/.../view?usp=sharing',
+        embed: '<iframe src="..."></iframe>'
+    };
+
+    if (type === 'pdf') {
+        if (pdfGroup) pdfGroup.style.display = 'block';
+        if (contentGroup) contentGroup.style.display = 'none';
+        if (textarea) textarea.removeAttribute('required');
+    } else {
+        if (pdfGroup) pdfGroup.style.display = 'none';
+        if (contentGroup) contentGroup.style.display = 'block';
+        if (textarea) textarea.setAttribute('required', 'required');
+        if (label) label.textContent = typeLabels[type] || 'Content';
+        if (textarea) textarea.placeholder = typePlaceholders[type] || 'Enter content here...';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', (e) => {
+            const typeSelect = form.querySelector('select[name="material_type"]');
+            const contentField = form.querySelector('textarea[name="content"]');
+            if (typeSelect && contentField && typeSelect.value === 'pdf' && !contentField.value.trim()) {
+                e.preventDefault();
+                if (window.showAlertModal) window.showAlertModal({ title: 'Action Required', message: 'Please wait for the PDF to finish uploading or select a file before submitting.', type: 'warning' });
+                else alert('Please wait for the PDF to finish uploading or select a file before submitting.');
+            }
+        });
+    });
+});
+
+async function uploadPdfAjax(event, targetInputId, textElementId, chapterId) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const textSpan = document.getElementById(textElementId);
+    const originalText = textSpan.textContent;
+    textSpan.textContent = '⏳ Uploading PDF...';
+    event.target.disabled = true;
+    const formData = new FormData();
+    formData.append('pdf', file);
+    if (chapterId) formData.append('chapter_id', chapterId);
+    try {
+        const res = await fetch('/learning/teacher/upload-pdf', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (data.success) {
+            document.getElementById(targetInputId).value = data.url;
+            textSpan.textContent = '✅ PDF Uploaded Successfully';
+            textSpan.style.color = '#34d399';
+        } else {
+            if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: data.error || 'Upload failed', type: 'error' });
+            else alert(data.error || 'Upload failed');
+            textSpan.textContent = originalText;
+        }
+    } catch (err) {
+        console.error('Upload Error:', err);
+        if (window.showAlertModal) window.showAlertModal({ title: 'Upload Failed', message: 'Upload failed. Try again.', type: 'error' });
+        else alert('Upload failed. Try again.');
+        textSpan.textContent = originalText;
+    } finally {
+        event.target.disabled = false;
+        event.target.value = ''; 
+    }
+}
+</script>
+
+<%- include('../../partials/footer') %>

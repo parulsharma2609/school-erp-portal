@@ -1,0 +1,420 @@
+<%- include('../../partials/head', { title }) %>
+
+<main class="page">
+    <%- include('../../partials/nav') %>
+
+    <div class="dashboard-container" style="margin-top: 16px;">
+        <%- include('../../partials/flash', { success, error }) %>
+    </div>
+
+    <div class="dashboard-container mobile-buffer">
+        <section class="hero-section" style="padding-top: 0;">
+            <div style="margin-bottom: 16px;"><a href="/learning/teacher/subjects" class="back-link">&larr; Back to Subjects</a></div>
+            <span class="hero-eyebrow">LEARNING PORTAL</span>
+            <h1 class="hero-title">Chapters: <%= currentClass.class_name %> - <%= currentSubject.subject_name %></h1>
+            <p class="hero-desc">Create, edit, and reorder chapters for this subject.</p>
+        </section>
+
+        <div class="layout-grid">
+            <div class="chapter-list-container">
+                <% if (chapters.length === 0) { %>
+                    <div class="empty-state">
+                        <h3>No Chapters Yet</h3>
+                        <p>Use the form to create the first chapter for this subject.</p>
+                    </div>
+                <% } else { %>
+                    <ul class="chapter-list">
+                        <% chapters.forEach((chapter, index) => { %>
+                            <li class="chapter-item" style="flex-direction: column; align-items: stretch;">
+                               <div class="chapter-main-row" style="display: flex; justify-content: space-between; align-items: center; width: 100%; flex-wrap: wrap; gap: 16px;">
+                                 <div class="chapter-info">
+                                    <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                                        <span class="chapter-title" style="margin-bottom: 0;"><%= chapter.title %></span>
+                                        <% if (chapter.status === 'READY') { %>
+                                            <span class="ch-badge badge-ready">READY</span>
+                                        <% } else if (chapter.status === 'MATERIALS ONLY') { %>
+                                            <span class="ch-badge badge-missing">MATERIALS ONLY</span>
+                                        <% } else { %>
+                                            <span class="ch-badge badge-empty">EMPTY</span>
+                                        <% } %>
+                                    </div>
+                                    <span class="chapter-desc"><%= chapter.description || 'No description' %></span>
+                                    <div class="chapter-meta">
+                                        <span class="meta-item"><i class="icon">📄</i> <%= chapter.materialCount %> Materials</span>
+                                        <% if (chapter.quizData) { %><span class="meta-item"><i class="icon">🎯</i> 1 Quiz (<%= chapter.quizData.passing_marks %>% Passing)</span><% } %>
+                                    </div>
+                                    <div class="chapter-analytics">
+                                        <span class="analytics-item">👥 <%= chapter.stats.completed %>/<%= totalStudents %> Students Completed</span>
+                                        <% if (chapter.quizData) { %><span class="analytics-item text-success">✓ <%= chapter.stats.passed || 0 %> Passed</span>
+                                        <span class="analytics-item text-danger">✗ <%= chapter.stats.failed || 0 %> Failed</span><% } %>
+                                    </div>
+                                 </div>
+                                 <div class="chapter-actions">
+                                    <div class="reorder-buttons">
+                                        <% if (index > 0) { %>
+                                            <form action="/learning/teacher/chapters/<%= chapter.id %>/reorder" method="post" style="display: inline;">
+                                                <input type="hidden" name="direction" value="up">
+                                                <button type="submit" class="btn-icon" title="Move Up"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg></button>
+                                            </form>
+                                        <% } %>
+                                        <% if (index < chapters.length - 1) { %>
+                                            <form action="/learning/teacher/chapters/<%= chapter.id %>/reorder" method="post" style="display: inline;">
+                                                <input type="hidden" name="direction" value="down">
+                                                <button type="submit" class="btn-icon" title="Move Down"><svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg></button>
+                                            </form>
+                                        <% } %>
+                                    </div>
+                                    <div class="action-grid">
+                                        <a href="/learning/teacher/chapters/<%= chapter.id %>/materials" class="btn-action primary">Manage Materials</a>
+                                        <a href="/learning/teacher/chapters/<%= chapter.id %>/quiz" class="btn-action primary quiz">Manage Quiz</a>
+                                        <button class="btn-action secondary" onclick="openEditModal('<%= chapter.id %>', `<%= chapter.title.replace(/'/g, `\\'`) %>`, `<%= (chapter.description || '').replace(/'/g, `\\'`).replace(/\r?\n/g, '\\n') %>`, '<%= chapter.unlock_type %>', <%= JSON.stringify(chapter.selectedClassIds || []) %>)">Edit</button>
+                                        <form id="delete-chapter-<%= chapter.id %>" action="/learning/teacher/chapters/<%= chapter.id %>/delete" method="POST" style="display: contents;" onsubmit="return window.handleConfirmationSubmit(event, 'delete-chapter-<%= chapter.id %>', 'Confirm Deletion', 'Deleting this chapter is a permanent action.<br>All related materials, progress, and quiz mappings will also be removed.<br><br>Please solve the math problem below to confirm.', 'Delete Chapter')">
+                                            <button type="submit" class="btn-action danger">Delete</button>
+                                        </form>
+                                    </div>
+                                    <% if (chapter.status !== 'EMPTY' && totalStudents > 0) { %>
+                                        <button class="btn-progress-full" onclick="toggleDrilldown('drilldown-<%= chapter.id %>')">
+                                            <span>Student Progress</span>
+                                            <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                        </button>
+                                    <% } %>
+                                 </div>
+                               </div>
+
+                               <% if (chapter.status !== 'EMPTY' && totalStudents > 0) { %>
+                               <div id="drilldown-<%= chapter.id %>" class="drilldown-container" style="display: none;">
+                                   <div class="drilldown-grid">
+                                       <div class="drilldown-col">
+                                           <h4 style="color: var(--emerald-400);">Completed (<%= chapter.studentDetails.completed.length %>)</h4>
+                                           <% if (chapter.studentDetails.completed.length === 0) { %><p class="text-muted">No completed students yet.</p><% } else { %>
+                                           <ul class="drilldown-list">
+                                               <% chapter.studentDetails.completed.forEach(s => { %>
+                                                   <li><%= s.name %> <span class="roll">#<%= s.roll %></span> <% if(s.pct !== null){ %><span class="score success"><%= s.pct %>%</span><% } %></li>
+                                               <% }) %>
+                                           </ul>
+                                           <% } %>
+                                       </div>
+                                       <% if (chapter.studentDetails.failed.length > 0) { %>
+                                       <div class="drilldown-col">
+                                           <h4 style="color: var(--danger);">Failed (<%= chapter.studentDetails.failed.length %>)</h4>
+                                           <ul class="drilldown-list">
+                                               <% chapter.studentDetails.failed.forEach(s => { %>
+                                                   <li><%= s.name %> <span class="roll">#<%= s.roll %></span> <span class="score danger"><%= s.pct %>%</span></li>
+                                               <% }) %>
+                                           </ul>
+                                       </div>
+                                       <% } %>
+                                       <div class="drilldown-col">
+                                           <h4 style="color: var(--slate-400);">Pending (<%= chapter.studentDetails.pending.length %>)</h4>
+                                           <% if (chapter.studentDetails.pending.length === 0) { %><p class="text-muted">No pending students.</p><% } else { %>
+                                           <ul class="drilldown-list">
+                                               <% chapter.studentDetails.pending.forEach(s => { %>
+                                                   <li><%= s.name %> <span class="roll">#<%= s.roll %></span></li>
+                                               <% }) %>
+                                           </ul>
+                                           <% } %>
+                                       </div>
+                                   </div>
+                               </div>
+                               <% } %>
+                            </li>
+                        <% }) %>
+                    </ul>
+                <% } %>
+            </div>
+
+            <div class="form-container premium-glass">
+                <form action="/learning/teacher/chapters" method="post">
+                    <h3>Create New Chapter</h3>
+                    <input type="hidden" name="subject_id" value="<%= currentSubject.id %>">
+                    
+                    <div class="form-group">
+                        <label for="title">Chapter Title</label>
+                        <input type="text" id="title" name="title" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Assigned Classes *</label>
+                        <% if (typeof classes !== 'undefined' && classes && classes.length > 0) { %>
+                          <div class="custom-multiselect">
+                            <div class="custom-multiselect-header" onclick="toggleClassDropdown(this)">
+                              <span class="multiselect-selected-text">Select Classes</span>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                            </div>
+                            <div class="custom-multiselect-dropdown">
+                              <% classes.forEach(cls => { %>
+                                <% const isChecked = cls.id === currentClass.id; %>
+                                <label class="multiselect-option">
+                                  <input type="checkbox" name="class_ids[]" value="<%= cls.id %>" <%= isChecked ? 'checked' : '' %> onchange="updateMultiselectHeader(this)">
+                                  <span class="multiselect-option-text" title="<%= cls.class_name %>"><%= cls.class_name %></span>
+                                </label>
+                              <% }) %>
+                            </div>
+                          </div>
+                        <% } else { %>
+                          <div style="padding: 14px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: var(--slate-400);">
+                            No classes available.
+                          </div>
+                        <% } %>
+                        <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem; text-transform: none; letter-spacing: normal;">Select one or more classes.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="description">Description (Optional)</label>
+                        <textarea id="description" name="description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="unlock_type">Unlock Type</label>
+                        <select id="unlock_type" name="unlock_type">
+                            <option value="free">Free (Student can access anytime)</option>
+                            <option value="sequential">Sequential (Unlocks after previous chapter is complete)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn-primary">Create Chapter</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Edit Chapter</h3>
+            <button class="modal-close" onclick="closeEditModal()">&times;</button>
+        </div>
+        <form id="editForm" method="post">
+            <div class="form-group">
+                <label for="edit_title">Chapter Title</label>
+                <input type="text" id="edit_title" name="title" required>
+            </div>
+            <div class="form-group">
+                <label>Assigned Classes *</label>
+                <div class="custom-multiselect">
+                  <div class="custom-multiselect-header" onclick="toggleClassDropdown(this)">
+                    <span class="multiselect-selected-text">Select Classes</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 0.2s;"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                  </div>
+                  <div class="custom-multiselect-dropdown" id="edit_classes_container">
+                    <% if (typeof classes !== 'undefined' && classes && classes.length > 0) { %>
+                      <% classes.forEach(cls => { %>
+                        <label class="multiselect-option">
+                          <input type="checkbox" name="class_ids[]" value="<%= cls.id %>" class="edit-class-checkbox" data-class-id="<%= cls.id %>" onchange="updateMultiselectHeader(this)">
+                          <span class="multiselect-option-text" title="<%= cls.class_name %>"><%= cls.class_name %></span>
+                        </label>
+                      <% }) %>
+                    <% } %>
+                  </div>
+                </div>
+                <small style="color: var(--slate-400); display: block; margin-top: 6px; font-size: 0.8rem; text-transform: none; letter-spacing: normal;">Select one or more classes.</small>
+            </div>
+            <div class="form-group">
+                <label for="edit_description">Description (Optional)</label>
+                <textarea id="edit_description" name="description" rows="3"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="edit_unlock_type">Unlock Type</label>
+                <select id="edit_unlock_type" name="unlock_type">
+                    <option value="free">Free (Student can access anytime)</option>
+                    <option value="sequential">Sequential (Unlocks after previous chapter is complete)</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+
+body { font-family: 'DM Sans', sans-serif !important;  color: #fff !important; overflow-x: hidden; }
+.dashboard-container { max-width: 1440px; margin: 0 auto; padding: 0 24px; width: 100%; box-sizing: border-box; }
+
+.hero-section { text-align: center; padding-top: 0; padding-bottom: 32px; }
+.hero-eyebrow { color: var(--emerald-500, #10b981); font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; font-size: 0.85rem; display: block; margin-bottom: 12px; }
+.hero-title { font-size: clamp(2rem, 4vw, 2.8rem); font-family: 'DM Serif Display', serif; margin: 0 0 16px; color: #fff; line-height: 1.2; }
+.hero-desc { color: var(--slate-300, #cbd5e1); font-size: 1.05rem; max-width: 540px; margin: 0 auto; line-height: 1.6; }
+
+.premium-glass { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2); padding: 28px; box-sizing: border-box; }
+
+.back-link { display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease; }
+.back-link:hover { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.3); }
+
+.layout-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 32px; } .form-container h3 { font-family: 'DM Sans', sans-serif; font-size: 1.25rem; font-weight: 700; color: #fff; margin-top: 0; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.05); } .form-group { margin-bottom: 20px; } .form-group label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--slate-300); } .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.1); background: rgba(255, 255, 255, 0.05); color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; } .form-group input:focus, .form-group textarea:focus, .form-group select:focus { border-color: var(--emerald-500, #10b981); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); background: rgba(255, 255, 255, 0.08); } .chapter-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 16px; } .chapter-item { display: flex; justify-content: space-between; align-items: center; padding: 24px; background: rgba(255, 255, 255, 0.02); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05); box-shadow: 0 4px 16px rgba(0,0,0,0.1); transition: all 0.2s ease; } .chapter-item:hover { background: rgba(255, 255, 255, 0.04); border-color: rgba(255, 255, 255, 0.1); box-shadow: 0 8px 24px rgba(0,0,0,0.15); } .chapter-info { flex: 1; } .chapter-title { display: block; font-weight: 600; font-size: 1.1rem; margin-bottom: 4px; } .chapter-desc { color: #94a3b8; font-size: 0.9rem; } .chapter-actions { display: flex; align-items: center; gap: 12px; } .reorder-buttons { display: flex; gap: 4px; } .btn-icon { background: #334155; border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; } .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); z-index: 10000; display: none; align-items: center; justify-content: center; } #editModal { opacity: 1; } .modal-content { background: #0f172a; padding: 24px; border-radius: 12px; width: 90%; max-width: 500px; border-top: 4px solid #10b981; } .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; } .modal-header h3 { margin: 0; } .modal-close { background: none; border: none; color: #fff; font-size: 1.5rem; cursor: pointer; } .modal-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 24px; }
+
+.form-container .btn-primary { background: var(--emerald-500, #10b981); color: #fff; border: none; padding: 14px 32px; border-radius: 50px; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2); width: 100%; display: block; margin-top: 24px; font-family: 'DM Sans', sans-serif; }
+.form-container .btn-primary:hover { background: var(--emerald-400, #34d399); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3); }
+
+.ch-badge { font-size: 0.65rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; letter-spacing: 0.5px; border: 1px solid transparent; line-height: 1; }
+.badge-ready { background: rgba(16, 185, 129, 0.1); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
+.badge-missing { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border-color: rgba(245, 158, 11, 0.2); }
+.badge-empty { background: rgba(239, 68, 68, 0.1); color: #f87171; border-color: rgba(239, 68, 68, 0.2); }
+.chapter-meta { display: flex; gap: 16px; margin-top: 8px; font-size: 0.85rem; color: #94a3b8; }
+.meta-item { display: flex; align-items: center; gap: 4px; }
+.icon { font-style: normal; }
+.chapter-analytics { display: flex; gap: 12px; margin-top: 8px; font-size: 0.8rem; background: rgba(0,0,0,0.2); padding: 6px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); width: fit-content; }
+.analytics-item { font-weight: 500; color: #cbd5e1; }
+.text-success { color: #34d399; }
+.text-danger { color: #f87171; }
+
+.btn-progress-full { background: rgba(59, 130, 246, 0.08); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.2); padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s ease; width: 100%; margin-top: 4px; }
+.btn-progress-full:hover { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.3); }
+.btn-progress-full svg { transition: transform 0.2s; }
+.btn-progress-full.open svg { transform: rotate(180deg); }
+
+.chapter-actions { display: flex; flex-direction: column; gap: 12px; min-width: 320px; flex-shrink: 0; }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.btn-action { display: flex; align-items: center; justify-content: center; width: 100%; padding: 10px 12px; min-height: 42px; border-radius: 8px; font-weight: 600; text-align: center; text-decoration: none; border: 1px solid transparent; cursor: pointer; font-size: 0.9rem; box-sizing: border-box; line-height: 1.2; transition: all 0.2s ease; }
+.btn-action:hover { transform: translateY(-1px); }
+.btn-action.primary { background: rgba(16, 185, 129, 0.1); color: #34d399; border-color: rgba(16, 185, 129, 0.2); }
+.btn-action.primary.quiz { background: rgba(245, 158, 11, 0.1); color: #fbbf24; border-color: rgba(245, 158, 11, 0.2); }
+.btn-action.secondary { background: rgba(255,255,255,0.05); color: #cbd5e1; border-color: rgba(255,255,255,0.1); }
+.btn-action.danger { background: rgba(244, 63, 94, 0.05); color: #f87171; border-color: rgba(244, 63, 94, 0.15); }
+.reorder-buttons form { display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; height: 36px; }
+.btn-icon { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; max-width: 36px !important; max-height: 36px !important; padding: 0 !important; border-radius: 50% !important; cursor: pointer; display: flex !important; align-items: center !important; justify-content: center !important; background: rgba(255,255,255,0.12) !important; border: 1px solid rgba(255,255,255,0.3) !important; color: #ffffff !important; transition: all 0.2s ease; flex-shrink: 0 !important; box-sizing: border-box !important; overflow: hidden !important; aspect-ratio: 1/1 !important; }
+.btn-icon:hover { background: rgba(255,255,255,0.2); color: #fff; border-color: rgba(255,255,255,0.4); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.btn-icon svg { display: block !important; width: 18px !important; height: 18px !important; stroke: #ffffff !important; fill: none !important; margin: auto !important; }
+
+.drilldown-container { width: 100%; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+.drilldown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.drilldown-col h4 { margin: 0 0 12px 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.drilldown-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; max-height: 200px; overflow-y: auto; padding-right: 4px; }
+.drilldown-list::-webkit-scrollbar { width: 4px; }
+.drilldown-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.drilldown-list li { display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; padding: 6px 10px; background: rgba(0,0,0,0.2); border-radius: 6px; }
+.drilldown-list .roll { color: var(--slate-400); font-size: 0.75rem; margin-left: 6px; flex: 1; }
+.drilldown-list .score { font-weight: 700; }
+.drilldown-list .score.success { color: var(--emerald-400); }
+.drilldown-list .score.danger { color: var(--danger); }
+.text-muted { color: var(--slate-400); font-size: 0.85rem; font-style: italic; margin: 0; }
+
+#deleteModal { opacity: 0; transition: opacity 0.3s ease; }
+#deleteModal.active { opacity: 1; }
+#deleteModal .modal-content { transform: scale(0.95); transition: transform 0.3s ease; }
+#deleteModal.active .modal-content { transform: scale(1); }
+.captcha-container { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 24px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+.captcha-question { font-size: 1.6rem; font-weight: 700; color: #fff; letter-spacing: 2px; }
+.captcha-input { width: 80px; padding: 10px; font-size: 1.4rem; font-weight: 700; text-align: center; border-radius: 8px; border: 2px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.2); color: #fff; outline: none; transition: border-color 0.3s; }
+.captcha-input:focus { border-color: #f43f5e; }
+
+/* Custom Multi-Select Dropdown */
+.custom-multiselect { position: relative; width: 100%; text-align: left; }
+.custom-multiselect-header { width: 100%; padding: 12px 16px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; color: #fff; font-family: 'DM Sans', sans-serif; font-size: 0.95rem; outline: none; transition: all 0.3s ease; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 46px; user-select: none; }
+.custom-multiselect-header:focus, .custom-multiselect.open .custom-multiselect-header { border-color: var(--emerald-500); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); background: rgba(255, 255, 255, 0.08); }
+.custom-multiselect-dropdown { position: absolute; top: 100%; left: 0; right: 0; margin-top: 8px; background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 250px; overflow-y: auto; z-index: 100; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.2s ease; padding: 8px 0; }
+.custom-multiselect.open .custom-multiselect-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+.custom-multiselect-dropdown::-webkit-scrollbar { width: 6px; }
+.custom-multiselect-dropdown::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+.multiselect-option { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; transition: background 0.2s ease; margin: 0; }
+.multiselect-option:hover { background: rgba(255, 255, 255, 0.05); }
+.multiselect-option input { accent-color: var(--emerald-500); width: 16px; height: 16px; cursor: pointer; margin: 0; }
+.multiselect-option-text { font-size: 0.95rem; color: var(--slate-200); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.multiselect-selected-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 90%; }
+
+@media (max-width: 768px) { 
+    .dashboard-container { padding: 0 16px; width: 100%; box-sizing: border-box; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; margin-bottom: 12px; }
+    .premium-glass { padding: 20px; width: 100%; box-sizing: border-box; }
+    .layout-grid { grid-template-columns: 1fr; } 
+    .form-container { order: -1; margin-bottom: 32px; } 
+    .chapter-item { padding: 18px 14px; } 
+    .chapter-main-row { flex-direction: column; align-items: stretch !important; gap: 16px; } 
+    .chapter-info { width: 100%; } 
+    .chapter-actions { width: 100%; min-width: auto; } 
+    .action-grid { gap: 8px; }
+    .btn-action { padding: 12px 8px; font-size: 0.85rem; min-height: 44px; }
+    .reorder-buttons { justify-content: flex-end; } 
+    .chapter-meta { flex-direction: column; gap: 8px; } 
+    .chapter-analytics { flex-direction: column; align-items: flex-start; gap: 6px; width: 100%; box-sizing: border-box; margin-top: 12px; padding: 12px; } 
+    .drilldown-grid { grid-template-columns: 1fr; gap: 12px; } 
+    .drilldown-col { background: rgba(0,0,0,0.15); padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.03); } 
+    .drilldown-list { max-height: 180px; } 
+}
+</style>
+
+<script>
+function toggleClassDropdown(headerEl) {
+    if (headerEl.classList.contains('disabled')) return;
+    const multiselect = headerEl.closest('.custom-multiselect');
+    multiselect.classList.toggle('open');
+    const icon = headerEl.querySelector('svg');
+    if (multiselect.classList.contains('open')) {
+        icon.style.transform = 'rotate(180deg)';
+    } else {
+        icon.style.transform = 'rotate(0deg)';
+    }
+}
+
+function updateMultiselectHeader(el) {
+    const containers = el ? [el.closest('.custom-multiselect')] : document.querySelectorAll('.custom-multiselect');
+    
+    containers.forEach(container => {
+        if (!container) return;
+        const checkboxes = container.querySelectorAll('input[type="checkbox"]:checked');
+        const headerText = container.querySelector('.multiselect-selected-text');
+        if (!headerText) return;
+        
+        if (checkboxes.length === 0) {
+            headerText.textContent = 'Select Classes';
+        } else if (checkboxes.length === 1) {
+            headerText.textContent = checkboxes[0].nextElementSibling.textContent;
+        } else if (checkboxes.length <= 3) {
+            const names = Array.from(checkboxes).map(cb => cb.nextElementSibling.textContent);
+            headerText.textContent = names.join(', ');
+        } else {
+            headerText.textContent = `${checkboxes.length} classes selected`;
+        }
+    });
+}
+
+document.addEventListener('click', function(event) {
+    document.querySelectorAll('.custom-multiselect.open').forEach(multiselect => {
+        if (!multiselect.contains(event.target)) {
+            multiselect.classList.remove('open');
+            const icon = multiselect.querySelector('.custom-multiselect-header svg');
+            if (icon) icon.style.transform = 'rotate(0deg)';
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', () => {
+    updateMultiselectHeader();
+});
+
+function openEditModal(id, title, description, unlockType, selectedClassIds) {
+    const modal = document.getElementById('editModal');
+    const form = document.getElementById('editForm');
+    form.action = `/learning/teacher/chapters/${id}/edit`;
+    document.getElementById('edit_title').value = title;
+    document.getElementById('edit_description').value = description.replace(/\\n/g, '\n');
+    document.getElementById('edit_unlock_type').value = unlockType;
+    
+    document.querySelectorAll('.edit-class-checkbox').forEach(cb => {
+      const cid = parseInt(cb.dataset.classId, 10);
+      cb.checked = selectedClassIds && selectedClassIds.includes(cid);
+    });
+    
+    const firstCheckbox = document.querySelector('#edit_classes_container .edit-class-checkbox');
+    if (firstCheckbox) updateMultiselectHeader(firstCheckbox);
+
+    modal.style.display = 'flex';
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').style.display = 'none';
+}
+
+function toggleDrilldown(id) {
+    const el = document.getElementById(id);
+    const isOpen = el.style.display === 'none';
+    el.style.display = isOpen ? 'block' : 'none';
+    const chapterItem = el.closest('.chapter-item');
+    if (chapterItem) {
+        chapterItem.querySelectorAll('.btn-progress-full').forEach(btn => btn.classList.toggle('open', isOpen));
+    }
+}
+</script>
+
+<%- include('../../partials/footer') %>

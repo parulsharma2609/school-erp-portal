@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} | AcademyOS Exam Tracker` : 'AcademyOS Exam Tracker' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+  <link rel="stylesheet" href="/css/custom-dropdown.css">
+  <link rel="stylesheet" href="/css/confirmation-modal.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="icon" href="<%= typeof tenantSettings !== 'undefined' && tenantSettings && tenantSettings.favicon_url ? tenantSettings.favicon_url : '/images/favicon.png' %>">
+  <style>
+    html {
+      scrollbar-gutter: stable;
+    }
+
+    html, body {
+      background-color: #0a1628 !important;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Instantly hide any preloader components on initial paint */
+    #preloader, .preloader, #loader, .loader-wrapper, #splash-screen, .splash-screen, .page-loader { 
+      display: none !important; 
+      opacity: 0 !important; 
+      visibility: hidden !important; 
+      z-index: -9999 !important; 
+      pointer-events: none !important; 
+      animation: none !important; 
+      transition: none !important; 
+    }
+
+    /* Prevent intrinsic layout shifts for logos before CSS parses */
+    .brand-logo-img { max-width: 54px !important; max-height: 54px !important; }
+    .sidebar-logo { max-width: 38px !important; max-height: 38px !important; }
+    .login-logo { max-width: 72px !important; max-height: 72px !important; }
+    .jk-nav-logo { max-width: 56px !important; max-height: 56px !important; width: auto !important; height: auto !important; }
+  </style>
+</head>
+<body>

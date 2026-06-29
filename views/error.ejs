@@ -1,0 +1,79 @@
+<%- include('partials/head', { title }) %>
+
+<style>
+  .error-container {
+    max-width: 700px;
+    margin: 64px auto;
+    padding: 40px 32px;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  }
+
+  .error-eyebrow {
+    color: #f43f5e;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .error-title {
+    font-size: 2rem;
+    margin: 0 0 16px 0;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .error-message {
+    color: var(--slate-300, #cbd5e1);
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0 auto 32px auto;
+    max-width: 500px;
+  }
+
+  .btn-home {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-home:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  
+  @media (max-width: 640px) {
+    .error-container {
+      margin: 32px 16px;
+      padding: 32px 20px;
+    }
+    .error-title { font-size: 1.5rem; }
+  }
+</style>
+
+<main class="page">
+  <%- include('partials/nav') %>
+  <div class="error-container">
+    <span class="error-eyebrow">Notice</span>
+    <h1 class="error-title"><%= title %></h1>
+    <p class="error-message"><%= message %></p>
+    <a class="btn-home" href="<%= typeof dashboardUrl !== 'undefined' && dashboardUrl ? dashboardUrl : '/' %>">&larr; Go Home</a>
+  </div>
+</main>
+<%- include('partials/footer') %>

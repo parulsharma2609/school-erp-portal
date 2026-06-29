@@ -1,0 +1,56 @@
+<% const assetsObj = typeof assets !== 'undefined' ? assets : {}; %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <meta name="description" content="Privacy Policy for AcademyOS.">
+    <link rel="icon" href="<%= assetsObj.favicon || '/images/favicon.png' %>">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/landing.css">
+    <style>
+        .legal-content { max-width: 800px; margin: 160px auto 100px auto; padding: 40px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 16px; backdrop-filter: blur(16px); }
+        .legal-content h1 { font-family: var(--font-heading); color: #fff; margin-bottom: 24px; font-size: 2.5rem; }
+        .legal-content h2 { font-family: var(--font-heading); color: #fff; margin: 32px 0 16px 0; font-size: 1.5rem; }
+        .legal-content p, .legal-content li { color: var(--text-muted); line-height: 1.7; margin-bottom: 16px; font-size: 1rem; }
+        .legal-content ul { padding-left: 20px; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+    <div class="bg-orbs-container">
+        <div class="bg-orb orb-1"></div><div class="bg-orb orb-2"></div>
+    </div>
+
+    <%- include('partials/landing-nav', { assetsObj }) %>
+
+    <div class="container">
+        <div class="legal-content">
+            <h1>Privacy Policy</h1>
+            <p>Last updated: <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></p>
+            
+            <h2>1. Information We Collect</h2>
+            <p>We collect information that you provide directly to us when registering for an AcademyOS account, including but not limited to:</p>
+            <ul>
+                <li>Academy/School name and contact details.</li>
+                <li>Admin, Teacher, and Student names, roll numbers, and encrypted credentials.</li>
+                <li>Examination data, scores, and performance analytics.</li>
+            </ul>
+
+            <h2>2. How We Use Your Information</h2>
+            <p>We use the information we collect solely to provide, maintain, and improve the AcademyOS platform. We do not sell your personal or student data to third parties. Data is used exclusively for generating reports, tracking academic progress, and managing subscriptions.</p>
+
+            <h2>3. Data Security</h2>
+            <p>We implement appropriate technical and organizational security measures to protect your data against unauthorized access, alteration, disclosure, or destruction. We utilize industry-standard encryption and strict tenant isolation rules to safeguard school records.</p>
+            
+            <h2>4. Cookies</h2>
+            <p>We use essential cookies strictly to maintain user sessions, authenticate log-ins securely, and remember basic UI preferences. We do not use third-party tracking or advertising cookies.</p>
+            
+            <h2>5. Contact Information</h2>
+            <p>If you have any questions about this Privacy Policy, please contact our support team at <a href="mailto:info@letsmakeit.in" style="color: var(--accent);">info@letsmakeit.in</a>.</p>
+        </div>
+    </div>
+
+    <%- include('partials/landing-footer') %>
+</body>
+</html>

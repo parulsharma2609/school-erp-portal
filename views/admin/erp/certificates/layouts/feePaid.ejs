@@ -1,0 +1,8 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+of Class <span class="hl"><%= data.className || '—' %></span>,
+has paid a total fee amount of <span class="hl"><%= data.paidAmount %></span>
+for the financial year / session <span class="hl"><%= data.financialYear %></span>.
+All dues against the aforementioned student have been cleared and no outstanding balance remains
+on record as of the date of issue of this certificate.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

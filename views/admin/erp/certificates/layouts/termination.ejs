@@ -1,0 +1,11 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to formally notify that the services of
+<span class="hl"><%= data.recipientName || 'Staff Member' %></span>
+(Employee Ref: <span class="hl"><%= data.recipientId || '—' %></span>)<% if (data.designation) { %>,
+who held the position of <span class="hl"><%= data.designation %></span>,<% } %>
+stand terminated with effect from
+<span class="hl"><%= data.effectiveDate ? new Date(data.effectiveDate).toLocaleDateString('en-IN') : '—' %></span>.
+<% if (data.reason) { %>Reason: <span class="hl"><%= data.reason %></span>.<% } %>
+All dues pertaining to the institution have been settled / are subject to settlement as per institutional norms.
+This letter is issued as an official communication and serves as a formal record.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

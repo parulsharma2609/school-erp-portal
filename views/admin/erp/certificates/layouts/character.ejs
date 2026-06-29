@@ -1,0 +1,8 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to certify that <span class="hl"><%= data.recipientName %></span><% if (data.fatherName) { %>, son/daughter of <span class="hl"><%= data.fatherName %></span>,<% } %>
+was a student of Class <span class="hl"><%= data.className || '—' %></span> at this institution.
+During the entire period of study, his/her conduct and moral character have been found to be
+<span class="hl"><%= data.conductGrade || 'Excellent' %></span>.
+He/She bears a good moral character and we wish him/her every success in future endeavors.
+This certificate is issued upon request.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

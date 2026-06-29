@@ -1,0 +1,9 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to notify that <span class="hl"><%= data.recipientName %></span>,
+<% if (data.className) { %>of Class <span class="hl"><%= data.className %></span>, <% } %>
+has been detained and will not be promoted to the next academic class
+<% if (data.duration) { %>for a period of <span class="hl"><%= data.duration %></span><% } %>.
+<% if (data.reason) { %>Reason for detention: <span class="hl"><%= data.reason %></span>.<% } %>
+The matter has been reviewed by the school administration and this decision is in accordance
+with the academic policies of the institution.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

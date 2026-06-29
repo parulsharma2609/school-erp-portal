@@ -1,0 +1,15 @@
+<% if (attemptedSubjectsCount >= 2 && reportData.summaryStats.bestSubject !== '-' && reportData.summaryStats.bestSubject !== reportData.summaryStats.weakestSubject) { %>
+<div class="report-section">
+  <div class="section-title">Performance Insights</div>
+  <table class="report-table">
+    <tr>
+      <th style="width: 50%;">Strongest Subject</th>
+      <th style="width: 50%;">Area for Improvement</th>
+    </tr>
+    <tr>
+      <td><strong style="color: #10b981;"><%= reportData.summaryStats.bestSubject %></strong></td>
+      <td><strong style="color: #ef4444;"><%= reportData.summaryStats.weakestSubject %></strong></td>
+    </tr>
+  </table>
+</div>
+<% } %>

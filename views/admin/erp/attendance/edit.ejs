@@ -1,0 +1,233 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Edit Attendance' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+  <link rel="stylesheet" href="/css/erp-attendance.css?v=6">
+
+  <div class="erp-content attendance-module attendance-page">
+    <% if (error) { %>
+      <div class="erp-info-panel danger">
+        <span>⚠️</span> <div><%= error %></div>
+      </div>
+    <% } %>
+
+    <section class="hero-section">
+      <span class="hero-eyebrow">Daily Register</span>
+      <h1 class="hero-title"><%= canEdit ? 'Edit Attendance' : 'View Attendance' %></h1>
+      <p class="hero-desc"><%= canEdit ? 'Modify marked attendance statuses for class students.' : 'Viewing attendance record (read-only).' %></p>
+    </section>
+
+    <div class="erp-actions-row">
+      <div class="erp-actions-list">
+        <a href="<%= erpBasePath %>/attendance/reports" class="btn-custom btn-outline-custom">Back to Reports</a>
+        <% if (canEdit) { %>
+          <button type="submit" form="editAttendanceForm" class="btn-cta">Save Changes</button>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (!canEdit && lockReason) { %>
+      <div class="erp-info-panel" style="border-left: 3px solid #f59e0b; background: rgba(245,158,11,0.08); margin-bottom: 16px;">
+        <span>🔒</span> <div><strong>Read-only:</strong> <%= lockReason %></div>
+      </div>
+    <% } %>
+
+    <div class="erp-stats-grid erp-margin-bottom-24">
+      <div class="erp-stat-card blue">
+        <div class="stat-label">Class</div>
+        <div class="stat-value"><%= register.Class ? formatClassName(register.Class) : 'N/A' %></div>
+      </div>
+      <div class="erp-stat-card green">
+        <div class="stat-label">Date</div>
+        <div class="stat-value"><%= new Date(register.attendance_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %></div>
+      </div>
+      <div class="erp-stat-card amber">
+        <div class="stat-label">Type</div>
+        <div class="stat-value"><%= register.attendance_type %></div>
+      </div>
+      <div class="erp-stat-card">
+        <div class="stat-label">Marked By</div>
+        <div class="stat-value" style="font-size: 0.95rem;"><%= register.Creator ? register.Creator.name : (register.created_by ? 'User #' + register.created_by : '—') %></div>
+      </div>
+      <% if (register.updated_by) { %>
+        <div class="erp-stat-card">
+          <div class="stat-label">Last Updated By</div>
+          <div class="stat-value" style="font-size: 0.95rem;"><%= register.Updater ? register.Updater.name : 'User #' + register.updated_by %></div>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="premium-glass">
+      <form id="editAttendanceForm" action="<%= erpBasePath %>/attendance/edit/<%= register.id %>" method="POST">
+        <div class="form-group erp-form-group-margin">
+          <label>Register Remarks / Notes</label>
+          <input type="text" name="remarks" value="<%= register.remarks || '' %>" placeholder="Optional notes for this register..." <%= canEdit ? '' : 'readonly' %>>
+        </div>
+
+        <div class="erp-counter-strip-compact">
+          <div class="erp-counter-strip-info">
+            <span><span class="c-label-full">Total:</span><span class="c-label-short">T:</span> <strong id="countTotal" style="color: var(--blue-400);">0</strong></span>
+            <span class="erp-counter-strip-item"><span class="c-label-full">Present:</span><span class="c-label-short">P:</span> <strong id="countPresent" style="color: var(--emerald-400);">0</strong></span>
+            <span class="erp-counter-strip-item"><span class="c-label-full">Absent:</span><span class="c-label-short">A:</span> <strong id="countAbsent" style="color: var(--danger);">0</strong></span>
+            <span class="erp-counter-strip-item"><span class="c-label-full">Leave:</span><span class="c-label-short">L:</span> <strong id="countLeave" style="color: #fbbf24;">0</strong></span>
+          </div>
+          <% if (canEdit) { %>
+            <button type="button" onclick="resetAllToPresent()" class="btn-custom btn-outline-custom erp-reset-btn">
+              <span class="reset-label-full">Reset All to Present</span><span class="reset-label-short">Reset</span>
+            </button>
+          <% } %>
+        </div>
+
+        <div id="studentGridPanel" class="attendance-panel">
+          <div class="table-wrap erp-margin-bottom-24">
+            <table class="table-compact attendance-register-table">
+              <thead>
+                <tr>
+                  <th class="col-roll desktop-only">Roll No</th>
+                  <th class="col-name">Student Name</th>
+                  <th class="col-status">Status</th>
+                  <th class="col-remarks desktop-only">Remarks</th>
+                </tr>
+              </thead>
+              <tbody id="studentTableBody">
+                <% register.AttendanceEntries.forEach((entry, index) => { %>
+                  <% 
+                    const roll = entry.student_roll_number;
+                    let mobileRoll = '—';
+                    if (roll != null && roll !== '') {
+                      const rollNum = parseInt(roll, 10);
+                      mobileRoll = !isNaN(rollNum) ? String(rollNum).padStart(2, '0') : roll;
+                    }
+                    const hasNote = !!(entry.status_reason && entry.status_reason.trim());
+                  %>
+                  <tr class="student-register-row" data-index="<%= index %>">
+                    <td class="col-roll desktop-only"><%= entry.student_roll_number || 'N/A' %></td>
+                    <td class="col-name">
+                      <span class="mobile-roll mobile-only"><%= mobileRoll %></span>
+                      <span class="student-name"><%= entry.Student ? entry.Student.name : 'Unknown Student' %></span>
+                      <input type="hidden" name="entries[<%= index %>][student_id]" value="<%= entry.student_id %>">
+                    </td>
+                    <td class="col-status">
+                      <div class="col-status-inner">
+                        <div class="segmented-control">
+                          <label>
+                            <input type="radio" name="entries[<%= index %>][status]" value="PRESENT" <%= entry.status === 'PRESENT' ? 'checked' : '' %> class="status-radio select-present" <%= canEdit ? '' : 'disabled' %>>
+                            <button type="button" class="segment-btn <%= entry.status === 'PRESENT' ? 'active-present' : '' %>" data-value="PRESENT" <%= canEdit ? `onclick="handleSegmentClick(this, 'PRESENT')"` : 'disabled' %>><span class="seg-full">Present</span><span class="seg-short">P</span></button>
+                          </label>
+                          <label>
+                            <input type="radio" name="entries[<%= index %>][status]" value="ABSENT" <%= entry.status === 'ABSENT' ? 'checked' : '' %> class="status-radio select-absent" <%= canEdit ? '' : 'disabled' %>>
+                            <button type="button" class="segment-btn <%= entry.status === 'ABSENT' ? 'active-absent' : '' %>" data-value="ABSENT" <%= canEdit ? `onclick="handleSegmentClick(this, 'ABSENT')"` : 'disabled' %>><span class="seg-full">Absent</span><span class="seg-short">A</span></button>
+                          </label>
+                          <label>
+                            <input type="radio" name="entries[<%= index %>][status]" value="LEAVE" <%= entry.status === 'LEAVE' ? 'checked' : '' %> class="status-radio select-leave" <%= canEdit ? '' : 'disabled' %>>
+                            <button type="button" class="segment-btn <%= entry.status === 'LEAVE' ? 'active-leave' : '' %>" data-value="LEAVE" <%= canEdit ? `onclick="handleSegmentClick(this, 'LEAVE')"` : 'disabled' %>><span class="seg-full">Leave</span><span class="seg-short">L</span></button>
+                          </label>
+                        </div>
+                        <% if (canEdit) { %><button type="button" onclick="toggleReasonField(this)" class="add-note-link mobile-only" aria-label="Toggle note"><%= hasNote ? '❌' : '💬' %></button><% } %>
+                      </div>
+                    </td>
+                    <td class="col-remarks desktop-only">
+                      <input type="text" name="entries[<%= index %>][status_reason]" value="<%= entry.status_reason || '' %>" placeholder="Add note..." class="form-input remarks-input remarks-desktop" <%= canEdit ? '' : 'readonly' %>>
+                    </td>
+                  </tr>
+                  <tr class="student-note-row mobile-only<%= hasNote ? ' is-open' : '' %>" data-for="<%= index %>">
+                    <td colspan="4">
+                      <input type="text" name="entries[<%= index %>][status_reason]" value="<%= entry.status_reason || '' %>" placeholder="Note" class="form-input remarks-input remarks-mobile" <%= canEdit ? '' : 'readonly' %>>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    syncRemarksInputs();
+    updateLiveCounters();
+  });
+
+  const studentTableBody = document.getElementById('studentTableBody');
+
+  function syncRemarksInputs() {
+    const isMobile = window.matchMedia('(max-width: 768px)').matches;
+    studentTableBody.querySelectorAll('.student-register-row').forEach(row => {
+      const index = row.dataset.index;
+      const desktopInput = row.querySelector('.remarks-desktop');
+      const mobileInput = document.querySelector(`.student-note-row[data-for="${index}"] .remarks-mobile`);
+      if (!desktopInput || !mobileInput) return;
+      if (isMobile) {
+        if (mobileInput.value === '' && desktopInput.value !== '') mobileInput.value = desktopInput.value;
+        desktopInput.disabled = true;
+        mobileInput.disabled = false;
+      } else {
+        if (desktopInput.value === '' && mobileInput.value !== '') desktopInput.value = mobileInput.value;
+        mobileInput.disabled = true;
+        desktopInput.disabled = false;
+      }
+    });
+  }
+
+  window.addEventListener('resize', syncRemarksInputs);
+
+  function handleSegmentClick(btn, value) {
+    const wrapper = btn.closest('.segmented-control');
+    wrapper.querySelectorAll('.segment-btn').forEach(b => b.classList.remove('active-present', 'active-absent', 'active-leave'));
+    const radio = wrapper.querySelector(`.status-radio[value="${value}"]`);
+    if (radio) radio.checked = true;
+    if (value === 'PRESENT') btn.classList.add('active-present');
+    else if (value === 'ABSENT') btn.classList.add('active-absent');
+    else if (value === 'LEAVE') btn.classList.add('active-leave');
+    updateLiveCounters();
+  }
+
+  studentTableBody.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('status-radio')) return;
+    const row = e.target.closest('tr');
+    const value = e.target.value;
+    row.querySelectorAll('.segment-btn').forEach(btn => {
+      btn.classList.remove('active-present', 'active-absent', 'active-leave');
+      if (btn.getAttribute('data-value') === value) {
+        if (value === 'PRESENT') btn.classList.add('active-present');
+        else if (value === 'ABSENT') btn.classList.add('active-absent');
+        else if (value === 'LEAVE') btn.classList.add('active-leave');
+      }
+    });
+    updateLiveCounters();
+  });
+
+  function updateLiveCounters() {
+    const rows = studentTableBody.querySelectorAll('tr.student-register-row');
+    document.getElementById('countTotal').innerText = rows.length;
+    document.getElementById('countPresent').innerText = studentTableBody.querySelectorAll('.status-radio[value="PRESENT"]:checked').length;
+    document.getElementById('countAbsent').innerText = studentTableBody.querySelectorAll('.status-radio[value="ABSENT"]:checked').length;
+    document.getElementById('countLeave').innerText = studentTableBody.querySelectorAll('.status-radio[value="LEAVE"]:checked').length;
+  }
+
+  function resetAllToPresent() {
+    studentTableBody.querySelectorAll('.segmented-control').forEach(control => {
+      const presentRadio = control.querySelector('.status-radio[value="PRESENT"]');
+      if (presentRadio) presentRadio.checked = true;
+      control.querySelectorAll('.segment-btn').forEach(btn => btn.classList.remove('active-present', 'active-absent', 'active-leave'));
+      const presentBtn = control.querySelector('.segment-btn[data-value="PRESENT"]');
+      if (presentBtn) presentBtn.classList.add('active-present');
+    });
+    updateLiveCounters();
+  }
+
+  function toggleReasonField(btn) {
+    const row = btn.closest('tr.student-register-row');
+    if (!row) return;
+    const noteRow = document.querySelector(`.student-note-row[data-for="${row.dataset.index}"]`);
+    if (!noteRow) return;
+    const isOpen = noteRow.classList.toggle('is-open');
+    btn.textContent = isOpen ? '❌' : '💬';
+  }
+</script>
+
+<%- include('../../../partials/footer') %>

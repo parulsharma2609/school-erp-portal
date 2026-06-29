@@ -1,0 +1,39 @@
+<section class="card question-card">
+  <% var question = typeof question !== 'undefined' ? question : {}; %>
+  <h3>Question <%= Number(index) + 1 || '' %></h3>
+  <div class="field">
+    <label>Question</label>
+    <textarea name="questions[<%= index %>][question]" required><%= question.question || '' %></textarea>
+  </div>
+  <div class="form-grid">
+    <div>
+      <label>Option A</label>
+      <input name="questions[<%= index %>][option_a]" value="<%= question ? question.option_a : '' %>" required>
+    </div>
+    <div>
+      <label>Option B</label>
+      <input name="questions[<%= index %>][option_b]" value="<%= question ? question.option_b : '' %>" required>
+    </div>
+    <div>
+      <label>Option C</label>
+      <input name="questions[<%= index %>][option_c]" value="<%= question ? question.option_c : '' %>" required>
+    </div>
+    <div>
+      <label>Option D</label>
+      <input name="questions[<%= index %>][option_d]" value="<%= question ? question.option_d : '' %>" required>
+    </div>
+    <div>
+      <label>Correct answer</label>
+      <select name="questions[<%= index %>][correct_answer]" required>
+        <option value="A" <%= question && question.correct_answer === 'A' ? 'selected' : '' %>>A</option>
+        <option value="B" <%= question && question.correct_answer === 'B' ? 'selected' : '' %>>B</option>
+        <option value="C" <%= question && question.correct_answer === 'C' ? 'selected' : '' %>>C</option>
+        <option value="D" <%= question && question.correct_answer === 'D' ? 'selected' : '' %>>D</option>
+      </select>
+    </div>
+    <div>
+      <label>Explanation (optional)</label>
+      <textarea name="questions[<%= index %>][explanation]" placeholder="Explain the correct answer"><%= question ? question.explanation : '' %></textarea>
+    </div>
+  </div>
+</section>

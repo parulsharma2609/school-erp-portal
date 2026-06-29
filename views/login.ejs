@@ -1,0 +1,159 @@
+<%- include('partials/head', { title }) %>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+
+    /* JK Academy Premium Dark Theme & Glassmorphism */
+    :root {
+        --emerald-300: #6ee7b7;
+        --emerald-400: #34d399;
+        --emerald-500: #10b981;
+        --slate-200: #e2e8f0;
+        --slate-300: #cbd5e1;
+        --slate-400: #94a3b8;
+        --slate-500: #64748b;
+        --danger: #f43f5e;
+        --success: #10b981;
+        --gradient-hero: linear-gradient(135deg, #0a1628, #0f2027 40%, #0b3d2e);
+    }
+
+    body {
+        background: var(--gradient-hero) !important;
+        color: #fff !important;
+        font-family: 'DM Sans', sans-serif !important;
+        margin: 0;
+    }
+
+    /* Hide old global footer on login page to keep UI minimal */
+    footer { display: none !important; }
+    
+    .login-shell { display: contents; }
+
+    .custom-login-wrapper {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        padding: 20px;
+        overflow-x: hidden;
+        overflow-y: auto;
+    }
+
+    .custom-login-wrapper::before {
+        content: "";
+        margin-bottom: auto;
+    }
+
+    /* Subtle background orbs */
+    .login-orb { position: absolute; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+    .orb-1 { width: 500px; height: 500px; background: rgba(16, 185, 129, 0.08); top: -150px; right: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: rgba(139, 92, 246, 0.06); bottom: -100px; left: -100px; }
+
+    /* Premium Glassmorphism Card */
+    .custom-login-card {
+        position: relative;
+        z-index: 2;
+        background: rgba(255, 255, 255, 0.04);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 24px;
+        padding: 48px;
+        width: 100%;
+        max-width: 480px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        box-sizing: border-box;
+    }
+
+    .login-header { text-align: center; margin-bottom: 32px; }
+    .login-logo { width: clamp(76px, 15vw, 96px); height: clamp(76px, 15vw, 96px); margin-bottom: 8px; object-fit: contain; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.4)) contrast(1.05); transform: translateZ(0); }
+    .login-header h1 { font-family: "DM Serif Display", serif; font-size: 1.8rem; font-weight: 400; margin: 0 0 8px 0; letter-spacing: -0.3px; }
+    .login-header p.muted { font-size: 0.9rem; color: var(--slate-400); margin: 0; line-height: 1.5; }
+
+    /* Form Fields */
+    .field { margin-bottom: 20px; text-align: left; }
+    .field label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--slate-200); margin-bottom: 8px; }
+    .field input { width: 100%; padding: 14px 18px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; color: #fff; font-size: 0.94rem; transition: all 0.3s ease; box-sizing: border-box; outline: none; }
+    .field input::placeholder { color: var(--slate-500); }
+    .field input:focus { border-color: var(--emerald-500); background: rgba(255, 255, 255, 0.09); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1); }
+
+    /* Submit Button */
+    .btn-submit { width: 100%; padding: 14px; background: var(--emerald-500); color: #fff; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; }
+    .btn-submit:hover:not(:disabled) { background: var(--emerald-400); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(16, 185, 129, 0.25); }
+    .btn-submit:disabled { background: var(--slate-500); cursor: not-allowed; opacity: 0.8; transform: none; box-shadow: none; }
+
+    /* Loader Animation */
+    .spinner { display: none; width: 18px; height: 18px; border: 2px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top-color: #fff; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .btn-submit.loading .spinner { display: block; }
+    .btn-submit.loading .btn-text { display: none; }
+    .btn-submit.loading::after { content: "Signing in..."; }
+
+    /* Flash Messages Wrapper Override */
+    .flash-wrapper { margin-bottom: 24px; width: 100%; }
+    .flash-wrapper .alert, .flash-wrapper .flash-msg, .flash-wrapper .success, .flash-wrapper .error { padding: 12px 16px; border-radius: 12px; font-size: 0.88rem; margin-bottom: 10px; display: flex; align-items: center; gap: 12px; box-sizing: border-box; }
+    .flash-wrapper .alert-success, .flash-wrapper .success { background: rgba(16, 185, 129, 0.08) !important; border: 1px solid rgba(16, 185, 129, 0.2) !important; color: var(--emerald-300) !important; }
+    .flash-wrapper .alert-error, .flash-wrapper .alert-danger, .flash-wrapper .error { background: rgba(244, 63, 94, 0.08) !important; border: 1px solid rgba(244, 63, 94, 0.2) !important; color: #fb7185 !important; }
+
+    .portal-footer { margin-top: auto; padding-top: 32px; text-align: center; width: 100%; font-size: 0.85rem; color: var(--slate-400); z-index: 2; letter-spacing: 0.3px; }
+
+    @media (max-width: 480px) {
+        .custom-login-card { padding: 36px 24px; border-radius: 20px; }
+        .login-header h1 { font-size: 1.6rem; }
+    }
+</style>
+
+<main class="login-shell">
+    <div class="custom-login-wrapper">
+        <div class="login-orb orb-1"></div>
+        <div class="login-orb orb-2"></div>
+
+        <section class="custom-login-card">
+            <div class="login-header">
+                <img src="/images/logo.png" alt="AcademyOS Logo" class="login-logo">
+                <h1>Exam Portal Login</h1>
+                <p class="muted">Students: Login with Admission Number.<br>Staff: Login with Username.</p>
+            </div>
+
+            <div class="flash-wrapper">
+                <%- include('partials/flash', { success, error }) %>
+            </div>
+
+            <form action="/login" method="post" id="loginForm">
+                <div class="field">
+                    <label for="school_code">School Code</label>
+                    <input id="school_code" type="text" name="school_code" placeholder="Enter your School Code" required autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="identifier">Admission Number or Username</label>
+                    <input id="identifier" type="text" name="identifier" placeholder="Enter your login ID" required autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <span class="spinner"></span>
+                    <span class="btn-text">Login</span>
+                </button>
+            </form>
+        </section>
+
+        <div class="portal-footer">
+            &copy; 2026 AcademyOS &bull; Modern Learning & Assessment Platform
+        </div>
+    </div>
+</main>
+
+<script>
+    // Add loading state UX on form submission
+    document.getElementById('loginForm').addEventListener('submit', function() {
+        const btn = document.getElementById('submitBtn');
+        btn.classList.add('loading');
+        btn.disabled = true;
+    });
+</script>
+
+<%- include('partials/footer') %>

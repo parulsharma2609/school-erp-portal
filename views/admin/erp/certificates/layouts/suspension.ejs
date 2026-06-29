@@ -1,0 +1,10 @@
+<%- include('./_shellTop', { certTitle, issue, logoUrl, schoolDisplayName }) %>
+This is to formally notify that <span class="hl"><%= data.recipientName %></span>,
+<% if (data.className) { %>of Class <span class="hl"><%= data.className %></span>, <% } %>
+has been placed under suspension with effect from
+<span class="hl"><%= data.startDate ? new Date(data.startDate).toLocaleDateString('en-IN') : '—' %></span>
+to <span class="hl"><%= data.endDate ? new Date(data.endDate).toLocaleDateString('en-IN') : '—' %></span>.
+<% if (data.reason) { %>Reason: <span class="hl"><%= data.reason %></span>.<% } %>
+During the period of suspension, the individual shall not attend classes or participate in any institutional activities.
+This letter is issued as an official communication and serves as a formal record.
+<%- include('./_shellBottom', { issue, qrDataUri, sign1Title, sign2Title, sign1Url, sign2Url, issueDate }) %>

@@ -1,0 +1,33 @@
+<div class="report-section">
+  <div class="section-title">Performance Insights</div>
+  <div class="insight-card" style="padding: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; font-size: 0.95rem; line-height: 1.8;">
+    <%
+      let lowestPartSubj = '-';
+      if (reportData.subjects && reportData.subjects.length > 0) {
+        lowestPartSubj = reportData.subjects.reduce((prev, curr) => (prev.participationRate < curr.participationRate ? prev : curr)).subject;
+      }
+      
+      let topStudentDisplay = '-';
+      if (reportData.topPerformers && reportData.topPerformers.length > 0) {
+        const topPerf = reportData.topPerformers[0];
+        topStudentDisplay = topPerf.name;
+      }
+      
+      let mostConsistentDisplay = '-';
+      if (reportData.consistentStudents && reportData.consistentStudents.length > 0) {
+        const consistentPerf = reportData.consistentStudents[0];
+        mostConsistentDisplay = consistentPerf.name;
+        if (consistentPerf.attempts !== undefined && reportData.summaryStats.totalAssessments !== undefined) {
+          mostConsistentDisplay += ` (${consistentPerf.attempts} of ${reportData.summaryStats.totalAssessments} assessments)`;
+        }
+      }
+    %>
+    <ul style="margin: 0; padding-left: 20px; list-style-type: disc;">
+      <li><strong>Best Performing Subject:</strong> <%= reportData.summaryStats.bestSubject %></li>
+      <li><strong>Area for Improvement:</strong> <%= reportData.summaryStats.weakestSubject %></li>
+      <li><strong>Top Ranked Student:</strong> <%= topStudentDisplay %></li>
+      <li><strong>Highest Participation Student:</strong> <%= mostConsistentDisplay %></li>
+      <li><strong>Lowest Participation Subject:</strong> <%= lowestPartSubj %></li>
+    </ul>
+  </div>
+</div>

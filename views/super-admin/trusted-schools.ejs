@@ -1,0 +1,103 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container mt-4">
+    <a href="/super-admin/dashboard" class="text-muted fw-600" style="text-decoration: none; font-size: 0.85rem; display: inline-block; margin-bottom: 16px;">&larr; Back to Dashboard</a>
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">PLATFORM</span>
+    <h1 class="hero-title">Landing Page CMS</h1>
+    <p class="hero-desc">Manage public assets and marketing content for your academy.</p>
+  </section>
+
+  <div class="dashboard-container mb-5">
+    <div class="cms-layout">
+            <!-- LEFT SIDEBAR -->
+            <aside class="cms-sidebar">
+                <div class="cms-sidebar-title">CMS Sections</div>
+                <ul class="cms-nav-list">
+                    <li><a href="/super-admin/landing-page" class="cms-nav-item <%= typeof activeTab !== 'undefined' && activeTab === 'images' ? 'cms-nav-item-active' : '' %>">🖼️ Images</a></li>
+                    <li><a href="/super-admin/landing-page/schools" class="cms-nav-item <%= typeof activeTab !== 'undefined' && activeTab === 'schools' ? 'cms-nav-item-active' : '' %>">🎓 Trusted Schools</a></li>
+                </ul>
+            </aside>
+
+            <!-- RIGHT CONTENT AREA -->
+            <main class="cms-content">
+                <div class="premium-glass">
+                    <div class="list-header" style="border: none;">
+                        <h2 class="form-section-title" style="margin: 0; padding: 0; border: none;">Trusted Schools</h2>
+                        <div class="header-actions">
+                            <a href="/super-admin/landing-page/schools/new" class="btn-custom btn-primary-custom btn-sm">+ Add School</a>
+                        </div>
+                    </div>
+                    
+                    <div class="table-wrap">
+                        <table class="table">
+                        <thead>
+                            <tr>
+                                <th class="col-half">Logo</th>
+                                <th class="col-main">School Name</th>
+                                <th class="col-truncate">Website</th>
+                                <th class="col-half">Status</th>
+                                <th class="col-actions">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (schools && schools.length > 0) { %>
+                                <% schools.forEach(school => { %>
+                                    <tr>
+                                        <td data-label="Logo" class="col-half">
+                                            <% if (school.school_logo) { %>
+                                                <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                                                    <img src="<%= school.school_logo %>" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                                </div>
+                                            <% } else { %>
+                                                <div style="width: 56px; height: 56px; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--slate-400); font-size: 0.75rem; border: 1px dashed rgba(255,255,255,0.1); text-align: center;">No Logo</div>
+                                            <% } %>
+                                        </td>
+                                        <td data-label="School Name" class="fw-600 text-white col-main"><%= school.school_name %></td>
+                                        <td data-label="Website" class="text-muted col-truncate">
+                                            <% if (school.school_website) { %>
+                                                <a href="<%= school.school_website %>" target="_blank" style="color: var(--emerald-400); text-decoration: none;"><%= school.school_website.replace(/^https?:\/\//, '') %> ↗</a>
+                                            <% } else { %> - <% } %>
+                                        </td>
+                                        <td data-label="Status" class="col-half">
+                                            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                                <% if (school.is_active) { %>
+                                                    <span class="status-badge status-active">Active</span>
+                                                <% } else { %>
+                                                    <span class="status-badge status-expired">Inactive</span>
+                                                <% } %>
+                                                <% if (school.is_featured) { %>
+                                                    <span class="status-badge status-hold">Featured</span>
+                                                <% } %>
+                                            </div>
+                                        </td>
+                                        <td class="actions-cell">
+                                            <a href="/super-admin/landing-page/schools/<%= school.id %>/edit" class="btn-custom btn-neutral-custom btn-sm" style="display: inline-flex; align-items: center; gap: 6px;"><span>✎</span> Edit</a>
+                                            <form action="/super-admin/landing-page/schools/<%= school.id %>/delete" method="POST" style="margin: 0; width: 100%;" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Confirm Deletion', message: 'Are you sure you want to delete this school?', type: 'error', confirmText: 'Delete' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to delete this school?'); }">
+                                                <button type="submit" class="btn-custom btn-danger-custom btn-sm" style="width: 100%;">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                <% }) %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted p-4">No trusted schools found. Add one to display it on the landing page.</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            </main>
+        </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,17 @@
+<!-- Global Confirmation Modal -->
+<div id="confirmationModal" class="confirmation-modal-overlay confirmation-modal-danger">
+  <div class="confirmation-modal-content">
+    <div style="font-size: 2.5rem; margin-bottom: 8px;">⚠️</div>
+    <h3 id="confirmationModalTitle">Confirm Action</h3>
+    <p id="confirmationModalText">This is a critical action. Please solve the math problem below to confirm.</p>
+    <div class="captcha-container" style="margin-bottom: 12px;">
+      <span id="captchaQuestion" class="captcha-question"></span>
+      <input type="number" pattern="[0-9]*" inputmode="numeric" id="captchaInput" class="captcha-input" autocomplete="off" onkeypress="if(event.key === 'Enter') window.confirmAction()" oninput="document.getElementById('captchaError').style.display='none'" />
+    </div>
+    <div id="captchaError" style="color: #f43f5e; font-size: 0.85rem; margin-bottom: 16px; display: none; font-weight: 500;">Incorrect answer. Please try again.</div>
+    <div class="confirmation-modal-actions">
+      <button type="button" class="btn-custom" style="background: rgba(255,255,255,0.05); color: #fff; flex: 1;" onclick="window.closeConfirmationModal()">Cancel</button>
+      <button type="button" id="confirmationModalConfirmBtn" class="btn-custom btn-primary-custom" style="flex: 1;" onclick="window.confirmAction()">Confirm</button>
+    </div>
+  </div>
+</div>

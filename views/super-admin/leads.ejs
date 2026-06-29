@@ -1,0 +1,104 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container mt-4">
+    <a href="/super-admin/dashboard" class="text-muted fw-600" style="text-decoration: none; font-size: 0.85rem; display: inline-block; margin-bottom: 16px;">&larr; Back to Dashboard</a>
+    <%- include('../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">PLATFORM</span>
+    <h1 class="hero-title">Manage Leads</h1>
+    <p class="hero-desc">Review and manage incoming demo requests and platform inquiries.</p>
+  </section>
+
+  <div class="dashboard-container mb-5">
+    <div class="premium-glass">
+        <div style="display: flex; gap: 12px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 8px; -webkit-overflow-scrolling: touch;">
+            <a href="/super-admin/leads?status=all" class="btn-custom <%= currentStatus === 'all' ? 'btn-primary-custom' : 'btn-neutral-custom' %> btn-sm" style="flex-shrink: 0; border-radius: 50px;">All Leads</a>
+            <a href="/super-admin/leads?status=new" class="btn-custom <%= currentStatus === 'new' ? 'btn-primary-custom' : 'btn-neutral-custom' %> btn-sm" style="flex-shrink: 0; border-radius: 50px;">New</a>
+            <a href="/super-admin/leads?status=contacted" class="btn-custom <%= currentStatus === 'contacted' ? 'btn-primary-custom' : 'btn-neutral-custom' %> btn-sm" style="flex-shrink: 0; border-radius: 50px;">Contacted</a>
+            <a href="/super-admin/leads?status=closed" class="btn-custom <%= currentStatus === 'closed' ? 'btn-primary-custom' : 'btn-neutral-custom' %> btn-sm" style="flex-shrink: 0; border-radius: 50px;">Closed</a>
+        </div>
+
+        <% if (leads.length === 0) { %>
+            <div class="text-center text-muted p-4">
+                No leads found for the selected filter.
+            </div>
+        <% } else { %>
+            <div class="table-wrap">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th class="col-academy">Academy & Status</th>
+                            <th class="col-person">Contact Person</th>
+                            <th class="col-contact">Contact Info</th>
+                            <th class="col-details">Details</th>
+                            <th class="col-message">Message</th>
+                            <th class="col-date">Date</th>
+                            <th class="col-actions">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% leads.forEach(lead => { %>
+                            <tr class="lead-row">
+                                <td data-label="Academy Name" class="col-academy">
+                                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                                        <span class="fw-600 text-white"><%= lead.academy_name %></span>
+                                        <% if (lead.status === 'new') { %>
+                                            <span class="status-badge status-active">New</span>
+                                        <% } else if (lead.status === 'contacted') { %>
+                                            <span class="status-badge status-hold">Contacted</span>
+                                        <% } else { %>
+                                            <span class="status-badge status-expired">Closed</span>
+                                        <% } %>
+                                    </div>
+                                </td>
+                                <td data-label="Contact Person" class="text-white fw-600 col-person">
+                                    <%= lead.name %>
+                                </td>
+                                <td data-label="Contact Info" class="text-muted col-contact">
+                                    <%= lead.phone %><br>
+                                    <span style="font-size: 0.85rem;"><%= lead.email || 'Not Provided' %></span>
+                                </td>
+                                <td data-label="Student Count" class="text-muted col-details col-half">
+                                    <%= lead.student_count || 'Not specified' %>
+                                </td>
+                                <td data-label="Message" class="text-muted col-message">
+                                    <% if (lead.message) { %>
+                                        <div style="max-height: 80px; overflow-y: auto; padding-right: 8px;"><%= lead.message %></div>
+                                    <% } else { %>
+                                        <span style="font-style: italic;">No message</span>
+                                    <% } %>
+                                </td>
+                                <td data-label="Date" class="text-muted col-date col-half">
+                                    <%= new Date(lead.created_at || lead.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) %>
+                                </td>
+                                <td class="actions-cell">
+                                    <div class="action-buttons">
+                                        <form action="/super-admin/leads/<%= lead.id %>/status" method="POST">
+                                            <select name="status" onchange="this.form.submit()" class="form-control form-select-sm">
+                                                <option value="new" <%= lead.status === 'new' ? 'selected' : '' %>>Mark New</option>
+                                                <option value="contacted" <%= lead.status === 'contacted' ? 'selected' : '' %>>Mark Contacted</option>
+                                                <option value="closed" <%= lead.status === 'closed' ? 'selected' : '' %>>Mark Closed</option>
+                                            </select>
+                                        </form>
+                                        <form action="/super-admin/leads/<%= lead.id %>/delete" method="POST" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Confirm Deletion', message: 'Are you sure you want to permanently delete this lead?', type: 'error', confirmText: 'Delete' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to permanently delete this lead?'); }">
+                                            <button type="submit" class="btn-custom btn-danger-custom btn-sm">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    </tbody>
+                </table>
+            </div>
+        <% } %>
+    </div>
+  </div>
+</main>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,1423 @@
+<%- include('../partials/head', { title }) %>
+
+<script>
+    // Ensure proper favicon support dynamically
+    (function() {
+        var link = document.querySelector("link[rel~='icon']");
+        if (!link) {
+            link = document.createElement('link');
+            link.rel = 'icon';
+            document.head.appendChild(link);
+        }
+        link.type = 'image/x-icon';
+        link.href = '/images/favicon.png';
+    })();
+</script>
+
+<style>
+  
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+    margin: 0;
+    padding: 0;
+  }
+
+  .page { padding: 0 !important; }
+
+  /* Advanced Layout */
+  .exam-layout {
+    display: flex;
+    gap: 32px;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 32px 24px 80px 24px;
+    align-items: flex-start;
+  }
+
+  .exam-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .exam-sidebar {
+    width: 320px;
+    flex-shrink: 0;
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-height: calc(100vh - 48px);
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 24px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    padding: 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  /* Palette and Progress */
+  .palette-glass {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-bottom: 8px;
+  }
+  .palette-grid::-webkit-scrollbar { width: 4px; }
+  .palette-grid::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 4px; }
+
+  .q-nav-btn {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--slate-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    padding: 0;
+  }
+  .q-nav-btn:hover { background: rgba(255,255,255,0.1); }
+  .q-nav-btn.answered {
+    background: rgba(16, 185, 129, 0.15);
+    border-color: rgba(16, 185, 129, 0.3);
+    color: #6ee7b7;
+  }
+  .q-nav-btn.active {
+    box-shadow: 0 0 0 2px var(--slate-950), 0 0 0 4px var(--emerald-500);
+    color: #fff;
+  }
+
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.85rem;
+    color: var(--slate-300);
+    font-weight: 600;
+    align-items: center;
+  }
+  .progress-bar-bg {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--emerald-500);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .autosave-indicator {
+    font-size: 0.8rem;
+    color: var(--emerald-400);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .autosave-indicator.visible { opacity: 1; }
+
+  .q-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+  .btn-text-subtle {
+    background: none;
+    border: none;
+    color: var(--slate-400);
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: color 0.2s ease;
+    padding: 8px 12px;
+    margin: -8px -12px;
+    border-radius: 6px;
+  }
+  .btn-text-subtle:hover { color: var(--white); background: rgba(255,255,255,0.05); }
+
+  /* Mobile Bottom Action Bar & Timer */
+  .mobile-bottom-bar { display: none; }
+  .mobile-sticky-timer { display: none; }
+
+  }
+
+  .exam-meta h1 {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .exam-meta .subject-badge {
+    display: inline-block;
+    background: rgba(139, 92, 246, 0.15);
+    color: #c4b5fd;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    padding: 4px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+  }
+
+  .timer-wrapper {
+    text-align: right;
+  }
+
+  .timer-label {
+    font-size: 0.75rem;
+    color: var(--slate-400, #94a3b8);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .timer-value {
+    font-family: 'DM Sans', monospace;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--emerald-400, #34d399);
+    line-height: 40px;
+    font-variant-numeric: tabular-nums;
+    
+    width: 110px;
+    height: 40px;
+    text-align: center;
+    transition: color 0.3s ease;
+    display: inline-block;
+  }
+
+  .timer-value.timer-warning { color: #f59e0b !important; }
+  .timer-value.timer-danger { color: #f43f5e !important; animation: pulse 1s infinite; }
+
+  @keyframes pulse {
+    0% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.8; transform: scale(0.98); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* Question Card */
+  .question-card {
+    margin-bottom: 24px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+  }
+
+  .question-card:hover {
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .q-text {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    margin-bottom: 24px;
+    color: #fff;
+    font-weight: 500;
+    max-width: 800px;
+  }
+
+  .q-number {
+    font-weight: 700;
+    color: var(--emerald-400, #34d399);
+    margin-right: 6px;
+  }
+
+  /* Options Styling */
+  .options-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .option-label:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.15);
+  }
+
+  /* Modern CSS :has() support & JS fallback class for checked state */
+  .option-label:has(input:checked),
+  .option-label.selected {
+    background: rgba(16, 185, 129, 0.08);
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+  
+  .option-label:has(input:checked) .option-text,
+  .option-label.selected .option-text {
+    color: var(--emerald-300, #6ee7b7);
+    font-weight: 600;
+  }
+
+  .option-input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    accent-color: var(--emerald-500, #10b981);
+    cursor: pointer;
+  }
+
+  .option-text {
+    font-size: 0.95rem;
+    color: var(--slate-300, #cbd5e1);
+    line-height: 1.5;
+    transition: color 0.2s ease;
+  }
+
+  .opt-letter {
+    font-weight: 700;
+    opacity: 0.7;
+    margin-right: 6px;
+  }
+
+  /* Fill in the Blank Layout */
+  .fill-blank-input {
+    width: 100%;
+    padding: 16px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    color: #fff;
+    font-size: 1.05rem;
+    font-family: inherit;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+  .fill-blank-input:focus { border-color: var(--emerald-500); background: rgba(255, 255, 255, 0.08); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
+
+  .match-following-display,
+  .match-row,
+  .match-left,
+  .match-select-wrap,
+  .match-select {
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .match-row {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: rgba(255,255,255,0.02);
+    padding: 12px 16px;
+    border-radius: 8px;
+  }
+
+  .match-left {
+    flex: 1 1 auto;
+    font-weight: 500;
+  }
+
+  .match-select-wrap {
+    flex: 0 1 140px;
+  }
+
+  .match-select {
+    width: 100%;
+    padding: 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* Motivational Quote */
+  .exam-motivation {
+    background: rgba(16, 185, 129, 0.08);
+    border-left: 3px solid var(--emerald-500, #10b981);
+    padding: 16px 20px;
+    border-radius: 0 12px 12px 0;
+    color: var(--emerald-300, #6ee7b7);
+    font-style: italic;
+    font-weight: 500;
+    font-size: 0.95rem;
+    letter-spacing: 0.2px;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .btn-submit {
+    background: var(--emerald-500, #10b981);
+    color: #fff;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'DM Sans', sans-serif;
+    box-shadow: 0 8px 24px rgba(16, 185, 129, 0.2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 320px;
+  }
+
+  .btn-submit:hover:not(:disabled) {
+    background: var(--emerald-400, #34d399);
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(16, 185, 129, 0.3);
+  }
+
+  .btn-submit:disabled {
+    background: var(--slate-500, #64748b);
+    cursor: not-allowed;
+    box-shadow: none;
+    transform: none;
+    opacity: 0.8;
+  }
+
+  /* Image Elements */
+  .zoomable-img { cursor: zoom-in; max-width: 100%; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s ease; margin-top: 12px; }
+  .zoomable-img:hover { transform: scale(1.02); border-color: var(--emerald-500); }
+  .q-image-wrapper img { max-height: 250px; display: block; }
+  .opt-image-wrapper { width: 100%; margin-top: 8px; }
+  .opt-img { max-height: 140px; object-fit: contain; background: rgba(0,0,0,0.2); }
+  
+  .lightbox-overlay { position: fixed; inset: 0; z-index: 99999; background: rgba(0,0,0,0.9); display: none; align-items: center; justify-content: center; cursor: zoom-out; opacity: 0; transition: opacity 0.2s; }
+  .lightbox-overlay.active { opacity: 1; }
+  .lightbox-overlay img { max-width: 90%; max-height: 90vh; border-radius: 12px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); transform: scale(0.95); transition: transform 0.2s; }
+  .lightbox-overlay.active img { transform: scale(1); }
+  .lightbox-close { position: absolute; top: 20px; right: 30px; font-size: 40px; color: #fff; cursor: pointer; line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+
+  /* Smooth Custom Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.8);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+    opacity: 1;
+  }
+
+  .modal-content {
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    padding: 40px 32px;
+    transform: scale(0.95);
+    transition: transform 0.3s ease;
+    border-top: 4px solid var(--emerald-500, #10b981);
+  }
+
+  .modal-overlay.active .modal-content {
+    transform: scale(1);
+  }
+
+  .modal-content h3 {
+    margin: 0 0 16px 0;
+    font-size: 1.5rem;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .modal-content p {
+    color: var(--slate-300, #cbd5e1);
+    margin-bottom: 32px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+  }
+
+  .btn-cancel {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    flex: 1;
+  }
+  
+  .btn-cancel:hover { background: rgba(255, 255, 255, 0.1); }
+
+  .btn-confirm {
+    background: var(--emerald-500, #10b981);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    flex: 1;
+  }
+  
+  .btn-confirm:hover { background: var(--emerald-400, #34d399); }
+
+  .spinner {
+    display: none;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .btn-submit.loading .spinner { display: block; }
+  .btn-submit.loading .btn-text { display: none; }
+
+  /* Mobile Optimizations */
+  @media (max-width: 640px) {
+    .mobile-sticky-timer h1 { max-width: 140px; font-size: 0.9rem; }
+    .timer-value { font-size: 1.4rem !important; width: 80px !important; height: 30px !important; line-height: 30px !important; }
+    .q-text { font-size: 1.05rem; margin-bottom: 20px; }
+    .mobile-bottom-bar { padding: 12px 16px; }
+    .btn-submit { padding: 12px 20px; font-size: 0.9rem; }
+  }
+
+  @media (max-width: 1024px) {
+    .exam-layout {
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+      flex-direction: column;
+      padding: 16px 16px calc(170px + env(safe-area-inset-bottom)) 16px;
+    }
+    .exam-main,
+    .question-card,
+    .options-grid,
+    .option-label {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+    }
+    .exam-sidebar { display: none; }
+
+    .mobile-sticky-timer {
+      display: flex;
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      margin: 16px 16px 24px 16px;
+      padding: 14px 20px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mobile-sticky-timer h1 {
+      font-size: 1rem;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .mobile-bottom-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+      z-index: 1000;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+    }
+    .mobile-bottom-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+    .mobile-progress {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      margin-right: 16px;
+    }
+    .mobile-palette-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 10px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-palette-grid::-webkit-scrollbar { display: none; }
+    .mobile-palette-grid .q-nav-btn { flex: 0 0 auto; width: 44px; height: 44px; aspect-ratio: auto; }
+    .premium-glass { padding: 20px; border-radius: 14px; }
+    .option-label { padding: 14px; border-radius: 10px; }
+    .match-row {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+      padding: 12px;
+    }
+    .match-left,
+    .match-select-wrap {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+    .match-select-wrap::before {
+      content: 'Your Answer';
+      display: block;
+      margin-bottom: 6px;
+      color: var(--slate-400);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .match-select {
+      width: 100%;
+    }
+    .modal-actions { flex-direction: column; }
+  }
+
+  /* Monitoring Awareness Banner */
+  .monitoring-banner {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: rgba(15, 23, 42, 0.9);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    padding: 12px 24px;
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 10000;
+    opacity: 0;
+    pointer-events: none; /* Prevents blocking clicks on elements beneath it */
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .monitoring-banner.visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .monitoring-dot {
+    width: 8px;
+    height: 8px;
+    background-color: var(--emerald-400, #34d399);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--emerald-400, #34d399);
+    animation: pulse-dot 1.5s infinite ease-in-out;
+    flex-shrink: 0;
+  }
+  @keyframes pulse-dot {
+    0% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+    70% { transform: scale(1.1); opacity: 1; box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); }
+    100% { transform: scale(0.95); opacity: 0.8; box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+  }
+  .monitoring-banner span { color: var(--slate-200, #e2e8f0); font-size: 0.95rem; font-weight: 500; white-space: nowrap; }
+  @media (max-width: 1024px) {
+    .monitoring-banner { top: 90px; width: 90%; max-width: 360px; padding: 12px 20px; }
+    .monitoring-banner span { white-space: normal; font-size: 0.85rem; line-height: 1.4; }
+  }
+</style>
+
+<main class="page">
+  <!-- Monitoring Awareness Banner -->
+  <div id="monitoringBanner" class="monitoring-banner">
+    <div class="monitoring-dot"></div>
+    <span id="monitoringMessage">Exam activity monitoring is enabled.</span>
+  </div>
+
+  <!-- Mobile Sticky Timer -->
+  <div class="mobile-sticky-timer">
+    <div class="exam-meta">
+      <h1><%= test.title %></h1>
+    </div>
+    <div class="timer-wrapper">
+      <strong class="timer-value" data-expires-at="<%= expiresAt %>">--:--</strong>
+    </div>
+  </div>
+
+  <div class="exam-layout">
+    <div class="exam-main">
+
+    <div class="exam-motivation">
+      <% 
+        const quotes = [
+          "You can cheat an online test, but you cannot cheat your future job interview.",
+          "Focus on learning, not shortcuts.",
+          "Your future is built one test at a time.",
+          "Discipline beats last-minute cheating.",
+          "Small honest efforts create big success.",
+          "Stay calm and trust your preparation.",
+          "Confidence comes from hard work.",
+          "Success feels better when earned honestly.",
+          "Consistency is more powerful than luck."
+        ];
+      %>
+      "<%= quotes[Math.floor(Math.random() * quotes.length)] %>"
+    </div>
+
+    <form action="<%= typeof submitUrl !== 'undefined' ? submitUrl : '/student/submit-test/' + test.id %>" method="post" data-exam-form id="examForm" data-total-questions="<%= questions.length %>" data-storage-key="exam_draft_<%= result.id %>">
+      <input type="hidden" name="result_id" value="<%= result.id %>">
+      <input type="hidden" name="warnings" value="0">
+
+      <% questions.forEach((question, index) => { %>
+        <div class="premium-glass question-card" id="q-<%= index %>" data-index="<%= index %>">
+          <div class="q-text">
+            <span class="q-number">Q<%= index + 1 %>.</span> <%= question.question || (question.dataValues && question.dataValues.question) || '' %>
+            <% const qImg = question.image_url || (question.dataValues && question.dataValues.image_url); %>
+            <% if (qImg) { %>
+              <div class="q-image-wrapper">
+                <img src="<%- qImg %>" class="zoomable-img" onclick="openImageLightbox(this.src, event)">
+              </div>
+            <% } %>
+          </div>
+          <div class="options-grid">
+            <% const qType = question.question_type || (question.dataValues && question.dataValues.question_type) || 'mcq'; %>
+            <% if (qType === 'fill_blank') { %>
+              <div class="fill-blank-wrapper">
+                <input type="text" data-qindex="<%= index %>" name="answers_<%= question.id %>" class="fill-blank-input" placeholder="Type your answer here..." autocomplete="off">
+              </div>
+            <% } else if (qType === 'numerical') { %>
+              <div class="fill-blank-wrapper" style="display: flex; align-items: center; gap: 12px; margin-top: 8px;">
+                <input type="number" step="any" inputmode="numeric" data-qindex="<%= index %>" name="answers_<%= question.id %>" class="fill-blank-input numerical-input" placeholder="Enter numeric answer" autocomplete="off" style="max-width: 250px;">
+                <% if (question.numerical_unit || (question.dataValues && question.dataValues.numerical_unit)) { %>
+                  <span style="font-weight: 600; color: var(--slate-300); font-size: 1.1rem;"><%= question.numerical_unit || question.dataValues.numerical_unit %></span>
+                <% } %>
+              </div>
+            <% } else if (qType === 'assertion_reason') { %>
+              <div class="assertion-reason-display" style="margin-bottom: 24px; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 12px; border-left: 4px solid var(--emerald-500);">
+                <div style="margin-bottom: 12px; font-size: 1.05rem; line-height: 1.5;"><strong style="color: var(--emerald-400);">Assertion (A):</strong> <%= question.assertion_text || (question.dataValues && question.dataValues.assertion_text) %></div>
+                <div style="font-size: 1.05rem; line-height: 1.5;"><strong style="color: var(--emerald-400);">Reason (R):</strong> <%= question.reason_text || (question.dataValues && question.dataValues.reason_text) %></div>
+              </div>
+              <% [
+                {val: 'A', text: 'Both Assertion and Reason are true and Reason is the correct explanation'},
+                {val: 'B', text: 'Both Assertion and Reason are true but Reason is not the correct explanation'},
+                {val: 'C', text: 'Assertion is true but Reason is false'},
+                {val: 'D', text: 'Assertion is false but Reason is true'}
+              ].forEach(opt => { %>
+                <label class="option-label" for="answer-<%= question.id %>-<%= opt.val %>">
+                  <input class="option-input" data-qindex="<%= index %>" id="answer-<%= question.id %>-<%= opt.val %>" type="radio" name="answers_<%= question.id %>" value="<%= opt.val %>">
+                  <span class="option-text" style="display: flex; flex-direction: column;">
+                    <div><span class="opt-letter"><%= opt.val %>.</span> <%= opt.text %></div>
+                  </span>
+                </label>
+              <% }) %>
+            <% } else if (qType === 'match_following') { 
+                let leftItems = [], rightItems = [];
+                try { leftItems = JSON.parse(question.match_left_json || '[]'); } catch(e){}
+                try { rightItems = JSON.parse(question.match_right_json || '[]'); } catch(e){}
+            %>
+              <div class="match-following-display">
+                <h4 style="margin-top: 0; margin-bottom: 16px; color: var(--emerald-400);">
+                  Column A
+                </h4>
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <% leftItems.forEach((lItem, lIdx) => { %>
+                    <div class="match-row">
+                      <div class="match-left"><span style="color: var(--emerald-400); margin-right: 8px;"><%= lIdx + 1 %>.</span> <%= lItem %></div>
+                      <div class="match-select-wrap">
+                         <select
+                          class="match-select"
+                          data-qindex="<%= index %>"
+                          data-idx="<%= lIdx %>"
+                        >
+                          <option value="">
+                            Select Match
+                          </option>
+                          <% rightItems.forEach((rItem, rIdx) => { %>
+                            <option value="<%= String.fromCharCode(65 + rIdx) %>">
+                              <%= lIdx + 1 %> → <%= String.fromCharCode(65 + rIdx) %>
+                            </option>
+                          <% }) %>
+                        </select>
+                      </div>
+                    </div>
+                  <% }) %>
+                </div>
+                <div style="margin-top: 28px;">
+                  <h4 style="margin-bottom: 16px; color: var(--emerald-400);">
+                    Column B
+                  </h4>
+                  <% rightItems.forEach((rItem, rIdx) => { %>
+                    <div style="
+                      margin-bottom: 12px;
+                      background: rgba(255,255,255,0.03);
+                      padding: 14px 18px;
+                      border-radius: 10px;
+                      font-weight: 500;
+                    ">
+                      <span style="
+                        color: var(--emerald-400);
+                        margin-right: 10px;
+                      ">
+                        <%= String.fromCharCode(65 + rIdx) %>.
+                      </span>
+                      <%= rItem %>
+                    </div>
+                  <% }) %>
+                </div>
+                <input type="hidden" name="answers_<%= question.id %>" class="match-hidden-input" id="match-hidden-<%= index %>">
+              </div>
+            <% } else if (qType === 'true_false') { %>
+              <% ['TRUE', 'FALSE'].forEach(opt => { %>
+                <label class="option-label" for="answer-<%= question.id %>-<%= opt %>">
+                  <input class="option-input" data-qindex="<%= index %>" id="answer-<%= question.id %>-<%= opt %>" type="radio" name="answers_<%= question.id %>" value="<%= opt %>">
+                  <span class="option-text" style="display: flex; flex-direction: column;">
+                    <div><span class="opt-letter"><%= opt.charAt(0) %>.</span> <%= opt.charAt(0) + opt.slice(1).toLowerCase() %></div>
+                  </span>
+                </label>
+              <% }) %>
+            <% } else { %>
+              <% ['a', 'b', 'c', 'd'].forEach(opt => { 
+                   const optVal = question['option_' + opt] || (question.dataValues && question.dataValues['option_' + opt]) || '';
+                   const imgVal = question['option_' + opt + '_image_url'] || (question.dataValues && question.dataValues['option_' + opt + '_image_url']) || '';
+              %>
+                <% if (optVal || imgVal) { %>
+                  <label class="option-label" for="answer-<%= question.id %>-<%= opt.toUpperCase() %>">
+                    <input class="option-input" data-qindex="<%= index %>" id="answer-<%= question.id %>-<%= opt.toUpperCase() %>" type="radio" name="answers_<%= question.id %>" value="<%= opt.toUpperCase() %>">
+                    <span class="option-text" style="display: flex; flex-direction: column;">
+                      <div><span class="opt-letter"><%= opt.toUpperCase() %>.</span> <%= optVal %></div>
+                      <% if (imgVal) { %>
+                        <div class="opt-image-wrapper">
+                          <img src="<%- imgVal %>" class="zoomable-img opt-img" onclick="openImageLightbox(this.src, event)">
+                        </div>
+                      <% } %>
+                    </span>
+                  </label>
+                <% } %>
+              <% }) %>
+            <% } %>
+          </div>
+          <div class="q-actions">
+            <button type="button" class="btn-text-subtle" onclick="clearAnswer(<%= index %>, 'answers_<%= question.id %>')">Clear Answer</button>
+            <% if (index < questions.length - 1) { %>
+              <button type="button" class="btn-text-subtle" onclick="scrollToNext(<%= index %>)" style="color: var(--emerald-400);">Next Question &darr;</button>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </form>
+    </div>
+
+    <div class="exam-sidebar">
+      <div class="premium-glass">
+        <div class="exam-meta" style="margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 16px;">
+          <span class="subject-badge"><%= test.subject %></span>
+          <h1 style="font-size: 1.1rem; margin-top: 8px;"><%= test.title %></h1>
+        </div>
+        <div class="timer-wrapper" style="text-align: center;">
+          <div class="timer-label">Time Left</div>
+          <strong class="timer-value" data-expires-at="<%= expiresAt %>">--:--</strong>
+        </div>
+      </div>
+
+      <div class="premium-glass palette-glass" style="flex: 1; min-height: 0; padding: 20px;">
+        <div class="progress-wrap">
+          <div class="progress-text">
+            <span>Progress</span>
+            <span><span id="answeredCount">0</span> / <%= questions.length %></span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progressBar"></div>
+          </div>
+        </div>
+        
+        <div class="palette-grid">
+          <% questions.forEach((q, i) => { %>
+            <button type="button" class="q-nav-btn" data-target="q-<%= i %>"><%= i + 1 %></button>
+          <% }) %>
+        </div>
+
+        <div style="margin-top: auto; padding-top: 24px;">
+          <button type="button" class="btn-submit" onclick="triggerModal()" style="width: 100%; max-width: none;">
+            <span class="spinner"></span>
+            <span class="btn-text">Submit Exam</span>
+          </button>
+          <div class="autosave-indicator" id="autosaveInd">
+             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+             Saved automatically
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Bottom Action Bar -->
+  <div class="mobile-bottom-bar">
+    <div class="mobile-bottom-header">
+      <div class="mobile-progress">
+        <div class="progress-text">
+          <span><span id="mobileAnsweredCount">0</span>/<%= questions.length %> Answered</span>
+          <span class="autosave-indicator" id="mobileAutosaveInd" style="margin:0; font-size: 0.75rem;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg> Saved</span>
+        </div>
+        <div class="progress-bar-bg" style="margin-top: 6px;">
+          <div class="progress-bar-fill" id="mobileProgressBar"></div>
+        </div>
+      </div>
+      <button type="button" class="btn-submit" onclick="triggerModal()" style="padding: 10px 20px; font-size: 0.9rem; width: auto; max-width: none; margin: 0; box-shadow: none;">Submit</button>
+    </div>
+    <div class="mobile-palette-grid">
+      <% questions.forEach((q, i) => { %>
+        <button type="button" class="q-nav-btn" data-target="q-<%= i %>"><%= i + 1 %></button>
+      <% }) %>
+    </div>
+  </div>
+</main>
+
+<!-- Smooth Custom Confirmation Modal -->
+<div id="submitModal" class="modal-overlay">
+  <div class="premium-glass modal-content">
+    <h3>Submit Exam?</h3>
+    <p>Are you sure you want to submit? Once submitted, you cannot change your answers.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="cancelSubmitBtn">Review Answers</button>
+      <button type="button" class="btn-confirm" id="confirmSubmitBtn">Yes, Submit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cheating Warning Modal -->
+<div id="warningModal" class="modal-overlay">
+  <div class="premium-glass modal-content" style="border-top-color: #f43f5e;">
+    <div style="font-size: 3rem; margin-bottom: 12px;">⚠️</div>
+    <h3 style="color: #f43f5e; margin-bottom: 8px;">Suspicious Activity Detected</h3>
+    <p>Please do not switch tabs, minimize the browser, or leave the exam window. Doing so is considered a violation of exam rules.</p>
+    
+    <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.2); padding: 16px; border-radius: 12px; margin-bottom: 24px;">
+      <div style="color: #fda4af; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; font-weight: 700;">Warning Level</div>
+      <div style="font-size: 1.8rem; font-weight: 700; color: #f43f5e; font-family: 'DM Sans', sans-serif;">
+        <span id="warningCountDisplay">1</span> <span style="font-size: 1rem; color: var(--slate-400);">/ 3</span>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" id="warningAcknowledgeBtn" class="btn-confirm" style="background: #f43f5e; width: 100%;" onclick="closeWarningModal()">I Understand & Will Not Repeat</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen Image Lightbox -->
+<div id="imageLightbox" class="lightbox-overlay" onclick="closeImageLightbox()">
+  <span class="lightbox-close">&times;</span>
+  <img id="lightboxImg" src="" alt="Zoomed Exam Image">
+</div>
+
+<script>
+  // State Recovery & Global Handlers
+  window.isSubmitting = false;
+
+  window.openImageLightbox = function(src, e) {
+    if(e) { e.preventDefault(); e.stopPropagation(); }
+    const lb = document.getElementById('imageLightbox');
+    document.getElementById('lightboxImg').src = src;
+    lb.style.display = 'flex';
+    setTimeout(() => lb.classList.add('active'), 10);
+  };
+  window.closeImageLightbox = function() {
+    const lb = document.getElementById('imageLightbox');
+    lb.classList.remove('active');
+    setTimeout(() => { lb.style.display = 'none'; document.getElementById('lightboxImg').src = ''; }, 200);
+  };
+
+  window.updateProgress = function() {
+      const form = document.getElementById('examForm');
+      if (!form) return;
+      const totalQuestions = parseInt(form.getAttribute('data-total-questions') || 1, 10);
+      const answeredRadios = document.querySelectorAll('.option-input:checked').length;
+      const answeredTexts = Array.from(document.querySelectorAll('.fill-blank-input, .match-hidden-input')).filter(i => {
+          if (i.classList.contains('match-hidden-input')) {
+              try { const obj = JSON.parse(i.value || '{}'); return Object.values(obj).filter(v => v).length === 4; } catch(e) { return false; }
+          }
+          return i.value.trim().length > 0;
+      }).length;
+      
+      const answered = answeredRadios + answeredTexts;
+      const pct = (answered / totalQuestions) * 100;
+      
+      const pBar = document.getElementById('progressBar');
+      const mBar = document.getElementById('mobileProgressBar');
+      const aCount = document.getElementById('answeredCount');
+      const mCount = document.getElementById('mobileAnsweredCount');
+      
+      if (pBar) pBar.style.width = pct + '%';
+      if (mBar) mBar.style.width = pct + '%';
+      if (aCount) aCount.textContent = answered;
+      if (mCount) mCount.textContent = answered;
+  };
+
+  window.triggerAutosave = function() {
+      const form = document.getElementById('examForm');
+      if (!form) return;
+      const storageKey = form.getAttribute('data-storage-key');
+      if (!storageKey) return;
+      
+      const currentAnswers = {};
+      document.querySelectorAll('.option-input:checked, .fill-blank-input, .match-hidden-input').forEach(input => {
+        if (input.classList.contains('fill-blank-input') || input.classList.contains('match-hidden-input')) {
+          if (input.value.trim().length > 0) currentAnswers[input.name] = input.value;
+        } else {
+          currentAnswers[input.name] = input.value;
+        }
+      });
+      
+      try { localStorage.setItem(storageKey, JSON.stringify(currentAnswers)); } 
+      catch (e) { console.warn('Autosave failed', e); }
+      
+      document.querySelectorAll('.autosave-indicator').forEach(ind => ind.classList.add('visible'));
+      
+      clearTimeout(window.saveTimeout);
+      window.saveTimeout = setTimeout(() => {
+        document.querySelectorAll('.autosave-indicator').forEach(ind => ind.classList.remove('visible'));
+      }, 2000);
+  };
+
+  window.scrollToNext = function(currentIndex) {
+      const targetEl = document.getElementById(`q-${currentIndex + 1}`);
+      if (targetEl) {
+          const offset = window.innerWidth <= 1024 ? 140 : 100;
+          const targetPosition = targetEl.getBoundingClientRect().top + window.scrollY - offset;
+          window.scrollTo({ top: targetPosition, behavior: 'smooth' });
+      }
+  };
+
+  window.clearAnswer = function(qIndex, groupName) {
+      const inputs = document.querySelectorAll(`input[name="${groupName}"]`);
+      let changed = false;
+      inputs.forEach(inp => {
+          if (inp.checked) {
+              inp.checked = false;
+              changed = true;
+          }
+          if (inp.type === 'text' || inp.type === 'hidden') {
+              if (inp.value) { inp.value = ''; changed = true; }
+          } else {
+              const label = inp.closest('.option-label');
+              if (label) label.classList.remove('selected');
+          }
+          
+          if (inp.classList.contains('match-hidden-input')) {
+              const container = inp.closest('.match-following-display');
+              if (container) {
+                  container.querySelectorAll('.match-select').forEach(sel => { sel.value = ''; });
+              }
+          }
+      });
+      
+      document.querySelectorAll(`.q-nav-btn[data-target="q-${qIndex}"]`).forEach(btn => btn.classList.remove('answered'));
+      
+      if (changed) inputs[0]?.dispatchEvent(new Event('change', { bubbles: true }));
+      
+      window.updateProgress();
+      window.triggerAutosave();
+  };
+
+  window.triggerModal = function() {
+      if (!window.isSubmitting) document.getElementById('submitModal').classList.add('active');
+  };
+
+  window.closeModal = function() {
+      document.getElementById('submitModal').classList.remove('active');
+  };
+
+  window.confirmSubmit = function() {
+      window.isSubmitting = true;
+      window.closeModal();
+      
+      document.querySelectorAll('.btn-submit').forEach(btn => {
+          btn.classList.add('loading');
+          btn.disabled = true;
+      });
+      
+      const form = document.getElementById('examForm');
+      try {
+          const storageKey = form.getAttribute('data-storage-key');
+          localStorage.removeItem(storageKey);
+          localStorage.removeItem(storageKey + '_warnings');
+      } catch (e) {}
+
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else {
+          form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          form.submit();
+      }
+  };
+
+  window.closeWarningModal = function() {
+    const warningsInput = document.querySelector('input[name="warnings"]');
+    if (warningsInput && parseInt(warningsInput.value, 10) >= 3) return; // Lock if terminated
+    const modal = document.getElementById('warningModal');
+    if (modal) {
+      modal.classList.remove('active');
+      setTimeout(() => modal.style.display = 'none', 300);
+    }
+  };
+
+  // Setup DOM Interactions
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.getElementById('examForm');
+    if (!form) return;
+    
+    const storageKey = form.getAttribute('data-storage-key');
+    let draft = {};
+    try { draft = JSON.parse(localStorage.getItem(storageKey) || '{}'); } catch(e) {}
+
+    // Anti-Cheating: Tab Switch Detection
+    let warningCount = 0;
+    const maxWarnings = 3;
+    const warningsInput = document.querySelector('input[name="warnings"]');
+    const warningStorageKey = storageKey ? storageKey + '_warnings' : null;
+    
+    if (warningStorageKey) {
+      try {
+        warningCount = parseInt(localStorage.getItem(warningStorageKey) || '0', 10);
+        if (warningsInput) warningsInput.value = warningCount;
+      } catch(e) {}
+    }
+
+    function handleVisibilityChange() {
+      if (document.hidden && !window.isSubmitting) {
+        warningCount++;
+        if (warningsInput) warningsInput.value = warningCount;
+        if (warningStorageKey) {
+          try { localStorage.setItem(warningStorageKey, warningCount); } catch(e) {}
+        }
+        
+        const warningDisplay = document.getElementById('warningCountDisplay');
+        if (warningDisplay) warningDisplay.textContent = warningCount;
+        
+        const modal = document.getElementById('warningModal');
+        if (modal) {
+          modal.style.display = 'flex';
+          document.activeElement.blur(); // Remove focus to prevent accidental inputs
+          setTimeout(() => modal.classList.add('active'), 10);
+        }
+
+        if (warningCount >= maxWarnings) {
+          const title = modal.querySelector('h3');
+          const desc = modal.querySelector('p');
+          const btn = document.getElementById('warningAcknowledgeBtn');
+          
+          if (title) title.textContent = 'Exam Terminated';
+          if (desc) desc.textContent = 'You have exceeded the maximum allowed warnings for switching tabs or leaving the window. Your exam is being automatically submitted.';
+          if (btn) btn.style.display = 'none';
+          
+          window.isSubmitting = true;
+          setTimeout(() => {
+            window.confirmSubmit();
+          }, 3000);
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    document.querySelectorAll('.q-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetEl = document.getElementById(btn.getAttribute('data-target'));
+            if (targetEl) {
+                const offset = window.innerWidth <= 1024 ? 140 : 100;
+                window.scrollTo({ top: targetEl.getBoundingClientRect().top + window.scrollY - offset, behavior: 'smooth' });
+            }
+        });
+    });
+
+    document.querySelectorAll('.option-input, .fill-blank-input, .match-hidden-input').forEach(input => {
+        if (input.classList.contains('match-hidden-input')) {
+            if (draft[input.name]) {
+                input.value = draft[input.name];
+                try {
+                    const obj = JSON.parse(input.value);
+                    const qIndex = input.id.split('-').pop();
+                    const container = input.closest('.match-following-display');
+                    if (container) {
+                        let allAnswered = true;
+                        container.querySelectorAll('.match-select').forEach(sel => {
+                            const idx = sel.getAttribute('data-idx');
+                            if (obj[idx]) sel.value = obj[idx];
+                            if (!sel.value) allAnswered = false;
+                        });
+                        document.querySelectorAll(`.q-nav-btn[data-target="q-${qIndex}"]`).forEach(btn => {
+                            if (allAnswered && Object.keys(obj).length === 4) btn.classList.add('answered');
+                        });
+                    }
+                } catch(e) {}
+            }
+        } else if (input.classList.contains('fill-blank-input')) {
+            if (draft[input.name]) {
+                input.value = draft[input.name];
+                document.querySelectorAll(`.q-nav-btn[data-target="q-${input.getAttribute('data-qindex')}"]`).forEach(btn => btn.classList.add('answered'));
+            }
+            input.addEventListener('input', function() {
+                document.querySelectorAll(`.q-nav-btn[data-target="q-${this.getAttribute('data-qindex')}"]`).forEach(btn => {
+                    if (this.value.trim().length > 0) btn.classList.add('answered');
+                    else btn.classList.remove('answered');
+                });
+                window.updateProgress();
+                window.triggerAutosave();
+            });
+        } else {
+            if (draft[input.name] === input.value) {
+                input.checked = true;
+                const label = input.closest('.option-label');
+                if (label) label.classList.add('selected');
+                document.querySelectorAll(`.q-nav-btn[data-target="q-${input.getAttribute('data-qindex')}"]`).forEach(btn => btn.classList.add('answered'));
+            }
+            input.addEventListener('change', function() {
+                const groupName = this.getAttribute('name');
+                document.querySelectorAll(`input[name="${groupName}"]`).forEach(inp => {
+                    const label = inp.closest('.option-label');
+                    if (label) label.classList.remove('selected');
+                });
+                if (this.checked) {
+                    const label = this.closest('.option-label');
+                    if (label) label.classList.add('selected');
+                    document.querySelectorAll(`.q-nav-btn[data-target="q-${this.getAttribute('data-qindex')}"]`).forEach(btn => btn.classList.add('answered'));
+                }
+                window.updateProgress();
+                window.triggerAutosave();
+            });
+        }
+    });
+
+    // Monitoring Awareness System
+    const monitoringWarnings = [
+      "Exam activity monitoring is enabled.",
+      "Tab switching activity may be reviewed.",
+      "Suspicious actions can be flagged automatically.",
+      "Please stay focused during the test.",
+      "Frequent tab changes may be recorded.",
+      "Maintain exam integrity throughout the session.",
+      "Unusual activity patterns may be reviewed.",
+      "Focus mode is active for this test."
+    ];
+
+    const banner = document.getElementById('monitoringBanner');
+    const msgEl = document.getElementById('monitoringMessage');
+
+    if (banner && msgEl) {
+      function showMonitoringBanner() {
+        if (window.isSubmitting) return;
+        const randomMsg = monitoringWarnings[Math.floor(Math.random() * monitoringWarnings.length)];
+        msgEl.textContent = randomMsg;
+        banner.classList.add('visible');
+        setTimeout(() => banner.classList.remove('visible'), 5500);
+        const nextDelay = Math.floor(Math.random() * (45000 - 30000 + 1) + 30000);
+        setTimeout(showMonitoringBanner, nextDelay);
+      }
+      setTimeout(showMonitoringBanner, 15000);
+    }
+    
+    document.querySelectorAll('.match-select').forEach(select => {
+
+        select.addEventListener('change', function () {
+
+            const qIndex = this.dataset.qindex;
+
+            const hiddenInput = document.getElementById(`match-hidden-${qIndex}`);
+
+            const container = this.closest('.match-following-display');
+
+            let answers = {};
+
+            let allAnswered = true;
+
+            container.querySelectorAll('.match-select').forEach(sel => {
+
+                const idx = sel.dataset.idx;
+
+                answers[idx] = sel.value || "";
+
+                if (!sel.value) {
+                    allAnswered = false;
+                }
+
+            });
+
+            hiddenInput.value = JSON.stringify(answers);
+
+            document.querySelectorAll(`.q-nav-btn[data-target="q-${qIndex}"]`).forEach(btn => {
+                if (allAnswered) {
+                    btn.classList.add('answered');
+                } else {
+                    btn.classList.remove('answered');
+                }
+            });
+
+            window.updateProgress();
+            window.triggerAutosave();
+
+        });
+
+    });
+    
+    window.updateProgress();
+
+    let currentFocusedQ = 0;
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                currentFocusedQ = parseInt(entry.target.getAttribute('data-index'));
+                document.querySelectorAll('.q-nav-btn').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll(`.q-nav-btn[data-target="q-${currentFocusedQ}"]`).forEach(btn => {
+                    btn.classList.add('active');
+                    if (btn.closest('.mobile-palette-grid')) {
+                        const container = btn.closest('.mobile-palette-grid');
+                        const scrollLeft = btn.offsetLeft - (container.offsetWidth / 2) + (btn.offsetWidth / 2);
+                        container.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+                    }
+                });
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    document.querySelectorAll('.question-card').forEach(card => observer.observe(card));
+
+    document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        
+        const keyMap = { 'a': 'A', 'b': 'B', 'c': 'C', 'd': 'D', 't': 'TRUE', 'f': 'FALSE' };
+        if (keyMap[e.key.toLowerCase()]) {
+            const qCard = document.getElementById(`q-${currentFocusedQ}`);
+            if (qCard) {
+                const optInput = qCard.querySelector(`input[value="${keyMap[e.key.toLowerCase()]}"]`);
+                if (optInput && !optInput.checked) {
+                    optInput.checked = true;
+                    optInput.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }
+        }
+    });
+
+    form.addEventListener('submit', function(e) {
+        if (window.isSubmitting) return; 
+        e.preventDefault();
+        window.triggerModal();
+    });
+
+    const cancelBtn = document.getElementById('cancelSubmitBtn');
+    if (cancelBtn) cancelBtn.addEventListener('click', window.closeModal);
+
+    const confirmBtn = document.getElementById('confirmSubmitBtn');
+    if (confirmBtn) confirmBtn.addEventListener('click', window.confirmSubmit);
+  });
+  
+  // Advanced Timer override for syncing multi-DOM timer locations
+  document.addEventListener('DOMContentLoaded', () => {
+    const expiresAt = new Date('<%= expiresAt %>').getTime();
+    const timerEls = document.querySelectorAll('.timer-value');
+    const form = document.getElementById('examForm');
+    
+    function updateTimers() {
+      const now = new Date().getTime();
+      const distance = expiresAt - now;
+      if (distance <= 0) {
+        timerEls.forEach(el => { el.textContent = "00:00"; el.classList.add('timer-danger'); });
+        clearInterval(window.masterTimer);
+        
+        try { 
+          const key = form.getAttribute('data-storage-key');
+          localStorage.removeItem(key); 
+          localStorage.removeItem(key + '_warnings'); 
+        } catch(e) {}
+        
+        document.querySelectorAll('.btn-submit').forEach(btn => { btn.classList.add('loading'); btn.disabled = true; });
+        if (typeof window.closeModal === 'function') window.closeModal();
+        
+        window.isSubmitting = true;
+        if (typeof form.requestSubmit === 'function') form.requestSubmit();
+        else {
+            form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            form.submit();
+        }
+        return;
+      }
+      const m = Math.floor(distance / (1000 * 60));
+      const s = Math.floor((distance % (1000 * 60)) / 1000);
+      const formatted = (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      timerEls.forEach(el => {
+          if (el.textContent !== formatted) {
+              el.textContent = formatted;
+          }
+          if (distance < 60000) { el.classList.add('timer-danger'); el.classList.remove('timer-warning'); }
+          else if (distance < 300000) { el.classList.add('timer-warning'); }
+      });
+    }
+    window.masterTimer = setInterval(updateTimers, 1000);
+    updateTimers();
+  });
+</script>
+</body>
+</html>

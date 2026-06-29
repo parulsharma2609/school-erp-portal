@@ -1,0 +1,152 @@
+<%- include('../../partials/head', { title }) %>
+<%- include('../../partials/nav') %>
+
+<style>
+    .progression-container { max-width: 800px; margin: 40px auto; padding: 0 20px; }
+    .status-card { background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 40px 30px; text-align: center; box-shadow: 0 10px 40px rgba(0,0,0,0.3); margin-bottom: 30px; }
+    .status-icon { font-size: 5rem; margin-bottom: 16px; line-height: 1; }
+    .status-title { font-family: 'DM Serif Display', serif; font-size: 2.5rem; margin: 0 0 12px 0; color: #fff; }
+    .status-msg { color: var(--slate-300); font-size: 1.1rem; max-width: 500px; margin: 0 auto 30px auto; line-height: 1.5; }
+    
+    .stats-row { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; }
+    .stat-box { background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 20px; min-width: 140px; display: flex; flex-direction: column; gap: 6px; }
+    .stat-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 700; color: var(--slate-400); }
+    .stat-val { font-size: 2rem; font-weight: 700; color: #fff; font-family: 'DM Serif Display', serif; }
+    .stat-val.success { color: var(--emerald-400); }
+    .stat-val.danger { color: #f43f5e; }
+
+    .action-row { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .btn-action { padding: 14px 32px; border-radius: 12px; font-size: 1.05rem; font-weight: 600; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; }
+    .btn-primary { background: var(--emerald-500); color: #fff; }
+    .btn-primary:hover { background: var(--emerald-400); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2); }
+    .btn-secondary { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+
+    .review-section { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; padding: 30px; }
+    .review-item { display: flex; align-items: flex-start; gap: 16px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    .review-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .r-icon { font-size: 1.5rem; flex-shrink: 0; margin-top: -2px; }
+    .r-text { flex: 1; font-size: 1rem; color: #e2e8f0; line-height: 1.5; }
+    .r-ans { font-size: 0.9rem; color: var(--slate-400); margin-top: 6px; }
+    .correct-ans { color: var(--emerald-400); font-weight: 600; }
+    .wrong-ans { color: #f43f5e; text-decoration: line-through; margin-right: 8px; }
+
+    @media (max-width: 768px) {
+        .stats-row { flex-direction: column; gap: 12px; }
+        .stat-box { min-width: 100%; }
+        .action-row { flex-direction: column; gap: 12px; }
+        .btn-action { width: 100%; text-align: center; }
+        .progression-container { padding: 0 15px; margin-top: 20px; }
+    }
+</style>
+
+<main class="page">
+    <div class="progression-container">
+        <% 
+            const percentage = result.total_questions > 0 ? Math.round((result.score / result.total_questions) * 100) : 0;
+            const isPassed = percentage >= mapping.passing_marks;
+            const answers = result.answers_json || {}; 
+        %>
+
+        <div class="status-card" style="border-top: 4px solid <%= isPassed ? 'var(--emerald-500)' : '#f43f5e' %>;">
+            <div class="status-icon"><%= isPassed ? '🎉' : '💡' %></div>
+            <h1 class="status-title"><%= isPassed ? 'Chapter Completed!' : 'Keep Practicing!' %></h1>
+            <p class="status-msg">
+                <%= isPassed 
+                    ? "Great job! You have successfully mastered this chapter's materials and passed the quiz." 
+                    : "You didn't meet the passing criteria this time. Review the materials and try again to unlock the next chapter." %>
+            </p>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <span class="stat-label">Your Score</span>
+                    <span class="stat-val <%= isPassed ? 'success' : 'danger' %>"><%= percentage %>%</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Target Score</span>
+                    <span class="stat-val" style="color: var(--slate-300);"><%= mapping.passing_marks %>%</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Questions</span>
+                    <span class="stat-val" style="color: var(--slate-300);"><%= result.score %> / <%= result.total_questions %></span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Attempt</span>
+                    <span class="stat-val" style="color: var(--slate-300);"><%= result.attempt_number %></span>
+                </div>
+            </div>
+
+            <div class="action-row">
+                <% if (isPassed && nextChapterId) { %>
+                    <a href="/student/learning/chapter/<%= nextChapterId %>" class="btn-action btn-primary">Start Next Chapter &rarr;</a>
+                <% } else if (isPassed) { %>
+                    <a href="/student/learning/subject/<%= mapping.LearningChapter.subject_id %>" class="btn-action btn-primary">Return to Subject</a>
+                <% } else if (!isPassed && mapping.allow_retry && ((mapping.Test?.max_attempts || 0) === 0 || result.attempt_number < (mapping.Test?.max_attempts || 0))) { %>
+                    <a href="/student/learning/quiz/<%= chapterId %>" class="btn-action btn-primary">Retry Quiz</a>
+                <% } else if (!isPassed) { %>
+                    <span class="btn-action btn-secondary" style="opacity: 0.5; cursor: not-allowed;">No Retries Left</span>
+                <% } %>
+                
+                <a href="/student/learning/chapter/<%= chapterId %>" class="btn-action btn-secondary">Review Materials</a>
+            </div>
+        </div>
+
+        <div class="review-section">
+            <h3 style="margin: 0 0 24px 0; color: #fff;">Quick Review</h3>
+            <% test.Questions.forEach((q, idx) => { 
+                const rawSubmitted = String(answers[q.id] || '').trim();
+                const submitted = rawSubmitted.replace(/\s+/g, ' ').toUpperCase();
+                let isCorrect = false;
+                
+                if (q.question_type === 'fill_blank') {
+                  const correctAnswers = String(q.correct_answer || '').split(',').map(ans => ans.replace(/\s+/g, ' ').trim().toUpperCase());
+                  isCorrect = correctAnswers.includes(submitted);
+                } else if (q.question_type === 'numerical') {
+                  const studentVal = parseFloat(submitted);
+                  const correctVal = parseFloat(q.correct_answer);
+                  if (!isNaN(studentVal) && !isNaN(correctVal)) {
+                    const tolerance = parseFloat(q.numerical_tolerance) || 0;
+                    isCorrect = Math.abs(studentVal - correctVal) <= tolerance + 1e-9;
+                  }
+                } else if (q.question_type === 'match_following') {
+                  try {
+                    const studentMap = JSON.parse(submitted || '{}');
+                    const correctMap = JSON.parse(String(q.correct_answer || '{}').toUpperCase());
+                    isCorrect = true;
+                    for (let i = 0; i < 4; i++) {
+                      if (studentMap[i] !== correctMap[i]) { isCorrect = false; break; }
+                    }
+                    if (Object.keys(studentMap).length !== 4) isCorrect = false;
+                  } catch(e) { isCorrect = false; }
+                } else {
+                  isCorrect = submitted === String(q.correct_answer || '').replace(/\s+/g, ' ').trim().toUpperCase();
+                }
+                
+                const isUnanswered = !submitted || submitted === '-';
+            %>
+                <div class="review-item">
+                    <div class="r-icon"><%- isCorrect ? '✅' : (isUnanswered ? '⚪' : '❌') %></div>
+                    <div class="r-text">
+                        <div style="font-weight: 500; margin-bottom: 4px;"><%= idx + 1 %>. <%= q.question %></div>
+                        <div class="r-ans">
+                            <% if (q.question_type === 'match_following') { %>
+                                <span style="color: var(--slate-400);">View detailed matching in exam records.</span>
+                            <% } else { %>
+                                <% if (isCorrect) { %>
+                                    Your Answer: <span class="correct-ans"><%= rawSubmitted %></span>
+                                <% } else if (isUnanswered) { %>
+                                    <span style="color: var(--slate-400);">Skipped.</span> Correct: <span class="correct-ans"><%= q.correct_answer %></span>
+                                <% } else { %>
+                                    Your Answer: <span class="wrong-ans"><%= rawSubmitted %></span>
+                                    Correct: <span class="correct-ans"><%= q.correct_answer %></span>
+                                <% } %>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</main>
+
+<%- include('../../partials/footer') %>

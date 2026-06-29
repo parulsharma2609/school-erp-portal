@@ -1,0 +1,38 @@
+<% if (reportData.rankings.length > 0) { %>
+<div class="report-section allow-page-break">
+  <div class="section-title" style="margin-bottom: 6px;">Complete Student Rankings</div>
+  <div class="print-continuation-header" style="border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 8px;">
+     <div style="font-weight: 700; font-size: 0.9rem; color: #0f172a;"><%= classes.find(c => c.id == filters.class_id)?.class_name || '-' %> &bull; <%= filters.period || 'All Sessions' %></div>
+     <div style="font-size: 0.72rem; color: #64748b;">Class Performance Report (Continued)</div>
+  </div>
+  <p style="font-size: 0.68rem; color: #64748b; margin-top: 0; margin-bottom: 8px;">Attempted Performance shows academic results from completed assessments only. Overall Performance includes the impact of missed assessments and is used for class rankings.</p>
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 60px; text-align: center;">Rank</th>
+        <th>Student Name</th>
+        <th>Roll Number</th>
+        <th>Tests Attempted</th>
+        <th>Attempted Performance %</th>
+        <th>Overall Performance %</th>
+        <th style="text-align: center;">Overall Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% reportData.rankings.forEach(s => { %>
+        <tr>
+          <td style="text-align: center; font-weight: 600; color: #64748b;"><%= s.rank %></td>
+          <td style="font-weight: 500;"><%= s.name %></td>
+          <td><%= s.roll_number || '-' %></td>
+          <td><%= s.attempts %> / <%= reportData.summaryStats.totalAssessments %></td>
+          <td><%= s.attemptedAvg.toFixed(1) %>%</td>
+          <td style="font-weight: 600;"><%= s.avg.toFixed(1) %>%</td>
+          <td style="text-align: center;">
+            <span class="grade-badge" style="background: <%= s.gradeObj.color %>;"><%= s.gradeObj.grade %></span>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>
+<% } %>

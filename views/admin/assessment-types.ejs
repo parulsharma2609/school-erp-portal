@@ -1,0 +1,305 @@
+<%- include('../partials/head', { title: 'Assessment Types' }) %>
+
+<style>
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .premium-glass {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    padding: 32px;
+    box-sizing: border-box;
+    margin-bottom: 32px;
+  }
+
+  .form-section-title {
+    font-size: 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    margin-top: 0;
+    margin-bottom: 24px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+    margin-bottom: 20px;
+    align-items: end;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--slate-300);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .form-group input, 
+  .form-group select {
+    width: 100%;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    box-sizing: border-box;
+  }
+
+  .form-group input:focus, 
+  .form-group select:focus {
+    border-color: var(--emerald-500);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .form-group select option { background: #0f172a; color: #fff; }
+
+  .btn-submit-custom {
+    background: var(--emerald-500);
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    height: 48px;
+  }
+  .btn-submit-custom:hover { background: var(--emerald-400); }
+
+  .table-wrap { overflow-x: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,0.05); }
+  .table-compact { width: 100%; border-collapse: collapse; text-align: left; min-width: 650px; }
+  .table-compact th { background: rgba(255,255,255,0.03); padding: 14px 16px; font-size: 0.8rem; text-transform: uppercase; color: var(--slate-400); font-weight: 700; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .table-compact td { padding: 14px 16px; font-size: 0.95rem; color: var(--slate-200); border-bottom: 1px solid rgba(255,255,255,0.03); vertical-align: middle; }
+  
+  .status-badge { padding: 5px 12px; border-radius: 50px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
+  .status-badge.active { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3); }
+  .status-badge.inactive { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+  .btn-outline-custom { background: transparent; color: var(--emerald-400); border: 1px dashed rgba(16, 185, 129, 0.4); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; }
+  .btn-outline-custom:hover { background: rgba(16, 185, 129, 0.1); border-color: var(--emerald-500); }
+  .btn-remove { background: rgba(244, 63, 94, 0.1); color: var(--danger); border: 1px solid rgba(244, 63, 94, 0.25); padding: 6px 12px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+  .btn-remove:hover { background: rgba(244, 63, 94, 0.2); }
+  
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 9999; display: none; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s ease;}
+  .modal-overlay.active { opacity: 1; display: flex; }
+</style>
+
+<main class="page">
+  <%- include('../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success, error }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Academic Management</span>
+    <h1 class="hero-title">Assessment Types</h1>
+    <p class="hero-desc" style="color: var(--slate-300);">Create custom assessment types (e.g. UT1, Annual) and map them to master categories.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="premium-glass">
+      <h2 class="form-section-title">Add Assessment Type</h2>
+      <form action="/admin/assessment-types" method="POST">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Master Category *</label>
+            <select id="createCategory" name="master_assessment_type_id" required onchange="handleCategoryChange('createCategory', 'createSequenceContainer')">
+              <option value="" data-allows-sequence="false">Select Category...</option>
+              <% masterTypes.forEach(mt => { %>
+                <option value="<%= mt.id %>" data-allows-sequence="<%= mt.allows_sequence %>"><%= mt.category_name %> (<%= mt.category_code %>)</option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group" id="createSequenceContainer" style="display: none;">
+            <label>Sequence Number *</label>
+            <input type="number" id="createSequence" name="sequence_number" min="1" placeholder="e.g. 1 for UT 1">
+          </div>
+          <div class="form-group">
+            <button type="submit" class="btn-submit-custom">+ Add Assessment Type</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="premium-glass">
+      <h2 class="form-section-title">Configured Assessment Types</h2>
+      <div class="table-wrap">
+        <table class="table-compact">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Master Category</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (assessmentTypes.length === 0) { %>
+              <tr><td colspan="5" style="text-align: center; padding: 24px; color: var(--slate-400);">No assessment types added yet.</td></tr>
+            <% } else { %>
+              <% assessmentTypes.forEach(type => { %>
+                <tr>
+                  <td style="font-weight: 600; color: <%= type.is_active ? '#fff' : 'var(--slate-400)' %>;"><%= type.name %></td>
+                  <td><%= type.MasterAssessmentType ? type.MasterAssessmentType.category_name : 'N/A' %></td>
+                  <td><span class="status-badge <%= type.is_active ? 'active' : 'inactive' %>"><%= type.is_active ? 'Active' : 'Inactive' %></span></td>
+                  <td style="text-align: right;">
+                    <% 
+                      let extractedSeq = '';
+                      if (type.MasterAssessmentType && type.MasterAssessmentType.allows_sequence) {
+                        const parts = type.name.split(' ');
+                        extractedSeq = parts[parts.length - 1];
+                      }
+                    %>
+                    <button type="button" class="btn-outline-custom" onclick="openEditModal('<%= type.id %>', '<%= type.master_assessment_type_id %>', '<%= extractedSeq %>')">Edit</button>
+                    <form action="/admin/assessment-types/<%= type.id %>/toggle" method="POST" style="display:inline-block; margin-left: 4px;">
+                      <button class="btn-outline-custom"><%= type.is_active ? 'Disable' : 'Enable' %></button>
+                    </form>
+                    <% if (!type.inUse) { %>
+                      <form action="/admin/assessment-types/<%= type.id %>/delete" method="POST" style="display:inline-block; margin-left: 4px;" onsubmit="return confirm('Delete this assessment type permanently?');">
+                        <button class="btn-remove">Delete</button>
+                      </form>
+                    <% } else { %>
+                      <button class="btn-remove" style="opacity: 0.5; cursor: not-allowed; margin-left: 4px;" disabled title="Currently mapped to exams">Delete</button>
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="editModal" class="modal-overlay">
+  <div class="premium-glass" style="max-width: 500px; width: 100%; border-top: 4px solid var(--emerald-500); transform: scale(0.95); transition: transform 0.3s ease;">
+    <h2 class="form-section-title">Edit Assessment Type</h2>
+    <form id="editForm" method="POST">
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label>Master Category *</label>
+        <select id="editCategory" name="master_assessment_type_id" required onchange="handleCategoryChange('editCategory', 'editSequenceContainer')">
+          <option value="" data-allows-sequence="false">Select Category...</option>
+          <% masterTypes.forEach(mt => { %>
+            <option value="<%= mt.id %>" data-allows-sequence="<%= mt.allows_sequence %>"><%= mt.category_name %> (<%= mt.category_code %>)</option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="form-group" id="editSequenceContainer" style="display: none; margin-bottom: 16px;">
+        <label>Sequence Number *</label>
+        <input type="number" id="editSequence" name="sequence_number" min="1" autocomplete="off">
+      </div>
+      <div style="display: flex; gap: 12px; justify-content: flex-end;">
+        <button type="button" class="btn-outline-custom" style="padding: 12px 24px; margin: 0;" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-submit-custom" style="width: auto; padding: 12px 24px; margin: 0;">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function handleCategoryChange(selectId, sequenceContainerId) {
+    const select = document.getElementById(selectId);
+    const selectedOption = select.options[select.selectedIndex];
+    const allowsSeq = selectedOption.dataset.allowsSequence === 'true';
+    const seqContainer = document.getElementById(sequenceContainerId);
+    const seqInput = seqContainer.querySelector('input');
+    
+    if (allowsSeq) {
+      seqContainer.style.display = 'block';
+      seqInput.required = true;
+    } else {
+      seqContainer.style.display = 'none';
+      seqInput.required = false;
+      seqInput.value = '';
+    }
+  }
+
+  function openEditModal(id, catId, seqNum) {
+    document.getElementById('editForm').action = '/admin/assessment-types/' + id + '/edit';
+    document.getElementById('editCategory').value = catId;
+    document.getElementById('editSequence').value = seqNum;
+    handleCategoryChange('editCategory', 'editSequenceContainer');
+    
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    setTimeout(() => {
+      modal.classList.add('active');
+      modal.querySelector('.premium-glass').style.transform = 'scale(1)';
+    }, 10);
+  }
+
+  function closeEditModal() {
+    const modal = document.getElementById('editModal');
+    modal.classList.remove('active');
+    modal.querySelector('.premium-glass').style.transform = 'scale(0.95)';
+    setTimeout(() => modal.style.display = 'none', 300);
+  }
+</script>
+
+<%- include('../partials/footer') %>

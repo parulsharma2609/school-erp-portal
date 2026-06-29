@@ -1,0 +1,36 @@
+      </p>
+    </div><!-- /.cert-body -->
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);position:relative;z-index:1;">
+      <!-- Left: cert no + date + QR -->
+      <div style="font-size:11px;color:#475569;line-height:1.7;">
+        <strong>Certificate No:</strong> <%= issue.certificate_number %><br>
+        <strong>Issue Date:</strong> <%= issueDate %><br>
+        <div style="margin-top:6px;">
+          <img src="<%= qrDataUri %>" alt="QR" style="width:64px;height:64px;display:block;">
+          <span style="font-size:8px;color:#94a3b8;display:block;margin-top:2px;">Scan QR to verify authenticity</span>
+        </div>
+      </div>
+      <!-- Right: signatories -->
+      <div style="display:flex;gap:48px;">
+        <div style="text-align:center;min-width:130px;">
+          <% if (sign1Url) { %><img src="<%= sign1Url %>" alt="Signature" style="height:32px;max-width:130px;object-fit:contain;display:block;margin:0 auto 4px;"><% } %>
+          <div style="border-top:1px solid #475569;padding-top:5px;font-size:12px;font-weight:700;color:#0f172a;margin-top:<%= sign1Url ? '0' : '36px' %>;">
+            <%= sign1Title %>
+          </div>
+        </div>
+        <% if (sign2Title) { %>
+          <div style="text-align:center;min-width:130px;">
+            <% if (sign2Url) { %><img src="<%= sign2Url %>" alt="Signature" style="height:32px;max-width:130px;object-fit:contain;display:block;margin:0 auto 4px;"><% } %>
+            <div style="border-top:1px solid #475569;padding-top:5px;font-size:12px;font-weight:700;color:#0f172a;margin-top:<%= sign2Url ? '0' : '36px' %>;">
+              <%= sign2Title %>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div><!-- /.cert-inner -->
+</div><!-- /.cert-outer -->
+</body>
+</html>

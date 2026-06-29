@@ -1,0 +1,98 @@
+<%- include('../partials/head', { title: title }) %>
+<link rel="stylesheet" href="/css/super-admin-catalog.css">
+
+<main class="page">
+  <%- include('../partials/nav') %>
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../partials/flash', { success: locals.success, error: locals.error }) %>
+  </div>
+    
+  <section class="dashboard-container hero-section">
+    <span class="hero-eyebrow">Super Admin</span>
+    <h1 class="hero-title">Master Classes</h1>
+    <p class="hero-desc">Manage the global list of classes available to all tenants.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="premium-glass">
+    <form action="/super-admin/master-classes" method="POST" class="crud-form">
+        <input type="text" name="name" placeholder="Class Name (e.g. Class 1)" required autocomplete="off" style="flex: 2;">
+        <input type="text" pattern="[0-9]*" inputmode="numeric" name="level_order" placeholder="Level Order (e.g. 3)" required autocomplete="off" style="flex: 1;">
+        <button type="submit" class="btn-custom btn-primary-custom">+ Add Master Class</button>
+    </form>
+
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Level Order</th>
+            <th>Status</th>
+            <th style="width: 250px; text-align: right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% classes.forEach(c => { %>
+            <tr>
+              <td style="font-weight: 500; color: <%= c.is_active ? '#f8fafc' : '#64748b' %>;"><%= c.name %></td>
+              <td style="color: var(--slate-300);"><%= c.level_order %></td>
+              <td>
+                <span class="badge <%= c.is_active ? 'bg-success' : 'bg-secondary' %>" style="padding: 6px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: 600;"><%= c.is_active ? 'Active' : 'Inactive' %></span>
+              </td>
+              <td class="actions-cell" style="text-align: right;">
+                <div class="action-buttons" style="display: inline-flex; gap: 8px; justify-content: flex-end;">
+                    <button type="button" class="btn-custom btn-neutral-custom" onclick="openEditModal(<%= c.id %>, '<%= c.name.replace(/'/g, "\\'") %>', <%= c.level_order %>)">Edit</button>
+                    <form action="/super-admin/master-classes/<%= c.id %>/toggle" method="POST">
+                      <button type="submit" class="btn-custom btn-neutral-custom"><%= c.is_active ? 'Disable' : 'Enable' %></button>
+                    </form>
+                    <% if (c.inUse) { %>
+                      <button type="button" class="btn-custom btn-danger-custom disabled" disabled title="In Use by Tenants" style="opacity: 0.5; cursor: not-allowed;">Delete</button>
+                    <% } else { %>
+                      <form action="/super-admin/master-classes/<%= c.id %>/delete" method="POST" onsubmit="if(window.showConfirmModal) { event.preventDefault(); const form = this; window.showConfirmModal({ title: 'Confirm Deletion', message: 'Are you sure you want to delete this master class?', type: 'error', confirmText: 'Delete' }).then(res => { if(res) form.submit(); }); } else { return confirm('Are you sure you want to delete this master class?'); }">
+                        <button type="submit" class="btn-custom btn-danger-custom">Delete</button>
+                      </form>
+                    <% } %>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+          <% if (classes.length === 0) { %><tr><td colspan="4" style="text-align: center; color: #94a3b8;">No master classes configured.</td></tr><% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div id="editModal" class="modal-overlay">
+  <div class="premium-glass modal-content">
+    <h3 style="margin-top: 0; margin-bottom: 20px; color: #fff; font-family: 'DM Sans', sans-serif;">Edit Master Class</h3>
+    <form id="editForm" method="POST" style="width: 100%; box-sizing: border-box;">
+      <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px;">Class Name</label>
+      <input type="text" name="name" id="editName" style="width:100%; padding:14px 16px; margin-bottom: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; box-sizing: border-box; outline: none;" required autocomplete="off">
+        
+      <label style="display: block; font-size: 0.85rem; color: var(--slate-300); margin-bottom: 8px;">Level Order</label>
+      <input type="number" name="level_order" id="editLevelOrder" style="width:100%; padding:14px 16px; margin-bottom: 24px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; box-sizing: border-box; outline: none;" required autocomplete="off">
+      
+      <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap;">
+        <button type="button" class="btn-custom btn-neutral-custom" style="flex: 1; min-width: 120px;" onclick="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-custom btn-primary-custom" style="flex: 1; min-width: 120px;">Update</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  function openEditModal(id, name, levelOrder) {
+    document.getElementById('editForm').action = '/super-admin/master-classes/' + id + '/edit';
+    document.getElementById('editName').value = name;
+    document.getElementById('editLevelOrder').value = levelOrder;
+    const modal = document.getElementById('editModal');
+    modal.style.display = 'flex';
+    setTimeout(() => modal.classList.add('active'), 10);
+  }
+
+  function closeEditModal() {
+    const modal = document.getElementById('editModal');
+    modal.classList.remove('active');
+    setTimeout(() => modal.style.display = 'none', 300);
+  }
+</script>
+<%- include('../partials/footer') %>

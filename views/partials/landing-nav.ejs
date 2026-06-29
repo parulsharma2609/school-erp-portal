@@ -1,0 +1,80 @@
+<nav class="landing-nav">
+    <div class="container nav-container">
+        <a href="/" class="brand">
+            <img src="<%= typeof assetsObj !== 'undefined' && assetsObj.site_logo ? assetsObj.site_logo : '/images/logo.png' %>" alt="AcademyOS Logo" width="52" height="52">
+            <span class="brand-text">Academy<span class="accent">OS</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="/#features">Features</a>
+            <a href="/#how-it-works">How It Works</a>
+            <a href="/#pricing">Pricing</a>
+            <a href="/#faq">FAQ</a>
+            <div class="landing-dropdown">
+                <button class="btn btn-login nav-dropdown-btn">Products ▼</button>
+                <div class="landing-dropdown-menu">
+                    <a href="https://academyos.letsmakeit.in/login">AcademyOS Portal</a>
+                    <a href="https://paperly.letsmakeit.in">Paperly</a>
+                </div>
+            </div>
+        </div>
+        <button class="mobile-menu-btn" aria-label="Toggle Menu" onclick="toggleMobileNav(true)">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+    
+    <div class="mobile-nav-overlay" onclick="toggleMobileNav(false)"></div>
+
+    <div class="mobile-nav">
+        <div class="mobile-nav-header">
+            <a href="/" class="brand">
+                <img src="<%= typeof assetsObj !== 'undefined' && assetsObj.site_logo ? assetsObj.site_logo : '/images/logo.png' %>" alt="AcademyOS Logo" width="40" height="40">
+                <span class="brand-text">Academy<span class="accent">OS</span></span>
+            </a>
+            <button class="mobile-menu-close" onclick="toggleMobileNav(false)">&times;</button>
+        </div>
+        <div class="mobile-nav-content">
+            <a href="/#features" onclick="toggleMobileNav(false)">Features</a>
+            <a href="/#how-it-works" onclick="toggleMobileNav(false)">How It Works</a>
+            <a href="/#pricing" onclick="toggleMobileNav(false)">Pricing</a>
+            <a href="/#faq" onclick="toggleMobileNav(false)">FAQ</a>
+            <div class="mobile-dropdown">
+                <div class="mobile-dropdown-label">Products</div>
+                <div class="mobile-dropdown-menu">
+                    <a href="https://academyos.letsmakeit.in/login" onclick="toggleMobileNav(false)">AcademyOS Portal</a>
+                    <a href="https://paperly.letsmakeit.in" onclick="toggleMobileNav(false)">Paperly</a>
+                </div>
+            </div>
+            <div class="mobile-nav-footer">
+                <a href="#" class="btn btn-primary" style="width: 100%; text-align: center;" onclick="toggleMobileNav(false); openDemoModal(event)">Request Demo</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<script>
+    function toggleMobileNav(show) {
+        const nav = document.querySelector('.mobile-nav');
+        const overlay = document.querySelector('.mobile-nav-overlay');
+        const waBtn = document.querySelector('.floating-whatsapp');
+        
+        if (show) {
+            if (nav) nav.classList.add('active');
+            if (overlay) overlay.classList.add('active');
+            if (waBtn) {
+                waBtn.style.opacity = '0';
+                waBtn.style.visibility = 'hidden';
+                waBtn.style.pointerEvents = 'none';
+            }
+            document.body.style.overflow = 'hidden';
+        } else {
+            if (nav) nav.classList.remove('active');
+            if (overlay) overlay.classList.remove('active');
+            if (waBtn) {
+                waBtn.style.opacity = '1';
+                waBtn.style.visibility = 'visible';
+                waBtn.style.pointerEvents = 'auto';
+            }
+            document.body.style.overflow = '';
+        }
+    }
+</script>

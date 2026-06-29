@@ -1,0 +1,194 @@
+<%- include('../../partials/head', { title: typeof title !== 'undefined' ? title : 'Report Card Center' }) %>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap');
+  
+  :root {
+    --emerald-300: #6ee7b7;
+    --emerald-400: #34d399;
+    --emerald-500: #10b981;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --purple-400: #a78bfa;
+    --purple-500: #8b5cf6;
+    --danger: #f43f5e;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif !important;
+    
+    color: #fff !important;
+  }
+
+  .dashboard-container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .hero-section {
+    text-align: center;
+    padding-top: 40px;
+    padding-bottom: 32px;
+  }
+  
+  .hero-eyebrow {
+    color: var(--emerald-500, #10b981);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.85rem;
+    display: block;
+    margin-bottom: 12px;
+  }
+  
+  .hero-title {
+    font-size: clamp(2rem, 4vw, 2.8rem);
+    font-family: 'DM Serif Display', serif;
+    margin: 0 0 16px;
+    color: #fff;
+    line-height: 1.2;
+  }
+  
+  .hero-desc {
+    color: var(--slate-300);
+    font-size: 1.05rem;
+    max-width: 540px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-bottom: 64px;
+  }
+
+  .feature-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 16px;
+    padding: 32px 24px;
+    text-align: center;
+    transition: all 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .feature-card:hover {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(16, 185, 129, 0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 20px;
+    background: rgba(255, 255, 255, 0.05);
+    width: 80px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .feature-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    color: #fff;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .feature-desc {
+    color: var(--slate-400);
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+  
+  .coming-soon-badge {
+    margin-top: auto;
+    padding-top: 20px;
+    display: inline-block;
+  }
+  
+  .badge {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--emerald-400);
+    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 6px 12px;
+    border-radius: 50px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  
+  @media (max-width: 640px) {
+    .dashboard-container { padding: 0 16px; }
+    .hero-section { padding-top: 24px; padding-bottom: 24px; }
+    .hero-title { font-size: 2rem; }
+    .features-grid { grid-template-columns: 1fr; }
+  }
+</style>
+
+<main class="page">
+  <%- include('../../partials/nav') %>
+
+  <div class="dashboard-container" style="margin-top: 20px;">
+    <%- include('../../partials/flash', { success: typeof success !== 'undefined' ? success : null, error: typeof error !== 'undefined' ? error : null }) %>
+  </div>
+
+  <section class="dashboard-container hero-section">
+    <div style="margin-bottom: 16px;">
+      <a href="/admin/reports" style="display: inline-block; color: #6ee7b7; text-decoration: none; font-weight: 600; padding: 8px 16px; border-radius: 8px; background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.2s ease;">&larr; Back to Reports</a>
+    </div>
+    <span class="hero-eyebrow">Admin Control Room</span>
+    <h1 class="hero-title">Report Card Center</h1>
+    <p class="hero-desc">Generate, preview, and manage school report cards.</p>
+  </section>
+
+  <div class="dashboard-container">
+    <div class="features-grid">
+      <!-- Templates -->
+      <div class="feature-card">
+        <div class="feature-icon">🎨</div>
+        <h3 class="feature-title">Report Card Templates</h3>
+        <p class="feature-desc">Design and customize the layout, grading scales, and branding for report cards.</p>
+        <div class="coming-soon-badge"><span class="badge">Coming Soon</span></div>
+      </div>
+
+      <!-- Assessment Mapping -->
+      <a href="/admin/report-cards/mapping" class="feature-card">
+        <div class="feature-icon">🖇️</div>
+        <h3 class="feature-title">Assessment Mapping</h3>
+        <p class="feature-desc">Link online exams and class tests to specific terms, subjects, and grading categories.</p>
+      </a>
+
+      <!-- Report Generation -->
+      <a href="/admin/report-cards/generate" class="feature-card">
+        <div class="feature-icon">🖨️</div>
+        <h3 class="feature-title">Report Card Generation</h3>
+        <p class="feature-desc">Compile grades, attendance, and remarks to bulk-generate official report cards in PDF format.</p>
+      </a>
+    </div>
+  </div>
+</main>
+
+<%- include('../../partials/footer') %>

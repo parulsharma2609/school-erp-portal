@@ -1,0 +1,298 @@
+<%- include('../../../partials/head', { title: typeof title !== 'undefined' ? title : 'Attendance Reports' }) %>
+<%- include('../../../partials/nav') %>
+
+<div class="erp-container">
+  <%- include('../partials/sidebar') %>
+  <link rel="stylesheet" href="/css/erp-attendance.css?v=6">
+
+  <div class="erp-content attendance-module">
+    <!-- Messages -->
+    <% if (success) { %>
+      <div class="erp-info-panel success">
+        <span>✅</span> <div><%= success %></div>
+      </div>
+    <% } %>
+    <% if (error) { %>
+      <div class="erp-info-panel danger">
+        <span>⚠️</span> <div><%= error %></div>
+      </div>
+    <% } %>
+
+    <!-- Header -->
+    <section class="hero-section">
+      <span class="hero-eyebrow">Reports Center</span>
+      <h1 class="hero-title">Attendance Reports</h1>
+      <p class="hero-desc">View historical attendance register logs.</p>
+    </section>
+
+    <!-- Aggregate Stats Cards -->
+    <div class="erp-stats-grid">
+      <div class="erp-stat-card slate">
+        <div class="stat-label">Registers</div>
+        <div class="stat-value"><%= reportStats.registersCount %></div>
+      </div>
+
+      <div class="erp-stat-card blue">
+        <div class="stat-label">Attendance %</div>
+        <div class="stat-value"><%= reportStats.attendancePercentage %></div>
+      </div>
+
+      <div class="erp-stat-card green">
+        <div class="stat-label">Present</div>
+        <div class="stat-value"><%= reportStats.totalPresent %></div>
+      </div>
+
+      <div class="erp-stat-card red">
+        <div class="stat-label">Absent</div>
+        <div class="stat-value"><%= reportStats.totalAbsent %></div>
+      </div>
+
+      <div class="erp-stat-card amber">
+        <div class="stat-label">Leave</div>
+        <div class="stat-value"><%= reportStats.totalLeave %></div>
+      </div>
+
+      <div class="erp-stat-card green">
+        <div class="stat-label">Final Summaries</div>
+        <div class="stat-value"><%= reportStats.summaryOverridesCount %></div>
+      </div>
+    </div>
+
+    <!-- Filters Panel -->
+    <div class="premium-glass erp-margin-bottom-24">
+      <form method="GET" action="<%= erpBasePath %>/attendance/reports" class="erp-form-grid" style="align-items: end; margin-bottom: 0;">
+        <!-- Class -->
+        <div class="form-group">
+          <label>Class</label>
+          <select name="class_id">
+            <option value="">All Classes</option>
+            <% classes.forEach(cls => { %>
+              <option value="<%= cls.id %>" <%= filters.class_id == cls.id ? 'selected' : '' %>><%= cls.label %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <!-- Month -->
+        <div class="form-group">
+          <label>Month</label>
+          <input type="month" name="month" value="<%= filters.month || '' %>" class="form-input">
+        </div>
+
+        <!-- Date Range: Start -->
+        <div class="form-group">
+          <label>From</label>
+          <input type="date" name="start_date" value="<%= filters.start_date || '' %>" class="form-input">
+        </div>
+
+        <!-- Date Range: End -->
+        <div class="form-group">
+          <label>To</label>
+          <input type="date" name="end_date" value="<%= filters.end_date || '' %>" class="form-input">
+        </div>
+
+        <!-- Submit -->
+        <div class="erp-filter-actions">
+          <button type="submit" class="btn-primary-custom">Filter</button>
+          <a href="<%= erpBasePath %>/attendance/reports" class="btn-outline-custom btn-icon">🔄</a>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab Selection Buttons -->
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+      <button id="btnDaily" onclick="showTab('daily')" class="erp-tab-btn active">
+        📅 Attendance Logs
+      </button>
+      <button id="btnStudent" 
+              <% if (!filters.class_id) { %>
+                disabled 
+                class="erp-tab-btn"
+                title="Select a class to view report card attendance summaries"
+              <% } else { %>
+                onclick="showTab('student')" 
+                class="erp-tab-btn"
+              <% } %>
+      >
+        👥 Report Card Attendance
+      </button>
+    </div>
+
+    <% if (!filters.class_id) { %>
+      <div style="font-size: 0.85rem; color: var(--slate-400); margin-bottom: 20px; font-style: italic; display: flex; align-items: center; gap: 6px;">
+        <span>ℹ️</span> Select a class to view report card attendance summaries.
+      </div>
+    <% } %>
+
+    <!-- Reports Table / Daily Sheets -->
+    <div id="tabDailyContent" class="premium-glass">
+      <div style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <h2 style="margin: 0; font-size: 1.1rem; color: #fff; font-weight: 700;">Attendance Logs</h2>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+          <% if (summaries && summaries.length > 0) { %>
+            <a href="<%= erpBasePath %>/attendance/reports/export-logs?<%= new URLSearchParams(filters).toString() %>" class="jk-nav-link" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; text-decoration: none; border-radius: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); display: inline-flex; align-items: center; gap: 6px;">
+              📥 Export Attendance Logs CSV
+            </a>
+          <% } %>
+          <span style="font-size: 0.8rem; color: var(--slate-400);">Shows chronological session registers</span>
+        </div>
+      </div>
+      <% if (summaries.length === 0) { %>
+        <div class="empty-state">
+          <div>📅</div>
+          <p style="color: var(--slate-300); margin: 0;">No attendance records found matching the current filters.</p>
+        </div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table class="table-compact">
+            <thead>
+              <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--slate-300); font-size: 0.9rem;">
+                <th style="padding: 12px 8px; white-space: nowrap;">Date</th>
+                <th style="padding: 12px 8px; white-space: nowrap;">Class</th>
+                <th style="padding: 12px 8px; white-space: nowrap;">Type</th>
+                <th style="padding: 12px 8px; white-space: nowrap;">Source</th>
+                <th style="padding: 12px 8px; text-align: center; color: var(--emerald-400); white-space: nowrap;">Present</th>
+                <th style="padding: 12px 8px; text-align: center; color: var(--danger); white-space: nowrap;">Absent</th>
+                <th style="padding: 12px 8px; text-align: center; color: #fbbf24; white-space: nowrap;">Leave</th>
+                <th style="padding: 12px 8px; text-align: center; white-space: nowrap;">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% summaries.forEach(summary => { %>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background-color 0.2s;">
+                  <td style="padding: 14px 8px; font-weight: 600; color: #fff; white-space: nowrap;"><%= new Date(summary.attendance_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-200); font-weight: 500; white-space: nowrap;"><%= summary.class_name %></td>
+                  <td style="padding: 14px 8px; color: var(--slate-300); font-size: 0.85rem; white-space: nowrap;"><span style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 4px 8px; border-radius: 4px;"><%= summary.attendance_type %></span></td>
+                  <td style="padding: 14px 8px; color: var(--slate-400); font-size: 0.8rem; white-space: nowrap;"><%= summary.attendance_source %></td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--emerald-400);"><%= summary.present %></td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--danger);"><%= summary.absent %></td>
+                  <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: #fbbf24;"><%= summary.leave %></td>
+                  <td style="padding: 14px 8px; text-align: center; white-space: nowrap;">
+                    <%
+                      const _isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.is_admin);
+                      const _ageDays = (new Date() - new Date(summary.attendance_date)) / (1000 * 60 * 60 * 24);
+                      const _canEdit = _isAdmin || (summary.created_by == (currentUser && currentUser.id) && _ageDays <= 15);
+                    %>
+                    <a href="<%= erpBasePath %>/attendance/edit/<%= summary.id %>" class="btn-outline-custom btn-compact">
+                      <%= _canEdit ? 'Edit / View' : 'View' %>
+                    </a>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- Student Summaries Tab Content -->
+    <% if (filters.class_id) { %>
+      <div id="tabStudentContent" class="premium-glass" style="display: none;">
+        <div style="padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <h2 style="margin: 0; font-size: 1.1rem; color: #fff; font-weight: 700;">Report Card Attendance</h2>
+          <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <% if (studentSummaries && studentSummaries.length > 0) { %>
+              <a href="<%= erpBasePath %>/attendance/reports/export-summaries?<%= new URLSearchParams(filters).toString() %>" class="jk-nav-link" style="padding: 6px 12px; font-size: 0.8rem; font-weight: 700; text-decoration: none; border-radius: 6px; background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); display: inline-flex; align-items: center; gap: 6px;">
+                📥 Export Attendance Summary CSV
+              </a>
+            <% } %>
+            <span style="font-size: 0.8rem; color: var(--slate-400);">Final summarized data queried by Report Cards</span>
+          </div>
+        </div>
+        <% if (!studentSummaries || studentSummaries.length === 0) { %>
+          <div class="empty-state">
+            <div>👥</div>
+            <p style="color: var(--slate-300); margin: 0;">No student summaries found.</p>
+          </div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table class="table-compact" style="table-layout: fixed;">
+              <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--slate-300); font-size: 0.85rem; text-transform: uppercase;">
+                  <th style="padding: 12px 8px; width: 90px; min-width: 90px;">Roll No</th>
+                  <th style="padding: 12px 8px; width: auto;">Student Name</th>
+                  <th style="padding: 12px 8px; width: 130px; min-width: 130px; text-align: center;">Working Days</th>
+                  <th style="padding: 12px 8px; width: 90px; min-width: 90px; text-align: center; color: var(--emerald-400);">Present</th>
+                  <th style="padding: 12px 8px; width: 90px; min-width: 90px; text-align: center; color: var(--danger);">Absent</th>
+                  <th style="padding: 12px 8px; width: 90px; min-width: 90px; text-align: center; color: #fbbf24;">Leave</th>
+                  <th style="padding: 12px 8px; width: 130px; min-width: 130px; text-align: center; color: var(--blue-400);">Attendance %</th>
+                  <th style="padding: 12px 8px; width: 200px; min-width: 200px; text-align: center;">Calculation Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% studentSummaries.forEach(s => { %>
+                  <tr style="border-bottom: 1px solid rgba(255,255,255,0.05); transition: background-color 0.2s;">
+                    <td style="padding: 14px 8px; font-weight: 600; color: var(--slate-300); width: 90px; min-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= s.student.roll_number || 'N/A' %></td>
+                    <td style="padding: 14px 8px; font-weight: 600; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= s.student.name %></td>
+                    <td style="padding: 14px 8px; text-align: center; color: #fff; font-weight: 600; width: 130px; min-width: 130px;"><%= s.workingDays %></td>
+                    <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--emerald-400); width: 90px; min-width: 90px;"><%= s.presentDays %></td>
+                    <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--danger); width: 90px; min-width: 90px;"><%= s.absentDays %></td>
+                    <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: #fbbf24; width: 90px; min-width: 90px;"><%= s.leaveDays %></td>
+                    <td style="padding: 14px 8px; text-align: center; font-weight: 700; color: var(--blue-400); width: 130px; min-width: 130px;"><%= s.attendancePercentage %>%</td>
+                    <td style="padding: 14px 8px; text-align: center; width: 200px; min-width: 200px;">
+                      <% if (s.source === 'SUMMARY_OVERRIDE') { %>
+                        <span style="background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--emerald-400); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; display: inline-block; width: 160px; text-align: center; white-space: nowrap;">SUMMARY OVERRIDE</span>
+                      <% } else { %>
+                        <span style="background: rgba(59, 130, 246, 0.15); border: 1px solid rgba(59, 130, 246, 0.3); color: var(--blue-400); padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.5px; display: inline-block; width: 160px; text-align: center; white-space: nowrap;">DAILY CALCULATED</span>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+    <% } %>
+
+  </div>
+</div>
+
+<script>
+  function showTab(type) {
+    const btnDaily = document.getElementById('btnDaily');
+    const btnStudent = document.getElementById('btnStudent');
+    const tabDailyContent = document.getElementById('tabDailyContent');
+    const tabStudentContent = document.getElementById('tabStudentContent');
+
+    if (type === 'daily') {
+      btnDaily.classList.add('active');
+      btnStudent.classList.remove('active');
+      tabDailyContent.style.display = 'block';
+      if (tabStudentContent) tabStudentContent.style.display = 'none';
+    } else {
+      btnStudent.classList.add('active');
+      btnDaily.classList.remove('active');
+      tabDailyContent.style.display = 'none';
+      if (tabStudentContent) tabStudentContent.style.display = 'block';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const monthInput = document.querySelector('input[name="month"]');
+    const startDateInput = document.querySelector('input[name="start_date"]');
+    const endDateInput = document.querySelector('input[name="end_date"]');
+
+    if (monthInput && startDateInput && endDateInput) {
+      monthInput.addEventListener('change', () => {
+        if (monthInput.value) {
+          startDateInput.value = '';
+          endDateInput.value = '';
+        }
+      });
+
+      startDateInput.addEventListener('change', () => {
+        if (startDateInput.value) {
+          monthInput.value = '';
+        }
+      });
+
+      endDateInput.addEventListener('change', () => {
+        if (endDateInput.value) {
+          monthInput.value = '';
+        }
+      });
+    }
+  });
+</script>
+
+<%- include('../../../partials/footer') %>
